@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TSE-X Device Registry</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
 :root {
   --bg:#111213;
@@ -269,9 +269,21 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
   .qr-actions{flex-direction:column;}
   .device-grid{grid-template-columns:1fr;}
 }
+
+/* ===== HOVER (was inline onmouseover / onmouseout) ===== */
+.hover-blue:hover{border-color:rgba(36,81,209,.4) !important;}
+.pay-row:hover{background:var(--bg3);}
+
+/* ===== MY DEVICES NOTES ===== */
+#my-devices-note{font-size:12px;color:var(--text-muted);line-height:1.7;margin:-8px 0 16px;}
+#my-devices-note:empty{display:none;}
+
+/* New device IDs are saved in capitals, so show them that way while typing. */
+#reg-deviceId:not(:placeholder-shown){text-transform:uppercase;}
 </style>
 </head>
 <body>
+<script>try{if(localStorage.getItem('tsex_theme')==='light')document.body.classList.add('light-mode');}catch(e){}</script>
 
 <!-- POLYGON BACKGROUND -->
 <div class="poly-bg">
@@ -325,15 +337,15 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
       <div class="auth-alert auth-err" id="auth-err"></div>
       <div class="auth-alert auth-ok" id="auth-ok"></div>
       <div class="fg"><label>Email Address</label><input type="email" id="auth-email" placeholder="operator@example.com" autocomplete="email"></div>
-      <div class="fg"><label>Password</label><input type="password" id="auth-pw" placeholder="••••••••" onkeydown="if(event.key==='Enter')authSubmit()" autocomplete="current-password"></div>
-      <button class="forgot-btn" id="forgot-btn" onclick="forgotPassword()">Forgot password?</button>
-      <button class="btn btn-blue" id="auth-btn" onclick="authSubmit()">Sign In</button>
+      <div class="fg"><label>Password</label><input type="password" id="auth-pw" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="forgot-btn" id="forgot-btn" data-action="forgotPassword">Forgot password?</button>
+      <button class="btn btn-blue" id="auth-btn" data-action="authSubmit">Sign In</button>
       <div class="auth-div">or continue with</div>
-      <button class="btn btn-google" onclick="signInGoogle()">
+      <button class="btn btn-google" data-action="signInGoogle">
         <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
         Continue with Google
       </button>
-      <button class="btn btn-apple" onclick="signInApple()">
+      <button class="btn btn-apple" data-action="signInApple">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98l-.09.06c-.22.14-2.18 1.27-2.16 3.8.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
         Continue with Apple
       </button>
@@ -357,57 +369,57 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section">Overview</div>
-      <div class="nav-item active" onclick="switchPanel('dashboard',this)">
+      <div class="nav-item active" data-panel="dashboard">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
         Dashboard
       </div>
-      <div class="nav-item" onclick="switchPanel('mydevices',this)">
+      <div class="nav-item" data-panel="mydevices">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3"/><rect x="9" y="11" width="14" height="10" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>
         My Devices
         <span class="nav-badge" id="my-devices-count">0</span>
       </div>
       <div class="nav-section">Device Management</div>
-      <div class="nav-item" onclick="switchPanel('register',this)">
+      <div class="nav-item" data-panel="register">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
         Register Device
       </div>
-      <div class="nav-item" onclick="switchPanel('prices',this)">
+      <div class="nav-item" data-panel="prices">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         Manage Prices
       </div>
-      <div class="nav-item" onclick="switchPanel('lookup',this)">
+      <div class="nav-item" data-panel="lookup">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         Lookup Device
       </div>
-      <div class="nav-item" onclick="switchPanel('payments',this)">
+      <div class="nav-item" data-panel="payments">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
         Payments Received
       </div>
-      <div class="nav-item" onclick="switchPanel('refunds',this)">
+      <div class="nav-item" data-panel="refunds">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
         Refunds
       </div>
       <div class="nav-section">Danger Zone</div>
-      <div class="nav-item" onclick="switchPanel('delete',this)">
+      <div class="nav-item" data-panel="delete">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
         Delete Device
       </div>
       <div class="nav-section">Account</div>
-      <div class="nav-item" data-panel="profile" onclick="switchPanel('profile',this)">
+      <div class="nav-item" data-panel="profile">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:1;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         My Profile
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.1.0</div>
-      <button onclick="toggleTheme()" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;" onmouseover="this.style.borderColor='rgba(36,81,209,.4)'" onmouseout="this.style.borderColor='var(--border2)'">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.2.0</div>
+      <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
       </button>
       <div class="user-box">
         <div class="user-avatar" id="user-initial">?</div>
         <div class="user-email" id="user-email-display">Loading...</div>
-        <button class="signout-btn" onclick="doSignOut()" title="Sign Out" style="font-size:16px;">⏻</button>
+        <button class="signout-btn" data-action="doSignOut" title="Sign Out" aria-label="Sign Out" style="font-size:16px;">⏻</button>
       </div>
     </div>
   </div>
@@ -417,7 +429,7 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
     <div class="topbar">
       <div class="topbar-title" id="topbar-title">Dashboard</div>
       <div style="margin-left:auto;display:flex;align-items:center;gap:12px;">
-        <button onclick="switchPanel('profile',document.querySelector('.nav-item[data-panel=profile]'))" style="display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:8px 14px;cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='rgba(36,81,209,.4)'" onmouseout="this.style.borderColor='var(--border2)'">
+        <button class="hover-blue" data-goto="profile" style="display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:8px 14px;cursor:pointer;transition:all .2s;">
           <div id="topbar-avatar" style="width:30px;height:30px;border-radius:8px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:#fff;overflow:hidden;flex-shrink:0;">?</div>
           <div style="text-align:left;">
             <div id="topbar-name" style="font-size:13px;font-weight:600;color:var(--text);line-height:1.2;"></div>
@@ -440,22 +452,22 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
           <div class="card-title">Welcome to TSE-X Device Registry</div>
           <div class="card-sub">Manage your IoT devices on the TSE-X DePIN network. Register devices, configure pricing tiers, generate QR codes, and download pre-configured Arduino firmware.</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:8px;">
-            <div onclick="switchPanel('register',document.querySelector('.nav-item:nth-child(4)'))" style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='rgba(36,81,209,.4)'" onmouseout="this.style.borderColor='var(--border2)'">
+            <div class="hover-blue" data-goto="register" style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;">
               <div style="font-size:24px;margin-bottom:8px;">📡</div>
               <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px;">Register Device</div>
               <div style="font-size:12px;color:var(--text-muted);">Add a new IoT device to the network</div>
             </div>
-            <div onclick="switchPanel('prices',document.querySelector('.nav-item:nth-child(5)'))" style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='rgba(36,81,209,.4)'" onmouseout="this.style.borderColor='var(--border2)'">
+            <div class="hover-blue" data-goto="prices" style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;">
               <div style="font-size:24px;margin-bottom:8px;">💲</div>
               <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px;">Set Pricing</div>
               <div style="font-size:12px;color:var(--text-muted);">Configure multi-tier pricing for users</div>
             </div>
-            <div onclick="switchPanel('mydevices',document.querySelector('.nav-item:nth-child(3)'))" style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='rgba(36,81,209,.4)'" onmouseout="this.style.borderColor='var(--border2)'">
+            <div class="hover-blue" data-goto="mydevices" style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;">
               <div style="font-size:24px;margin-bottom:8px;">🗂️</div>
               <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px;">My Devices</div>
               <div style="font-size:12px;color:var(--text-muted);">View all your registered devices</div>
             </div>
-            <div onclick="switchPanel('lookup',document.querySelector('.nav-item:nth-child(6)'))" style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='rgba(36,81,209,.4)'" onmouseout="this.style.borderColor='var(--border2)'">
+            <div class="hover-blue" data-goto="lookup" style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;">
               <div style="font-size:24px;margin-bottom:8px;">🔍</div>
               <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px;">Lookup Device</div>
               <div style="font-size:12px;color:var(--text-muted);">Search and view any device</div>
@@ -481,15 +493,16 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
       <div class="panel" id="panel-mydevices">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
           <div>
-            <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Registered in this browser</div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Registered to your account</div>
           </div>
-          <button class="app-btn app-btn-outline" onclick="switchPanel('register',document.querySelector('.nav-item:nth-child(4)'))">+ Register New</button>
+          <button class="app-btn app-btn-outline" data-goto="register">+ Register New</button>
         </div>
+        <div id="my-devices-note"></div>
         <div class="device-grid" id="my-devices-grid">
           <div class="empty-state" id="my-devices-empty">
             <div class="empty-icon">📡</div>
             <div class="empty-title">No Devices Yet</div>
-            <div class="empty-sub">Register your first device to see it here.<br>Devices are tracked in your browser.</div>
+            <div class="empty-sub">Register your first device to see it here. Devices registered to your account appear in this list.</div>
           </div>
         </div>
 
@@ -497,10 +510,10 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
           <div class="card-title">Transfer Device Ownership</div>
           <div class="card-sub">Move a device to a different email account. The secret key is required to authorize the transfer.</div>
           <div class="alert" id="transfer-alert"></div>
-          <div class="fg"><label>Device ID *</label><input type="text" id="transfer-deviceId" placeholder="e.g. TSE-BIKE-001"></div>
-          <div class="fg"><label>Device Secret Key *</label><input type="password" id="transfer-secret" placeholder="Your 16-character secret"><div class="fhint">Proves you own this device</div></div>
+          <div class="fg"><label>Device ID *</label><input type="text" id="transfer-deviceId" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. TSE-BIKE-001"></div>
+          <div class="fg"><label>Device Secret Key *</label><input type="password" id="transfer-secret" autocomplete="off" placeholder="Your 16-character secret"><div class="fhint">Proves you own this device</div></div>
           <div class="fg"><label>Transfer to Email *</label><input type="email" id="transfer-email" placeholder="newowner@example.com"><div class="fhint">The new owner must have a TSE-X account</div></div>
-          <button class="app-btn app-btn-outline" style="border-color:rgba(249,115,22,.4);color:var(--orange);" onclick="transferDevice()" id="transfer-btn">Transfer Device</button>
+          <button class="app-btn app-btn-outline" style="border-color:rgba(249,115,22,.4);color:var(--orange);" data-action="transferDevice" id="transfer-btn">Transfer Device</button>
         </div>
       </div>
 
@@ -512,9 +525,9 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
           <div class="alert" id="reg-alert"></div>
 
           <div class="section-label">Device Identity</div>
-          <div class="fg"><label>Device ID *</label><input type="text" id="reg-deviceId" placeholder="e.g. TSE-COFFEE-001 or X402-BIKE-001"><div class="fhint">Must start with TSE- or X402-. No spaces allowed.</div></div>
+          <div class="fg"><label>Device ID *</label><input type="text" id="reg-deviceId" maxlength="65" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="e.g. TSE-COFFEE-001 or X402-BIKE-001"><div class="fhint">TSE- or X402-, then 2 to 60 letters, digits, "-" or "_". No spaces. Saved in capitals.</div></div>
           <div class="form-row">
-            <div class="fg"><label>Device Name *</label><input type="text" id="reg-deviceName" placeholder="e.g. My Coffee Maker"></div>
+            <div class="fg"><label>Device Name *</label><input type="text" id="reg-deviceName" maxlength="60" placeholder="e.g. My Coffee Maker"></div>
             <div class="fg"><label>Device Type *</label>
               <select id="reg-deviceType">
                 <option value="">Select type...</option>
@@ -530,8 +543,8 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
             </div>
           </div>
           <div class="form-row">
-            <div class="fg"><label>Model</label><input type="text" id="reg-model" placeholder="Optional, e.g. BL-100"></div>
-            <div class="fg"><label>Firmware Version</label><input type="text" id="reg-firmware" placeholder="Optional, e.g. 1.0.0"></div>
+            <div class="fg"><label>Model</label><input type="text" id="reg-model" maxlength="60" placeholder="Optional, e.g. BL-100"></div>
+            <div class="fg"><label>Firmware Version</label><input type="text" id="reg-firmware" maxlength="20" placeholder="Optional, e.g. 1.0.0"></div>
           </div>
 
           <div class="section-label">Payment Wallets</div>
@@ -539,14 +552,14 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
           <div class="fg"><label>Solana Wallet Address</label><input type="text" id="reg-solanaWallet" placeholder="For TSE token and USDC on Solana"><div class="fhint">Enables TSE token and Solana USDC payments</div></div>
           <div class="fg"><label>Base Wallet Address (0x...)</label><input type="text" id="reg-baseWallet" placeholder="0x... for USDC on Base"><div class="fhint">Enables USDC payments on the Base network</div></div>
 
-          <button class="app-btn app-btn-primary" style="margin-top:8px;padding:12px 24px;font-size:14px;" onclick="registerDevice()" id="reg-btn">Register Device</button>
+          <button class="app-btn app-btn-primary" style="margin-top:8px;padding:12px 24px;font-size:14px;" data-action="registerDevice" id="reg-btn">Register Device</button>
 
           <!-- RESULT -->
           <div class="secret-box" id="reg-result" style="display:none">
             <div class="secret-box-title">✓ Device Registered</div>
             <div class="secret-box-sub">Save your Device Secret — it cannot be retrieved later. You will need it to update prices or delete the device.</div>
-            <div class="secret-row"><div class="secret-label">Device ID</div><div class="secret-value"><span class="secret-text" id="res-deviceId"></span><button class="copy-btn" onclick="copyEl('res-deviceId')">Copy</button></div></div>
-            <div class="secret-row"><div class="secret-label">Device Secret</div><div class="secret-value"><span class="secret-text" id="res-secret"></span><button class="copy-btn" onclick="copyEl('res-secret')">Copy</button></div></div>
+            <div class="secret-row"><div class="secret-label">Device ID</div><div class="secret-value"><span class="secret-text" id="res-deviceId"></span><button class="copy-btn" data-action="copyEl" data-arg="res-deviceId">Copy</button></div></div>
+            <div class="secret-row"><div class="secret-label">Device Secret</div><div class="secret-value"><span class="secret-text" id="res-secret"></span><button class="copy-btn" data-action="copyEl" data-arg="res-secret">Copy</button></div></div>
             <div class="secret-label" style="margin-top:12px;margin-bottom:6px;">Arduino Code Snippet</div>
             <div class="arduino-code" id="res-arduino"></div>
           </div>
@@ -556,9 +569,9 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
             <div class="secret-label" style="margin-bottom:8px;">Full Arduino Configuration</div>
             <div class="arduino-code" id="res-arduino-full" style="font-size:11px;max-height:200px;overflow-y:auto;"></div>
             <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-              <button class="app-btn app-btn-primary" onclick="downloadFullArduinoFile()" id="dl-arduino-btn">⬇ Download Full Arduino File</button>
-              <button class="app-btn app-btn-outline" onclick="downloadArduinoConfig()">⬇ Config Only</button>
-              <button class="app-btn app-btn-outline" onclick="copyArduinoConfig()">Copy Config</button>
+              <button class="app-btn app-btn-primary" data-action="downloadFullArduinoFile" id="dl-arduino-btn">⬇ Download Full Arduino File</button>
+              <button class="app-btn app-btn-outline" data-action="downloadArduinoConfig">⬇ Config Only</button>
+              <button class="app-btn app-btn-outline" data-action="copyArduinoConfig">Copy Config</button>
             </div>
           </div>
         </div>
@@ -575,8 +588,8 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
             <div class="qr-json" id="qr-json-preview" style="margin-top:8px;"></div>
           </details>
           <div class="qr-actions">
-            <button class="app-btn app-btn-primary" onclick="downloadQR()">⬇ Download QR Code</button>
-            <button class="app-btn app-btn-outline" onclick="copyQRJson()">Copy JSON</button>
+            <button class="app-btn app-btn-primary" data-action="downloadQR">⬇ Download QR Code</button>
+            <button class="app-btn app-btn-outline" data-action="copyQRJson">Copy JSON</button>
           </div>
         </div>
 
@@ -585,10 +598,10 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
           <div class="card-title">Set Pricing Tiers</div>
           <div class="card-sub">Add pricing options now or configure them later in Manage Prices. Minimum price is $0.01 per item.</div>
           <div id="reg-price-items"></div>
-          <button class="app-btn app-btn-outline" style="margin-bottom:16px;" onclick="addPriceItem('reg')">+ Add Price Tier</button>
+          <button class="app-btn app-btn-outline" style="margin-bottom:16px;" data-action="addPriceItem" data-arg="reg">+ Add Price Tier</button>
           <hr class="divider">
           <div style="display:flex;align-items:center;gap:10px;">
-            <button class="app-btn app-btn-primary" onclick="saveRegPrices()" id="reg-prices-btn">Save Pricing</button>
+            <button class="app-btn app-btn-primary" data-action="saveRegPrices" id="reg-prices-btn">Save Pricing</button>
             <div class="alert" id="reg-prices-alert" style="margin:0;flex:1;"></div>
           </div>
         </div>
@@ -600,10 +613,10 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
           <div class="card-title">Manage Device Pricing</div>
           <div class="card-sub">Enter your Device ID and Secret Key to load and update pricing tiers.</div>
           <div class="form-row">
-            <div class="fg"><label>Device ID *</label><input type="text" id="mgr-deviceId" placeholder="e.g. TSE-COFFEE-001"></div>
-            <div class="fg"><label>Device Secret Key *</label><input type="password" id="mgr-secret" placeholder="Required to load and save changes"></div>
+            <div class="fg"><label>Device ID *</label><input type="text" id="mgr-deviceId" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. TSE-COFFEE-001"></div>
+            <div class="fg"><label>Device Secret Key *</label><input type="password" id="mgr-secret" autocomplete="off" placeholder="Required to load and save changes"></div>
           </div>
-          <button class="app-btn app-btn-primary" onclick="loadPrices()" id="load-btn">Load Device</button>
+          <button class="app-btn app-btn-primary" data-action="loadPrices" id="load-btn">Load Device</button>
           <div class="alert" id="mgr-alert" style="margin-top:14px;"></div>
 
           <div id="mgr-prices-section" style="display:none">
@@ -613,7 +626,7 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
             </div>
             <div class="fg"><label>Solana Wallet Address</label><input type="text" id="mgr-solanaWallet" placeholder="Solana address (base58)"></div>
             <div class="fg"><label>Base Wallet Address</label><input type="text" id="mgr-baseWallet" placeholder="0x..."></div>
-            <button class="app-btn app-btn-primary" style="margin-bottom:8px;" onclick="saveWallets()" id="mgr-wallets-btn">Save Wallets</button>
+            <button class="app-btn app-btn-primary" style="margin-bottom:8px;" data-action="saveWallets" id="mgr-wallets-btn">Save Wallets</button>
             <div class="alert" id="mgr-wallets-alert" style="margin-bottom:16px;"></div>
             <div id="mgr-outlet-section" style="display:none">
               <hr class="divider">
@@ -629,7 +642,7 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
               <div style="font-size:12px;color:var(--text-muted);margin:-6px 0 12px;">Caps how much time a user can stack by adding tiers.</div>
               <div class="fg"><label>Max power interruption before auto-refund (minutes)</label><input type="number" id="mgr-maxInterruption" min="1" max="60" step="1" value="10"></div>
               <div style="font-size:12px;color:var(--text-muted);margin:-6px 0 12px;">If the outlet loses power or Wi-Fi mid-session, the customer's time is frozen. After this long, the session ends and unused time is refunded.</div>
-              <button class="app-btn app-btn-primary" style="margin-bottom:8px;" onclick="saveOutletSettings()" id="mgr-outlet-btn">Save Outlet Settings</button>
+              <button class="app-btn app-btn-primary" style="margin-bottom:8px;" data-action="saveOutletSettings" id="mgr-outlet-btn">Save Outlet Settings</button>
               <div class="alert" id="mgr-outlet-alert" style="margin-bottom:16px;"></div>
             </div>
             <hr class="divider">
@@ -638,9 +651,9 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
               <div style="font-size:12px;color:var(--text-muted);">Min $0.01 per item</div>
             </div>
             <div id="mgr-price-items"></div>
-            <button class="app-btn app-btn-outline" style="margin-bottom:20px;" onclick="addPriceItem('mgr')">+ Add Price Tier</button>
+            <button class="app-btn app-btn-outline" style="margin-bottom:20px;" data-action="addPriceItem" data-arg="mgr">+ Add Price Tier</button>
             <hr class="divider">
-            <button class="app-btn app-btn-primary" onclick="updatePrices()" id="update-btn">Save Changes</button>
+            <button class="app-btn app-btn-primary" data-action="updatePrices" id="update-btn">Save Changes</button>
           </div>
         </div>
 
@@ -652,8 +665,8 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
             <div class="qr-canvas-wrap"><div id="mgr-qr-canvas"></div></div>
           </div>
           <div class="qr-actions">
-            <button class="app-btn app-btn-primary" onclick="downloadMgrQR()">⬇ Download QR Code</button>
-            <button class="app-btn app-btn-outline" onclick="downloadMgrArduinoFile()">⬇ Download Arduino File</button>
+            <button class="app-btn app-btn-primary" data-action="downloadMgrQR">⬇ Download QR Code</button>
+            <button class="app-btn app-btn-outline" data-action="downloadMgrArduinoFile">⬇ Download Arduino File</button>
           </div>
         </div>
       </div>
@@ -664,8 +677,8 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
           <div class="card-title">Device Lookup</div>
           <div class="card-sub">Search any registered device by ID. No secret key required — this is public information.</div>
           <div style="display:flex;gap:10px;margin-bottom:4px;">
-            <input type="text" id="lkp-deviceId" placeholder="Enter Device ID e.g. TSE-COFFEE-001" style="flex:1;" onkeydown="if(event.key==='Enter')lookupDevice()">
-            <button class="app-btn app-btn-primary" onclick="lookupDevice()" style="white-space:nowrap;">Look Up</button>
+            <input type="text" id="lkp-deviceId" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter Device ID e.g. TSE-COFFEE-001" style="flex:1;">
+            <button class="app-btn app-btn-primary" data-action="lookupDevice" style="white-space:nowrap;">Look Up</button>
           </div>
           <div class="alert" id="lkp-alert" style="margin-top:12px;"></div>
         </div>
@@ -690,7 +703,7 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
             <div class="qr-canvas-wrap"><div id="lkp-qr-canvas"></div></div>
           </div>
           <div class="qr-actions">
-            <button class="app-btn app-btn-primary" onclick="downloadLkpQR()">⬇ Download QR Code</button>
+            <button class="app-btn app-btn-primary" data-action="downloadLkpQR">⬇ Download QR Code</button>
           </div>
         </div>
 
@@ -699,10 +712,10 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
           <div class="card-sub">Already own a device that's not in your list? Enter the Device ID and Secret Key to add it to your account.</div>
           <div class="alert" id="claim-alert"></div>
           <div class="form-row">
-            <div class="fg"><label>Device ID *</label><input type="text" id="claim-deviceId" placeholder="e.g. TSE-BIKE-001"></div>
-            <div class="fg"><label>Device Secret Key *</label><input type="password" id="claim-secret" placeholder="Your 16-character secret"></div>
+            <div class="fg"><label>Device ID *</label><input type="text" id="claim-deviceId" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. TSE-BIKE-001"></div>
+            <div class="fg"><label>Device Secret Key *</label><input type="password" id="claim-secret" autocomplete="off" placeholder="Your 16-character secret"></div>
           </div>
-          <button class="app-btn app-btn-primary" onclick="claimDevice()" id="claim-btn">Claim Device</button>
+          <button class="app-btn app-btn-primary" data-action="claimDevice" id="claim-btn">Claim Device</button>
         </div>
       </div>
 
@@ -716,10 +729,10 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
           <div class="card-title">Delete Device</div>
           <div class="card-sub">All three fields are required. This action cannot be undone.</div>
           <div class="alert" id="del-alert"></div>
-          <div class="fg"><label>Device ID *</label><input type="text" id="del-deviceId" placeholder="e.g. TSE-COFFEE-001"></div>
-          <div class="fg"><label>Device Secret Key *</label><input type="password" id="del-secret" placeholder="Your 16-character secret key"><div class="fhint">The secret key you received when you registered this device</div></div>
-          <div class="fg"><label>Confirm Device ID *</label><input type="text" id="del-confirm" placeholder="Type the Device ID again to confirm"><div class="fhint">Must match exactly to prevent accidental deletion</div></div>
-          <button class="app-btn app-btn-danger" style="margin-top:8px;padding:12px 24px;font-size:14px;" onclick="deleteDevice()" id="del-btn">Permanently Delete Device</button>
+          <div class="fg"><label>Device ID *</label><input type="text" id="del-deviceId" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. TSE-COFFEE-001"></div>
+          <div class="fg"><label>Device Secret Key *</label><input type="password" id="del-secret" autocomplete="off" placeholder="Your 16-character secret key"><div class="fhint">The secret key you received when you registered this device</div></div>
+          <div class="fg"><label>Confirm Device ID *</label><input type="text" id="del-confirm" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the Device ID again to confirm"><div class="fhint">Must match exactly to prevent accidental deletion</div></div>
+          <button class="app-btn app-btn-danger" style="margin-top:8px;padding:12px 24px;font-size:14px;" data-action="deleteDevice" id="del-btn">Permanently Delete Device</button>
         </div>
       </div>
 
@@ -737,22 +750,22 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
           <div class="card-sub">All payments received across your registered devices.</div>
 
           <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
-            <select id="pay-filter-device" onchange="window._payAllTxs=[];loadPayments(1)" style="flex:1;min-width:160px;padding:9px 12px;font-size:13px;">
+            <select id="pay-filter-device" style="flex:1;min-width:160px;padding:9px 12px;font-size:13px;">
               <option value="">All Devices</option>
             </select>
-            <select id="pay-filter-chain" onchange="window._payAllTxs=[];loadPayments(1)" style="width:130px;padding:9px 12px;font-size:13px;">
+            <select id="pay-filter-chain" style="width:130px;padding:9px 12px;font-size:13px;">
               <option value="">All Chains</option>
               <option value="solana">Solana</option>
               <option value="base">Base</option>
             </select>
-            <select id="pay-filter-token" onchange="window._payAllTxs=[];loadPayments(1)" style="width:120px;padding:9px 12px;font-size:13px;">
+            <select id="pay-filter-token" style="width:120px;padding:9px 12px;font-size:13px;">
               <option value="">All Tokens</option>
               <option value="TSE">TSE</option>
               <option value="USDC">USDC</option>
             </select>
-            <button class="app-btn app-btn-outline" onclick="window._payAllTxs=[];loadPayments(1)">Refresh</button>
-            <button class="app-btn app-btn-outline" onclick="exportCSV()" title="Export to Excel/CSV">⬇ CSV</button>
-            <button class="app-btn app-btn-outline" onclick="exportPDF()" title="Export to PDF">⬇ PDF</button>
+            <button class="app-btn app-btn-outline" data-action="payRefresh">Refresh</button>
+            <button class="app-btn app-btn-outline" data-action="exportCSV" title="Export to Excel/CSV">⬇ CSV</button>
+            <button class="app-btn app-btn-outline" data-action="exportPDF" title="Export to PDF">⬇ PDF</button>
           </div>
 
           <!-- Table -->
@@ -779,31 +792,32 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
             <div style="font-size:12px;color:var(--text-muted);" id="pay-pagination-info"></div>
             <div style="display:flex;gap:8px;">
-              <button class="app-btn app-btn-outline app-btn-sm" id="pay-prev" onclick="loadPayments(window._payPage-1)" disabled>← Prev</button>
-              <button class="app-btn app-btn-outline app-btn-sm" id="pay-next" onclick="loadPayments(window._payPage+1)" disabled>Next →</button>
+              <button class="app-btn app-btn-outline app-btn-sm" id="pay-prev" data-action="payPrev" disabled>← Prev</button>
+              <button class="app-btn app-btn-outline app-btn-sm" id="pay-next" data-action="payNext" disabled>Next →</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- PROFILE -->
+      <!-- REFUNDS -->
       <div class="panel" id="panel-refunds">
         <div class="card card-accent">
           <div class="card-title">Refund Requests</div>
           <div class="card-sub">Payments on sessions that delivered no power. Send the refund from your own wallet, then record it here. We check it on-chain before marking it refunded.</div>
           <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
-            <select id="refund-filter" onchange="renderRefunds()" style="width:190px;padding:9px 12px;font-size:13px;">
+            <select id="refund-filter" style="width:190px;padding:9px 12px;font-size:13px;">
               <option value="open">Needs action</option>
               <option value="refunded">Refunded</option>
               <option value="declined">Declined</option>
               <option value="all">All</option>
             </select>
-            <button class="btn btn-google" style="padding:9px 14px;font-size:13px;" onclick="loadRefunds()">Refresh</button>
+            <button class="btn btn-google" style="padding:9px 14px;font-size:13px;" data-action="loadRefunds">Refresh</button>
           </div>
           <div id="refund-list"></div>
         </div>
       </div>
 
+      <!-- PROFILE -->
       <div class="panel" id="panel-profile">
         <div style="max-width:560px;">
           <!-- Profile Header Card -->
@@ -844,7 +858,7 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
             <div class="card-sub">This information is synced with your TSE-X app account.</div>
             <div class="alert" id="profile-alert"></div>
 
-            <div class="fg"><label>Display Name</label><input type="text" id="prof-displayName" placeholder="Your display name"></div>
+            <div class="fg"><label>Display Name</label><input type="text" id="prof-displayName" maxlength="60" placeholder="Your display name"></div>
             <div class="fg"><label>Email Address</label><input type="text" id="prof-email" disabled style="opacity:.6;cursor:not-allowed;"><div class="fhint">Email cannot be changed here. Use the TSE-X app.</div></div>
 
             <div class="section-label">Referral Info</div>
@@ -853,7 +867,7 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
                 <label>Your Referral Code</label>
                 <div class="secret-value" style="margin-top:0;">
                   <span class="secret-text" id="prof-referralCode" style="font-size:14px;">—</span>
-                  <button class="copy-btn" onclick="copyProfileField('prof-referralCode')">Copy</button>
+                  <button class="copy-btn" data-action="copyProfileField" data-arg="prof-referralCode">Copy</button>
                 </div>
               </div>
               <div class="fg">
@@ -864,8 +878,8 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
 
             <hr class="divider">
             <div style="display:flex;gap:10px;">
-              <button class="app-btn app-btn-primary" onclick="saveProfile()" id="save-profile-btn">Save Changes</button>
-              <button class="app-btn app-btn-outline" onclick="loadProfile()">Refresh</button>
+              <button class="app-btn app-btn-primary" data-action="saveProfile" id="save-profile-btn">Save Changes</button>
+              <button class="app-btn app-btn-outline" data-action="loadProfile">Refresh</button>
             </div>
           </div>
 
@@ -887,13 +901,16 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
 <!-- TOAST CONTAINER -->
 <div id="toast-container"></div>
 
-<!-- Firebase -->
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, OAuthProvider, sendPasswordResetEmail, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
-import { getFirestore, doc, getDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, OAuthProvider, sendPasswordResetEmail, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
-const app = initializeApp({
+// Everything on this page runs inside this one module: no globals, no inline event handlers.
+// Text that comes from the backend or Firestore reaches the page in one of two ways only:
+// through textContent / .value, or through esc() when a block of HTML is built.
+
+const firebaseApp = initializeApp({
   apiKey:"AIzaSyAXBrJZMaVP6TWeIZOXaTKZ5PIQkJkT5A4",
   authDomain:"tse-x-1sfd1m.firebaseapp.com",
   projectId:"tse-x-1sfd1m",
@@ -901,138 +918,1117 @@ const app = initializeApp({
   messagingSenderId:"956403552968",
   appId:"1:956403552968:web:06234be2224b4b7f4dcbfd"
 });
-const auth = getAuth(app);
-const db = getFirestore(app);
-const gp = new GoogleAuthProvider();
-const ap = new OAuthProvider('apple.com');
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+const googleProvider = new GoogleAuthProvider();
+const appleProvider = new OAuthProvider('apple.com');
 
-// Set _db immediately so loadProfile can use it
-window._db = { db, doc, getDoc, updateDoc };
-window._a = { auth, gp, ap, signInWithEmailAndPassword, signInWithPopup, sendPasswordResetEmail, signOut };
-// Build JSON headers including the signed-in vendor's Firebase ID token. The backend
-// requires this (plus the device secret) on all device-mutating calls.
-window._authHeaders = async function(extra){
-  const u = window._a.auth.currentUser;
-  if(!u) throw new Error('Please sign in first.');
-  const token = await u.getIdToken();
-  return Object.assign({ 'Content-Type':'application/json', 'Authorization':'Bearer '+token }, extra||{});
+const API = 'https://tse-x-backend.onrender.com';
+const ARDUINO_SKETCH_URL = 'https://raw.githubusercontent.com/TSE-Sol/tse-x-arduino-library/main/examples/BikeLock/BikeLock.ino';
+
+// ===== RULES =====
+// The same checks the backend runs (vendorSecurity.js). The backend is the authority; these
+// only tell the vendor sooner, in the same words.
+const LIMITS = { deviceId: 65, deviceName: 60, model: 60, firmwareVersion: 20, tierName: 80, tierDescription: 300, imageUrl: 500, maxTiers: 100, minPriceUsd: 0.01 };
+const NEW_DEVICE_ID_RE = /^(TSE|X402)-[A-Z0-9_-]{2,60}$/;
+const NEW_DEVICE_ID_RULE = 'Device ID must be TSE- or X402- followed by 2 to 60 characters: capital letters, digits, "-" or "_" (example: TSE-COFFEE-001)';
+const SOLANA_ADDRESS_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const BASE_ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
+const CONTROL_CHARS_RE = /[\u0000-\u001f\u007f]/;
+const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const TIMED_DEVICE_TYPES = ['Bike Lock', 'Power Outlet', 'EV Charger']; // each tier needs a duration
+const BAD_SOLANA = 'Invalid Solana wallet address (expected 32 to 44 base58 characters)';
+const BAD_BASE = 'Invalid Base wallet address (expected 0x followed by 40 hex characters)';
+const BLOCKED_MESSAGE = 'This account has been blocked and cannot use the Device Registry. If you think this is a mistake, contact TSE-X support.';
+
+// An error string, or null when the value is fine. Blank optional values are fine.
+function textError(value, label, max, required = false) {
+  const v = String(value ?? '').trim();
+  if (v === '') return required ? `${label} is required` : null;
+  if (v.length > max) return `${label} must be ${max} characters or fewer`;
+  if (CONTROL_CHARS_RE.test(v)) return `${label} cannot contain line breaks or control characters`;
+  return null;
+}
+// A Solana address must also decode to exactly 32 bytes.
+function base58ByteLength(s) {
+  let n = 0n;
+  for (const c of s) { const i = BASE58.indexOf(c); if (i < 0) return -1; n = n * 58n + BigInt(i); }
+  let bytes = 0;
+  while (n > 0n) { n >>= 8n; bytes++; }
+  let leading = 0;
+  for (const c of s) { if (c === '1') leading++; else break; }
+  return bytes + leading;
+}
+const isValidSolanaAddress = (s) => SOLANA_ADDRESS_RE.test(s) && base58ByteLength(s) === 32;
+const isValidBaseAddress = (s) => BASE_ADDRESS_RE.test(s);
+function isHttpsUrl(value) { try { return new URL(value).protocol === 'https:'; } catch { return false; } }
+const isTimedDeviceType = (t) => TIMED_DEVICE_TYPES.includes(String(t || '').trim());
+// Wallet pair check shared by the register and wallet forms. Returns an error string or null.
+function walletError(solana, base) {
+  if (!solana && !base) return 'At least one wallet address is required.';
+  if (solana && !isValidSolanaAddress(solana)) return BAD_SOLANA;
+  if (base && !isValidBaseAddress(base)) return BAD_BASE;
+  return null;
+}
+
+// ===== SMALL HELPERS =====
+const $ = (id) => document.getElementById(id);
+const $$ = (selector) => document.querySelectorAll(selector);
+const val = (id) => $(id).value.trim();
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const enc = encodeURIComponent;
+const safeFile = (name) => String(name ?? '').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80) || 'device';
+const shortWallet = (w) => { const s = String(w ?? ''); return s.length > 14 ? `${s.slice(0, 6)}...${s.slice(-6)}` : s; };
+const usd = (n, digits) => '$' + (Number(n) || 0).toFixed(digits);
+function badgeClass(deviceType) {
+  const t = String(deviceType || '').toLowerCase();
+  return t.includes('bike') ? 'badge-bike' : t.includes('coffee') ? 'badge-coffee' : t.includes('lock') ? 'badge-lock' : t.includes('vending') ? 'badge-vending' : 'badge-other';
+}
+
+function toast(msg, type = 'info') {
+  const icons = { success: '✓', error: '✕', info: 'ℹ' };
+  const el = document.createElement('div');
+  el.className = 'toast ' + (icons[type] ? type : 'info');
+  const icon = document.createElement('span'); icon.className = 'toast-icon'; icon.textContent = icons[type] || icons.info;
+  const text = document.createElement('span'); text.className = 'toast-text'; text.textContent = msg;
+  const close = document.createElement('button'); close.className = 'toast-close'; close.dataset.action = 'closeToast'; close.textContent = '×';
+  el.append(icon, text, close);
+  $('toast-container').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; }, 3500);
+  setTimeout(() => el.remove(), 3800);
+}
+function showAlert(id, type, msg) {
+  const e = $(id);
+  e.className = 'alert show alert-' + type;
+  const span = document.createElement('span');
+  span.textContent = msg;
+  e.replaceChildren(span);
+}
+function hideAlert(id) { $(id).className = 'alert'; }
+function fail(alertId, message) { showAlert(alertId, 'error', message); toast(message, 'error'); }
+
+// Puts a spinner on a button. Returns a function that puts the label back, optionally showing
+// a short confirmation first.
+function busy(btn, text) {
+  const label = btn.textContent;
+  btn.disabled = true;
+  const spinner = document.createElement('span'); spinner.className = 'spinner';
+  btn.replaceChildren(spinner, document.createTextNode(text ? ' ' + text : ''));
+  return (confirmation) => {
+    if (!confirmation) { btn.textContent = label; btn.disabled = false; return; }
+    btn.textContent = confirmation;
+    setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2000);
+  };
+}
+function flash(btn, text) {
+  if (!btn) return;
+  const label = btn.textContent;
+  btn.textContent = text;
+  setTimeout(() => { btn.textContent = label; }, 1500);
+}
+async function copyText(text, btn) {
+  try { await navigator.clipboard.writeText(String(text ?? '')); if (btn) flash(btn, 'Copied!'); return true; }
+  catch { toast('Could not copy. Select the text and copy it by hand.', 'error'); return false; }
+}
+function downloadBlob(filename, blob) {
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+function downloadCanvas(containerId, filename) {
+  const canvas = $(containerId).querySelector('canvas');
+  if (!canvas) return;
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+// ===== STATE =====
+const state = {
+  session: 0,          // goes up on every sign-in and sign-out; late replies from an old session are dropped
+  user: null,          // { uid, email, photoURL }
+  authMessage: '',     // shown on the sign-in screen after a forced sign-out
+  displayName: '',
+  devices: [],         // the vendor's devices, from GET /vendor/devices (or the saved copy until that answers)
+  devicesLive: false,  // true once the server has answered in this session
+  devicesError: '',
+  emailVerified: null,
+  hidden: new Set(),   // device IDs hidden from the list in this browser
+  reg: null,           // the device registered in this visit, with its secret
+  mgr: null,           // the device loaded in Manage Prices, with its secret
+  qr: { reg: null },
+  pay: { page: 1, seq: 0 },
+  refunds: [],
 };
 
-onAuthStateChanged(auth, u => {
-  if (u) {
-    document.getElementById('auth-screen').style.display = 'none';
-    document.getElementById('app-screen').style.display = 'flex';
-    const email = u.email || '';
-    const initial = (email[0] || '?').toUpperCase();
-    // Use email prefix as placeholder until Firestore loads real display name
-    const name = email.split('@')[0] || email;
-    // Set immediately from Auth data
-    document.getElementById('user-email-display').textContent = email;
-    document.getElementById('user-initial').textContent = initial;
-    document.getElementById('topbar-name').textContent = name;
-    document.getElementById('topbar-email-short').textContent = email;
-    document.getElementById('topbar-avatar').textContent = initial;
-    window._uid = u.uid;
-    window._userEmail = email;
-    window._userPhotoURL = u.photoURL || '';
-    loadMyDevices();
-    fetchMyDevicesFromBackend(email);
-    setTimeout(() => loadProfile(), 500);
-    setTimeout(() => checkNetworkStatus(), 1000);
-  } else {
-    document.getElementById('auth-screen').style.display = 'flex';
-    document.getElementById('app-screen').style.display = 'none';
+// ===== BACKEND CALLS =====
+class ApiError extends Error {
+  constructor(message, status, code, data) { super(message); this.status = status; this.code = code; this.data = data; }
+}
+// One place for every backend call: adds the signed-in vendor's ID token, turns failures into
+// ApiError with the server's own message, and signs a blocked account out.
+async function api(path, { method = 'GET', body, signedIn = true, signal } = {}) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (signedIn) {
+    const user = auth.currentUser;
+    if (!user) throw new ApiError('Please sign in first.', 401, 'sign_in_required');
+    try { headers.Authorization = 'Bearer ' + await user.getIdToken(); }
+    catch { throw new ApiError('Could not confirm your sign-in. Check your connection and try again.', 0, 'network'); }
   }
-});
-</script>
+  let res;
+  try { res = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal }); }
+  catch { throw new ApiError('Could not reach the TSE-X server. Check your connection and try again.', 0, 'network'); }
+  let data = null;
+  try { data = await res.json(); } catch { /* not JSON */ }
+  if (data && data.code === 'account_blocked') {
+    handleBlocked();
+    throw new ApiError(BLOCKED_MESSAGE, 403, 'account_blocked', data);
+  }
+  if (!res.ok || !data || data.success === false) {
+    const message = (data && typeof data.error === 'string' && data.error) || `The server could not complete that (${res.status}).`;
+    throw new ApiError(message, res.status, data && data.code, data);
+  }
+  return data;
+}
+// A blocked account: forget what this browser saved for it, sign out, and say why.
+function handleBlocked() {
+  if (state.authMessage === BLOCKED_MESSAGE) return;
+  state.authMessage = BLOCKED_MESSAGE;
+  if (state.user) { try { localStorage.removeItem(cacheKey(state.user.uid)); } catch { /* storage unavailable */ } }
+  signOut(auth).catch(() => {});
+}
 
-<script>
-const API = 'https://tse-x-backend.onrender.com';
-let authMode = 'login';
-let regDeviceId = '', regDeviceSecret = '';
-let currentQRData = null;
-let currentLkpQRData = null;
-const pc = { reg:0, mgr:0 };
-
-// ===== THEME TOGGLE =====
+// ===== THEME =====
+function applyThemeLabels() {
+  const isLight = document.body.classList.contains('light-mode');
+  $('theme-icon').textContent = isLight ? '🌙' : '☀️';
+  $('theme-label').textContent = isLight ? 'Dark Mode' : 'Light Mode';
+}
 function toggleTheme() {
   const isLight = document.body.classList.toggle('light-mode');
-  document.getElementById('theme-icon').textContent = isLight ? '🌙' : '☀️';
-  document.getElementById('theme-label').textContent = isLight ? 'Dark Mode' : 'Light Mode';
-  localStorage.setItem('tsex_theme', isLight ? 'light' : 'dark');
-}
-// Apply saved theme on load
-(function(){
-  if(localStorage.getItem('tsex_theme') === 'light') {
-    document.body.classList.add('light-mode');
-    document.addEventListener('DOMContentLoaded', () => {
-      const icon = document.getElementById('theme-icon');
-      const label = document.getElementById('theme-label');
-      if(icon) icon.textContent = '🌙';
-      if(label) label.textContent = 'Dark Mode';
-    });
-  }
-})();
-function toast(msg, type='info') {
-  const icons = {success:'✓',error:'✕',info:'ℹ'};
-  const el = document.createElement('div');
-  el.className = `toast ${type}`;
-  el.innerHTML = `<span class="toast-icon">${icons[type]||'ℹ'}</span><span class="toast-text">${msg}</span><button class="toast-close" onclick="this.parentElement.remove()">×</button>`;
-  document.getElementById('toast-container').appendChild(el);
-  setTimeout(() => el.style.opacity='0', 3500);
-  setTimeout(() => el.remove(), 3800);
+  applyThemeLabels();
+  try { localStorage.setItem('tsex_theme', isLight ? 'light' : 'dark'); } catch { /* storage unavailable */ }
 }
 
 // ===== AUTH =====
-function hideAuthAlerts() { document.getElementById('auth-err').className='auth-alert auth-err'; document.getElementById('auth-ok').className='auth-alert auth-ok'; }
-function showAuthErr(m) { const e=document.getElementById('auth-err'); e.className='auth-alert auth-err show'; e.textContent=m; }
-function showAuthOk(m) { const e=document.getElementById('auth-ok'); e.className='auth-alert auth-ok show'; e.textContent=m; }
-const errMap = {'auth/user-not-found':'No account found with this email. Please sign in via the TSE-X app first.','auth/wrong-password':'Incorrect password.','auth/invalid-email':'Please enter a valid email address.','auth/popup-closed-by-user':'Sign-in cancelled.','auth/invalid-credential':'Invalid email or password.'};
+function hideAuthAlerts() { $('auth-err').className = 'auth-alert auth-err'; $('auth-ok').className = 'auth-alert auth-ok'; }
+function showAuthErr(m) { const e = $('auth-err'); e.className = 'auth-alert auth-err show'; e.textContent = m; }
+function showAuthOk(m) { const e = $('auth-ok'); e.className = 'auth-alert auth-ok show'; e.textContent = m; }
+const AUTH_ERRORS = {
+  'auth/user-not-found': 'No account found with this email. Please sign in via the TSE-X app first.',
+  'auth/wrong-password': 'Incorrect password.',
+  'auth/invalid-email': 'Please enter a valid email address.',
+  'auth/invalid-credential': 'Invalid email or password.',
+  'auth/user-disabled': 'This account has been disabled.',
+  'auth/too-many-requests': 'Too many attempts. Please wait a few minutes and try again.',
+  'auth/network-request-failed': 'Could not reach the sign-in service. Check your connection and try again.',
+  'auth/popup-closed-by-user': 'Sign-in cancelled.',
+  'auth/cancelled-popup-request': 'Sign-in cancelled.',
+  'auth/popup-blocked': 'Your browser blocked the sign-in window. Allow pop-ups for this page and try again.',
+  'auth/account-exists-with-different-credential': 'An account already exists with this email. Sign in the way you first signed up.',
+  'auth/operation-not-allowed': 'This sign-in method is not available.',
+  'auth/unauthorized-domain': 'Sign-in is not available from this address.',
+};
+const authError = (e, fallback) => AUTH_ERRORS[e && e.code] || fallback;
 
 async function authSubmit() {
-  const email=document.getElementById('auth-email').value.trim();
-  const pw=document.getElementById('auth-pw').value;
+  const email = val('auth-email');
+  const pw = $('auth-pw').value;
   hideAuthAlerts();
-  if(!email||!pw) return showAuthErr('Please enter your email and password.');
-  const btn=document.getElementById('auth-btn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>';
-  try {
-    await window._a.signInWithEmailAndPassword(window._a.auth,email,pw);
-  } catch(e){ showAuthErr(errMap[e.code]||'Authentication failed. Please try again.'); }
-  finally { btn.disabled=false; btn.textContent='Sign In'; }
+  if (!email || !pw) return showAuthErr('Please enter your email and password.');
+  const done = busy($('auth-btn'));
+  try { await signInWithEmailAndPassword(auth, email, pw); }
+  catch (e) { showAuthErr(authError(e, 'Authentication failed. Please try again.')); }
+  finally { done(); }
 }
-async function signInGoogle(){ hideAuthAlerts(); try{ await window._a.signInWithPopup(window._a.auth,window._a.gp); }catch(e){ showAuthErr(errMap[e.code]||e.message); } }
-async function signInApple(){ hideAuthAlerts(); try{ await window._a.signInWithPopup(window._a.auth,window._a.ap); }catch(e){ showAuthErr(errMap[e.code]||e.message); } }
-async function forgotPassword(){
-  const email=document.getElementById('auth-email').value.trim(); hideAuthAlerts();
-  if(!email) return showAuthErr('Enter your email address first.');
-  try{ await window._a.sendPasswordResetEmail(window._a.auth,email); showAuthOk('Password reset email sent.'); }
-  catch(e){ showAuthErr(errMap[e.code]||e.message); }
+async function signInWith(provider) {
+  hideAuthAlerts();
+  try { await signInWithPopup(auth, provider); }
+  catch (e) { showAuthErr(authError(e, 'Sign-in failed. Please try again.')); }
 }
-function doSignOut(){ if(confirm('Are you sure you want to sign out?')) window._a.signOut(window._a.auth); }
+async function forgotPassword() {
+  const email = val('auth-email');
+  hideAuthAlerts();
+  if (!email) return showAuthErr('Enter your email address first.');
+  try { await sendPasswordResetEmail(auth, email); showAuthOk('Password reset email sent.'); }
+  catch (e) { showAuthErr(authError(e, 'Could not send the reset email. Please try again.')); }
+}
+function doSignOut() { if (confirm('Are you sure you want to sign out?')) signOut(auth); }
+
+function setAvatar(el, photoURL, initial) {
+  el.textContent = initial;
+  if (typeof photoURL !== 'string' || !/^https:\/\//i.test(photoURL)) return;
+  const img = document.createElement('img');
+  img.alt = '';
+  img.referrerPolicy = 'no-referrer';
+  img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+  img.addEventListener('error', () => { el.textContent = initial; });
+  img.src = photoURL;
+  el.replaceChildren(img);
+}
+
+// Nothing from one vendor's visit stays on the page for the next person: secrets, results, lists.
+function resetSession() {
+  state.user = null; state.displayName = ''; state.devices = []; state.devicesLive = false; state.devicesError = '';
+  state.emailVerified = null; state.hidden = new Set(); state.reg = null; state.mgr = null; state.qr.reg = null; state.refunds = [];
+  $$('#app-screen input:not([type=checkbox])').forEach((i) => { i.value = i.defaultValue; });
+  $$('#app-screen select').forEach((s) => { s.selectedIndex = 0; });
+  $('mgr-pauseAllowed').checked = false;
+  $$('#app-screen .alert:not(.alert-warn)').forEach((a) => { a.className = 'alert'; });
+  ['res-deviceId', 'res-secret', 'res-arduino', 'res-arduino-full', 'qr-json-preview', 'lkp-name', 'lkp-id-display'].forEach((id) => { $(id).textContent = ''; });
+  ['reg-result', 'reg-arduino-section', 'reg-qr-box', 'reg-prices-card', 'mgr-prices-section', 'mgr-qr-box', 'lkp-qr-box'].forEach((id) => { $(id).style.display = 'none'; });
+  ['qr-canvas', 'mgr-qr-canvas', 'lkp-qr-canvas', 'reg-price-items', 'mgr-price-items', 'lkp-wallet-info', 'lkp-prices-list', 'refund-list', 'profile-badges'].forEach((id) => { $(id).replaceChildren(); });
+  $('lkp-result').classList.remove('show');
+  payMessage('Sign in to see payments.');
+  ['pay-stat-total', 'pay-stat-volume', 'pay-stat-devices', 'prof-stat-referrals', 'prof-stat-credits', 'prof-stat-joined', 'profile-name-display', 'prof-referralCode', 'prof-referredBy'].forEach((id) => { $(id).textContent = '—'; });
+  ['profile-email-display', 'user-email-display', 'topbar-name', 'topbar-email-short'].forEach((id) => { $(id).textContent = ''; });
+  renderDevices();
+  switchPanel('dashboard', { load: false });
+}
+
+onAuthStateChanged(auth, (u) => {
+  state.session++;
+  if (!u) {
+    resetSession();
+    $('auth-screen').style.display = 'flex';
+    $('app-screen').style.display = 'none';
+    if (state.authMessage) showAuthErr(state.authMessage);
+    return;
+  }
+  state.authMessage = '';
+  hideAuthAlerts();
+  $('auth-pw').value = '';
+  $('auth-screen').style.display = 'none';
+  $('app-screen').style.display = 'flex';
+  const email = u.email || '';
+  const initial = (email[0] || '?').toUpperCase();
+  state.user = { uid: u.uid, email, photoURL: u.photoURL || '' };
+  $('user-email-display').textContent = email;
+  $('topbar-name').textContent = email.split('@')[0] || email; // until the profile loads the display name
+  $('topbar-email-short').textContent = email;
+  setAvatar($('user-initial'), state.user.photoURL, initial);
+  setAvatar($('topbar-avatar'), state.user.photoURL, initial);
+  state.hidden = readHidden(u.uid);
+  state.devices = readCache(u.uid); // shown at once; replaced as soon as the server answers
+  renderDevices();
+  refreshDevices();
+  loadProfile();
+  checkNetworkStatus();
+});
 
 // ===== NAVIGATION =====
-const panelTitles = {refunds:'Refunds',dashboard:'Dashboard',mydevices:'My Devices',register:'Register Device',prices:'Manage Prices',lookup:'Device Lookup',delete:'Delete Device',profile:'My Profile',payments:'Payments Received'};
-function switchPanel(panel, el) {
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  if(el) el.classList.add('active');
-  document.getElementById('panel-'+panel).classList.add('active');
-  document.getElementById('topbar-title').textContent = panelTitles[panel] || panel;
-  if(panel === 'payments') loadPayments(1);
-  if(panel === 'refunds') loadRefunds();
-  if(panel === 'profile') loadProfile();
-  if(panel === 'dashboard') checkNetworkStatus();
+const PANEL_TITLES = { dashboard: 'Dashboard', mydevices: 'My Devices', register: 'Register Device', prices: 'Manage Prices', lookup: 'Device Lookup', payments: 'Payments Received', refunds: 'Refunds', delete: 'Delete Device', profile: 'My Profile' };
+function switchPanel(panel, { load = true } = {}) {
+  if (!PANEL_TITLES[panel]) return;
+  $$('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.panel === panel));
+  $$('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + panel));
+  $('topbar-title').textContent = PANEL_TITLES[panel];
+  if (!load || !state.user) return;
+  if (panel === 'mydevices') refreshDevices();
+  if (panel === 'payments') loadPayments(1);
+  if (panel === 'refunds') loadRefunds();
+  if (panel === 'profile') loadProfile();
+  if (panel === 'dashboard') checkNetworkStatus();
+}
+
+// ===== MY DEVICES =====
+// The list is the vendor's account on the server (GET /vendor/devices). localStorage only holds
+// the last copy the server sent, so the list appears at once on the next visit and can still be
+// read if the server cannot be reached. Nothing is ever added to it from this browser.
+const cacheKey = (uid) => 'tsex_devices_' + uid;
+const hiddenKey = (uid) => 'tsex_hidden_' + uid;
+const pickDevice = (d) => ({
+  deviceId: String(d.deviceId),
+  deviceName: typeof d.deviceName === 'string' ? d.deviceName : '',
+  deviceType: typeof d.deviceType === 'string' ? d.deviceType : '',
+  registeredAt: typeof d.registeredAt === 'string' ? d.registeredAt : null,
+  priceCount: Number(d.priceCount) || 0,
+});
+function readCache(uid) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(cacheKey(uid)) || '[]');
+    return Array.isArray(saved) ? saved.filter((d) => d && typeof d.deviceId === 'string' && d.deviceId).map(pickDevice) : [];
+  } catch { return []; }
+}
+function writeCache(uid, list) { try { localStorage.setItem(cacheKey(uid), JSON.stringify(list)); } catch { /* storage unavailable */ } }
+function readHidden(uid) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(hiddenKey(uid)) || '[]');
+    return new Set(Array.isArray(saved) ? saved.filter((id) => typeof id === 'string') : []);
+  } catch { return new Set(); }
+}
+function writeHidden() {
+  if (!state.user) return;
+  try { localStorage.setItem(hiddenKey(state.user.uid), JSON.stringify([...state.hidden])); } catch { /* storage unavailable */ }
+}
+
+async function refreshDevices() {
+  if (!state.user) return;
+  const session = state.session;
+  const uid = state.user.uid;
+  try {
+    const data = await api('/vendor/devices');
+    if (session !== state.session) return;
+    state.devices = (Array.isArray(data.devices) ? data.devices : []).filter((d) => d && d.deviceId).map(pickDevice);
+    state.devicesLive = true;
+    state.devicesError = '';
+    state.emailVerified = data.emailVerified === true;
+    writeCache(uid, state.devices);
+    // A device that is no longer the vendor's does not need to stay on the hidden list.
+    const owned = new Set(state.devices.map((d) => d.deviceId));
+    const kept = [...state.hidden].filter((id) => owned.has(id));
+    if (kept.length !== state.hidden.size) { state.hidden = new Set(kept); writeHidden(); }
+  } catch (e) {
+    if (session !== state.session || e.code === 'account_blocked') return;
+    state.devicesError = e.message;
+  }
+  renderDevices();
+}
+
+function deviceCardHtml(d) {
+  const when = d.registeredAt ? new Date(d.registeredAt) : null;
+  const date = when && !Number.isNaN(when.getTime()) ? when.toLocaleDateString() : '';
+  return `<div class="device-card" data-device-id="${esc(d.deviceId)}">
+    <div class="device-card-id">${esc(d.deviceId)}</div>
+    <div class="device-card-name" data-action="manageDevice" style="cursor:pointer;">${esc(d.deviceName || d.deviceId)}</div>
+    <div class="device-card-type">${esc(d.deviceType || 'IoT Device')}</div>
+    <div class="device-card-meta">
+      <span class="device-type-badge ${badgeClass(d.deviceType)}">${esc(d.deviceType || 'Device')}</span>
+      <span class="device-card-date">${esc(date)}</span>
+    </div>
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;">
+      <button class="app-btn app-btn-outline app-btn-sm" style="flex:1;" data-action="manageDevice">Manage</button>
+      <button class="app-btn app-btn-sm" style="border:1px solid rgba(239,68,68,.3);color:var(--red);background:transparent;" data-action="hideDevice" title="Hide from the list in this browser. The device stays registered to your account.">Hide</button>
+    </div>
+  </div>`;
+}
+function emptyDevicesHtml(title, sub) {
+  return `<div class="empty-state" id="my-devices-empty" style="grid-column:1/-1;">
+    <div class="empty-icon">📡</div>
+    <div class="empty-title">${esc(title)}</div>
+    <div class="empty-sub">${esc(sub)}</div>
+  </div>`;
+}
+function renderDevices() {
+  const all = state.devices;
+  const shown = all.filter((d) => !state.hidden.has(d.deviceId));
+  const hiddenCount = all.length - shown.length;
+  $('my-devices-count').textContent = all.length;
+  $('stat-devices').textContent = state.user ? all.length : '—';
+  $('prof-stat-devices').textContent = state.user ? all.length : '—';
+
+  const grid = $('my-devices-grid');
+  if (shown.length) grid.innerHTML = shown.map(deviceCardHtml).join('');
+  else if (hiddenCount) grid.innerHTML = emptyDevicesHtml('All Devices Hidden', 'Your devices are hidden from this list in this browser. Use "Show hidden" above to bring them back.');
+  else grid.innerHTML = emptyDevicesHtml('No Devices Yet', 'Register your first device to see it here. Devices registered to your account appear in this list.');
+
+  // Notes under the heading: a failed refresh, hidden devices, an unverified email.
+  const note = $('my-devices-note');
+  note.replaceChildren();
+  const line = (text) => { const div = document.createElement('div'); div.textContent = text; note.appendChild(div); return div; };
+  if (state.devicesError) {
+    const div = line(`Could not refresh from the server (${state.devicesError}) Showing the copy saved in this browser. `);
+    div.style.color = 'var(--orange)';
+    const retry = document.createElement('button');
+    retry.className = 'copy-btn'; retry.dataset.action = 'refreshDevices'; retry.textContent = 'Try again';
+    div.appendChild(retry);
+  }
+  if (hiddenCount) {
+    const div = line(`${hiddenCount} hidden in this browser. `);
+    const show = document.createElement('button');
+    show.className = 'copy-btn'; show.dataset.action = 'showHidden'; show.textContent = 'Show hidden';
+    div.appendChild(show);
+  }
+  if (state.emailVerified === false) line('Your email address has not been verified, so older devices linked only to that email are not listed. To add one, open Lookup Device and use Claim Device with its secret key.');
+  fillPayDeviceFilter();
+}
+
+function manageDevice(target) {
+  const card = target.closest('[data-device-id]');
+  if (!card) return;
+  const deviceId = card.dataset.deviceId;
+  unloadManaged();
+  $('mgr-deviceId').value = deviceId;
+  $('mgr-secret').value = '';
+  hideAlert('mgr-alert');
+  switchPanel('prices');
+  $('mgr-secret').focus();
+  toast('Enter your secret key to manage ' + deviceId, 'info');
+}
+function hideDevice(target) {
+  const card = target.closest('[data-device-id]');
+  if (!card) return;
+  const deviceId = card.dataset.deviceId;
+  const device = state.devices.find((d) => d.deviceId === deviceId);
+  const name = (device && device.deviceName) || deviceId;
+  if (!confirm(`Hide "${name}" from this list?\n\nThis only hides it in this browser. The device stays registered to your account and keeps taking payments. You can bring it back with "Show hidden".\n\nTo remove a device for good, use Delete Device. To give it to someone else, use Transfer Device.`)) return;
+  state.hidden.add(deviceId);
+  writeHidden();
+  renderDevices();
+  toast(`${name} hidden from your list`, 'success');
+}
+function showHidden() {
+  state.hidden = new Set();
+  writeHidden();
+  renderDevices();
+}
+
+// ===== QR CODE =====
+function generateQR(containerId, data) {
+  const container = $(containerId);
+  container.replaceChildren();
+  if (typeof window.QRCode !== 'function') {
+    container.textContent = 'The QR code could not be drawn because its library did not load. Reload the page to try again.';
+    return;
+  }
+  new window.QRCode(container, { text: JSON.stringify(data), width: 200, height: 200, colorDark: '#000000', colorLight: '#ffffff', correctLevel: window.QRCode.CorrectLevel.M });
+}
+function buildQRData(d) {
+  const chains = [];
+  if (d.solanaWallet) chains.push({ chain: 'solana', wallet: d.solanaWallet });
+  if (d.baseWallet) chains.push({ chain: 'base', wallet: d.baseWallet });
+  return { deviceId: d.deviceId, deviceName: d.deviceName, deviceType: d.deviceType, model: d.model || '', firmwareVersion: d.firmwareVersion || '1.0.0', chains };
+}
+
+// ===== ARDUINO =====
+// Values go inside C string literals, so quotes and backslashes are escaped.
+const cString = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ');
+function generateArduinoConfig(d) {
+  return `// ╔══════════════════════════════════════════════════╗
+// ║        USER CONFIGURATION SECTION               ║
+// ║  Update these values for YOUR device!            ║
+// ╚══════════════════════════════════════════════════╝
+
+#define DEVICE_ID        "${cString(d.deviceId)}"
+#define DEVICE_SECRET    "${cString(d.secret)}"
+#define DEVICE_NAME      "${cString(d.deviceName)}"
+#define SOLANA_WALLET    "${cString(d.solanaWallet)}"
+#define BASE_WALLET      "${cString(d.baseWallet)}"`;
+}
+// Fetches the example sketch and fills in this device's values.
+async function downloadSketch(d) {
+  const res = await fetch(ARDUINO_SKETCH_URL);
+  if (!res.ok) throw new Error('Could not fetch from GitHub');
+  let content = await res.text();
+  const values = {
+    YOUR_DEVICE_ID: d.deviceId, YOUR_DEVICE_SECRET: d.secret, YOUR_DEVICE_NAME: d.deviceName || d.deviceId,
+    YOUR_SOLANA_WALLET_ADDRESS: d.solanaWallet, YOUR_BASE_WALLET_ADDRESS: d.baseWallet,
+    YOUR_DEVICE_MODEL: d.model, YOUR_FIRMWARE_VERSION: d.firmwareVersion,
+  };
+  for (const [placeholder, value] of Object.entries(values)) content = content.replaceAll(`"${placeholder}"`, () => `"${cString(value)}"`);
+  downloadBlob(`BikeLock-${safeFile(d.deviceId)}.ino`, new Blob([content], { type: 'text/plain' }));
+}
+async function downloadFullArduinoFile(btn) {
+  if (!state.reg) return;
+  const done = busy(btn, 'Fetching...');
+  try { await downloadSketch(state.reg); done('✓ Downloaded!'); toast('Arduino file downloaded', 'success'); }
+  catch (e) { done(); showAlert('reg-alert', 'error', 'Could not fetch Arduino file: ' + e.message); }
+}
+async function downloadMgrArduinoFile(btn) {
+  if (!state.mgr) return toast('Load a device first', 'error');
+  const done = busy(btn);
+  try { await downloadSketch(state.mgr); done('✓'); toast('Arduino file downloaded', 'success'); }
+  catch (e) { done(); toast('Could not fetch Arduino file: ' + e.message, 'error'); }
+}
+function downloadArduinoConfig() {
+  if (!state.reg) return;
+  downloadBlob(`TSE-X-Config-${safeFile(state.reg.deviceId)}.ino`, new Blob([$('res-arduino-full').textContent], { type: 'text/plain' }));
+}
+
+// ===== PRICE TIERS =====
+// Tier rows are built as elements and filled through .value, so a tier name can hold any text.
+const TIER_TEMPLATE = `<div class="price-item-header">
+    <span class="price-num"></span>
+    <button class="app-btn app-btn-danger app-btn-sm" data-action="removeTier">Remove</button>
+  </div>
+  <div class="fg"><label>Name *</label><input type="text" class="tier-name" maxlength="${LIMITS.tierName}" placeholder="e.g. 30 Minute Unlock"></div>
+  <div class="fg"><label>Description</label><input type="text" class="tier-desc" maxlength="${LIMITS.tierDescription}" placeholder="Optional description"></div>
+  <div class="price-grid">
+    <div class="fg"><label>Price (USD) *</label><input type="number" class="tier-price" placeholder="0.15" min="0.01" step="0.01"></div>
+    <div class="fg"><label class="tier-duration-label"></label><input type="number" class="tier-duration" min="1" step="1"></div>
+    <div class="fg"><label>Image URL</label><input type="text" class="tier-image" maxlength="${LIMITS.imageUrl}" placeholder="https://..."></div>
+  </div>`;
+const tierDeviceType = (pfx) => (pfx === 'reg' ? (state.reg && state.reg.deviceType) : (state.mgr && state.mgr.deviceType)) || '';
+function renumberTiers(pfx) {
+  $(pfx + '-price-items').querySelectorAll('.price-item').forEach((row, i) => { row.querySelector('.price-num').textContent = `Tier ${i + 1}`; });
+}
+function addPriceItem(pfx, item = {}) {
+  const timed = isTimedDeviceType(tierDeviceType(pfx));
+  const row = document.createElement('div');
+  row.className = 'price-item';
+  row.innerHTML = TIER_TEMPLATE;
+  row.querySelector('.tier-duration-label').textContent = 'Duration (min)' + (timed ? ' *' : '');
+  row.querySelector('.tier-duration').placeholder = timed ? 'Required' : 'Optional';
+  row.querySelector('.tier-name').value = item.name ?? '';
+  row.querySelector('.tier-desc').value = item.description ?? '';
+  row.querySelector('.tier-price').value = item.priceUsd ?? '';
+  row.querySelector('.tier-duration').value = item.duration ?? '';
+  row.querySelector('.tier-image').value = item.image ?? '';
+  $(pfx + '-price-items').appendChild(row);
+  renumberTiers(pfx);
+}
+function removeTier(target) {
+  const row = target.closest('.price-item');
+  const pfx = row.parentElement.id.startsWith('reg') ? 'reg' : 'mgr';
+  row.remove();
+  renumberTiers(pfx);
+}
+function setTiers(pfx, list) {
+  $(pfx + '-price-items').replaceChildren();
+  (list.length ? list : [{}]).forEach((item) => addPriceItem(pfx, item && typeof item === 'object' ? item : {}));
+}
+// Reads the tier rows. Returns the list, or null after showing the first problem, which names
+// the tier by position and name. A row with nothing typed in it is skipped.
+function collectPrices(pfx, alertId) {
+  const deviceType = tierDeviceType(pfx);
+  const timed = isTimedDeviceType(deviceType);
+  const prices = [];
+  const rows = [...$(pfx + '-price-items').querySelectorAll('.price-item')];
+  for (let i = 0; i < rows.length; i++) {
+    const read = (cls) => rows[i].querySelector(cls).value.trim();
+    const name = read('.tier-name'), description = read('.tier-desc'), priceRaw = read('.tier-price'), durationRaw = read('.tier-duration'), image = read('.tier-image');
+    if (!name && !description && !priceRaw && !durationRaw && !image) continue;
+    const label = name ? `Tier ${i + 1} ("${name.slice(0, LIMITS.tierName)}")` : `Tier ${i + 1}`;
+    const stop = (problem) => { showAlert(alertId, 'error', `${label}: ${problem}`); return null; };
+    const nameError = textError(name, 'name', LIMITS.tierName, true);
+    if (nameError) return stop(nameError);
+    const descriptionError = textError(description, 'description', LIMITS.tierDescription);
+    if (descriptionError) return stop(descriptionError);
+    const priceUsd = Number(priceRaw);
+    if (priceRaw === '' || !Number.isFinite(priceUsd)) return stop('price must be a number');
+    if (priceUsd < LIMITS.minPriceUsd) return stop(`price must be at least $${LIMITS.minPriceUsd}`);
+    let duration = null;
+    if (durationRaw !== '') {
+      duration = Number(durationRaw);
+      if (!Number.isInteger(duration) || duration <= 0) return stop('duration must be a whole number of minutes, 1 or more');
+    } else if (timed) {
+      return stop(`Duration (min) is required for ${deviceType} and must be greater than 0.`);
+    }
+    if (image && image.length > LIMITS.imageUrl) return stop(`image URL must be ${LIMITS.imageUrl} characters or fewer`);
+    if (image && !isHttpsUrl(image)) return stop('image must be an https:// URL');
+    prices.push({ name, description: description || null, priceUsd, duration, image: image || null });
+  }
+  if (prices.length > LIMITS.maxTiers) { showAlert(alertId, 'error', `A device can have at most ${LIMITS.maxTiers} pricing tiers`); return null; }
+  return prices;
+}
+
+// ===== REGISTER DEVICE =====
+async function registerDevice() {
+  // New IDs are saved in capitals. Every other form on this page sends the ID as typed.
+  const deviceId = val('reg-deviceId').toUpperCase();
+  const deviceName = val('reg-deviceName');
+  const deviceType = $('reg-deviceType').value;
+  const model = val('reg-model');
+  const firmwareVersion = val('reg-firmware');
+  const solanaWallet = val('reg-solanaWallet');
+  const baseWallet = val('reg-baseWallet');
+  hideAlert('reg-alert');
+  const stop = (m) => showAlert('reg-alert', 'error', m);
+  if (!deviceId || !deviceName || !deviceType) return stop('Please fill in Device ID, Name and Type.');
+  if (!NEW_DEVICE_ID_RE.test(deviceId)) return stop(NEW_DEVICE_ID_RULE);
+  const problem = textError(deviceName, 'Device name', LIMITS.deviceName, true) || textError(model, 'Model', LIMITS.model) || textError(firmwareVersion, 'Firmware version', LIMITS.firmwareVersion) || walletError(solanaWallet, baseWallet);
+  if (problem) return stop(problem);
+  const done = busy($('reg-btn'), 'Registering...');
+  try {
+    const data = await api('/devices/register', { method: 'POST', body: { deviceId, deviceName, deviceType, model, firmwareVersion, solanaWalletAddress: solanaWallet, baseWalletAddress: baseWallet } });
+    state.reg = { deviceId: data.deviceId, secret: data.deviceSecret, deviceName, deviceType, model, firmwareVersion: firmwareVersion || '1.0.0', solanaWallet, baseWallet };
+    $('res-deviceId').textContent = data.deviceId;
+    $('res-secret').textContent = data.deviceSecret;
+    $('res-arduino').textContent = data.arduinoCode || '';
+    $('reg-result').style.display = 'block';
+    $('res-arduino-full').textContent = generateArduinoConfig(state.reg);
+    $('reg-arduino-section').style.display = 'block';
+    setTiers('reg', []);
+    hideAlert('reg-prices-alert');
+    $('reg-prices-card').style.display = 'block';
+    state.qr.reg = buildQRData(state.reg);
+    generateQR('qr-canvas', state.qr.reg);
+    $('qr-json-preview').textContent = JSON.stringify(state.qr.reg, null, 2);
+    $('reg-qr-box').style.display = 'block';
+    toast('Device registered successfully!', 'success');
+    showAlert('reg-alert', 'success', 'Device registered! Save your secret key — it cannot be retrieved later.');
+    refreshDevices();
+  } catch (e) { fail('reg-alert', e.message); }
+  finally { done(); }
+}
+async function saveRegPrices() {
+  if (!state.reg) return showAlert('reg-prices-alert', 'error', 'Register a device first.');
+  const prices = collectPrices('reg', 'reg-prices-alert'); if (prices === null) return;
+  if (prices.length === 0) return showAlert('reg-prices-alert', 'error', 'Add at least one pricing tier.');
+  const done = busy($('reg-prices-btn'), 'Saving...');
+  try {
+    const data = await api(`/api/device-prices/${enc(state.reg.deviceId)}`, { method: 'POST', body: { deviceSecret: state.reg.secret, prices } });
+    toast(`${data.count} pricing tier(s) saved!`, 'success');
+    showAlert('reg-prices-alert', 'success', `${data.count} pricing tier(s) saved!`);
+    refreshDevices();
+  } catch (e) { fail('reg-prices-alert', e.message); }
+  finally { done(); }
+}
+
+// ===== MANAGE PRICES =====
+function unloadManaged() {
+  state.mgr = null;
+  $('mgr-prices-section').style.display = 'none';
+  $('mgr-qr-box').style.display = 'none';
+  $('mgr-price-items').replaceChildren();
+  $('mgr-qr-canvas').replaceChildren();
+  ['mgr-wallets-alert', 'mgr-outlet-alert'].forEach(hideAlert);
+}
+// The loaded device is tied to the ID and key it was loaded with. Changing either field closes
+// it, so a save can never go to a different device than the one on screen.
+function onManagedInputChanged() {
+  if (!state.mgr) return;
+  unloadManaged();
+  showAlert('mgr-alert', 'info', 'The Device ID or key was changed. Press Load Device to continue.');
+}
+function showOutletSettings(config) {
+  const cfg = config && typeof config === 'object' ? config : {};
+  $('mgr-pauseAllowed').checked = !!(cfg.pause && cfg.pause.allowed);
+  const cap = Number(cfg.operatorMaxCapSeconds) || 0;
+  $('mgr-maxCap').value = cap > 0 ? String(Math.round(cap / 60)) : '';
+  $('mgr-maxInterruption').value = String(Math.round((Number(cfg.maxInterruptionSeconds) || 600) / 60));
+  return cap;
+}
+function drawManagedQR() {
+  generateQR('mgr-qr-canvas', buildQRData(state.mgr));
+  $('mgr-qr-box').style.display = 'block';
+}
+// Load Device: a read-only check of the secret. It changes nothing on the server.
+async function loadPrices() {
+  const typedId = val('mgr-deviceId');
+  const deviceSecret = val('mgr-secret');
+  hideAlert('mgr-alert');
+  if (!typedId) return showAlert('mgr-alert', 'error', 'Please enter a Device ID.');
+  if (!deviceSecret) return showAlert('mgr-alert', 'error', 'Please enter your Device Secret Key to load this device.');
+  unloadManaged();
+  const done = busy($('load-btn'), 'Loading...');
+  try {
+    const data = await api(`/devices/${enc(typedId)}/verify-secret`, { method: 'POST', body: { deviceSecret } });
+    state.mgr = {
+      deviceId: data.deviceId, secret: deviceSecret, deviceName: data.deviceName || data.deviceId, deviceType: data.deviceType || '',
+      model: data.model || '', firmwareVersion: data.firmwareVersion || '1.0.0', solanaWallet: data.solanaWalletAddress || '', baseWallet: data.baseWalletAddress || '',
+    };
+    $('mgr-deviceId').value = data.deviceId; // the ID exactly as the device is stored
+    $('mgr-solanaWallet').value = state.mgr.solanaWallet;
+    $('mgr-baseWallet').value = state.mgr.baseWallet;
+    const prices = Array.isArray(data.prices) ? data.prices : [];
+    setTiers('mgr', prices);
+    $('mgr-prices-section').style.display = 'block';
+    const isOutlet = state.mgr.deviceType.toLowerCase() === 'power outlet';
+    $('mgr-outlet-section').style.display = isOutlet ? 'block' : 'none';
+    if (isOutlet) showOutletSettings(data.config);
+    drawManagedQR();
+    showAlert('mgr-alert', 'info', `Loaded ${state.mgr.deviceName} — ${prices.length} pricing tier(s).`);
+    toast(`Loaded ${state.mgr.deviceName}`, 'success');
+  } catch (e) {
+    fail('mgr-alert', e.code === 'invalid_secret' ? 'Invalid Device Secret Key. Access denied.' : e.message);
+  } finally { done(); }
+}
+async function updatePrices() {
+  if (!state.mgr) return showAlert('mgr-alert', 'error', 'Load a device first.');
+  const prices = collectPrices('mgr', 'mgr-alert'); if (prices === null) return;
+  if (prices.length === 0) return showAlert('mgr-alert', 'error', 'Add at least one pricing tier.');
+  const done = busy($('update-btn'), 'Saving...');
+  try {
+    const data = await api(`/api/device-prices/${enc(state.mgr.deviceId)}`, { method: 'PUT', body: { deviceSecret: state.mgr.secret, prices } });
+    toast(`${data.count} pricing tier(s) updated!`, 'success');
+    showAlert('mgr-alert', 'success', `${data.count} pricing tier(s) updated successfully.`);
+    refreshDevices();
+  } catch (e) { fail('mgr-alert', e.message); }
+  finally { done(); }
+}
+async function saveWallets() {
+  hideAlert('mgr-wallets-alert');
+  if (!state.mgr) return showAlert('mgr-wallets-alert', 'error', 'Load a device first.');
+  const solanaWalletAddress = val('mgr-solanaWallet');
+  const baseWalletAddress = val('mgr-baseWallet');
+  const problem = walletError(solanaWalletAddress, baseWalletAddress);
+  if (problem) return showAlert('mgr-wallets-alert', 'error', problem);
+  const done = busy($('mgr-wallets-btn'), 'Saving...');
+  try {
+    const data = await api(`/api/device-prices/${enc(state.mgr.deviceId)}/settings`, { method: 'PUT', body: { deviceSecret: state.mgr.secret, solanaWalletAddress, baseWalletAddress } });
+    state.mgr.solanaWallet = data.solanaWalletAddress || '';
+    state.mgr.baseWallet = data.baseWalletAddress || '';
+    $('mgr-solanaWallet').value = state.mgr.solanaWallet;
+    $('mgr-baseWallet').value = state.mgr.baseWallet;
+    drawManagedQR(); // the QR code carries the wallets
+    toast('Payment wallets updated!', 'success');
+    showAlert('mgr-wallets-alert', 'success', 'Payment wallets updated successfully.');
+  } catch (e) { fail('mgr-wallets-alert', e.message); }
+  finally { done(); }
+}
+// Power Outlet settings: PUT /api/device-prices/:id/settings { config }.
+// pause.allowed (boolean), operatorMaxCapSeconds (whole seconds), maxInterruptionSeconds (60 to 3600).
+async function saveOutletSettings() {
+  hideAlert('mgr-outlet-alert');
+  const stop = (m) => showAlert('mgr-outlet-alert', 'error', m);
+  if (!state.mgr) return stop('Load a device first.');
+  const allowed = $('mgr-pauseAllowed').checked;
+  const capRaw = val('mgr-maxCap');
+  const interruptionMin = Number(val('mgr-maxInterruption'));
+  if (!Number.isInteger(interruptionMin) || interruptionMin < 1 || interruptionMin > 60) return stop('Max power interruption must be a whole number of minutes from 1 to 60.');
+  const config = { pause: { allowed }, maxInterruptionSeconds: interruptionMin * 60 };
+  if (capRaw !== '') {
+    const capMin = Number(capRaw);
+    if (!Number.isInteger(capMin) || capMin < 1) return stop('Max session length must be a whole number of minutes (1 or more), or blank.');
+    config.operatorMaxCapSeconds = capMin * 60;
+  }
+  const done = busy($('mgr-outlet-btn'), 'Saving...');
+  try {
+    const data = await api(`/api/device-prices/${enc(state.mgr.deviceId)}/settings`, { method: 'PUT', body: { deviceSecret: state.mgr.secret, config } });
+    const saved = (data.config && typeof data.config === 'object') ? data.config : config;
+    const cap = showOutletSettings(saved);
+    const interruption = Math.round((Number(saved.maxInterruptionSeconds) || interruptionMin * 60) / 60);
+    const message = `Pause ${saved.pause && saved.pause.allowed ? 'enabled' : 'disabled'}${cap > 0 ? `, max session ${Math.round(cap / 60)} min` : ''}, power interruption window ${interruption} min.`;
+    toast('Outlet settings saved!', 'success');
+    showAlert('mgr-outlet-alert', 'success', message + ' Users will see this in the app on their next session.');
+  } catch (e) { fail('mgr-outlet-alert', e.message); }
+  finally { done(); }
+}
+
+// ===== LOOKUP =====
+function walletBoxHtml(label, wallet) {
+  return `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;"><div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">${esc(label)}</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);">${esc(shortWallet(wallet))}</div></div>`;
+}
+function priceRowHtml(p) {
+  const tier = p && typeof p === 'object' ? p : {};
+  const minutes = Number(tier.duration);
+  return `<div class="price-list-item">
+    <div>
+      <div class="price-item-name">${esc(tier.name)}</div>
+      ${tier.description ? `<div class="price-item-desc">${esc(tier.description)}</div>` : ''}
+      <div class="price-item-tags">
+        ${minutes > 0 ? `<span class="price-tag">⏱ ${esc(minutes)} min</span>` : ''}
+        ${tier.image ? '<span class="price-tag">🖼 Image</span>' : ''}
+      </div>
+    </div>
+    <div class="price-amount">${esc(usd(tier.priceUsd, 2))}</div>
+  </div>`;
+}
+let lookedUpId = '';
+async function lookupDevice() {
+  const typedId = val('lkp-deviceId');
+  hideAlert('lkp-alert');
+  $('lkp-result').classList.remove('show');
+  $('lkp-qr-box').style.display = 'none';
+  if (!typedId) return showAlert('lkp-alert', 'error', 'Please enter a Device ID.');
+  try {
+    const data = await api(`/api/device-prices/${enc(typedId)}`, { signedIn: false });
+    lookedUpId = String(data.deviceId || typedId);
+    const deviceType = data.deviceType || 'IoT Device';
+    $('lkp-name').textContent = data.deviceName || lookedUpId;
+    $('lkp-id-display').textContent = `ID: ${lookedUpId} · Type: ${deviceType}`;
+    const badge = $('lkp-badge');
+    badge.textContent = deviceType;
+    badge.className = 'device-type-badge ' + badgeClass(deviceType);
+    $('lkp-wallet-info').innerHTML = (data.solanaWalletAddress ? walletBoxHtml('Solana Wallet', data.solanaWalletAddress) : '') + (data.baseWalletAddress ? walletBoxHtml('Base Wallet', data.baseWalletAddress) : '');
+    const prices = Array.isArray(data.prices) ? data.prices : [];
+    $('lkp-prices-list').innerHTML = prices.length === 0
+      ? '<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">No pricing tiers set for this device yet.</div>'
+      : prices.map(priceRowHtml).join('');
+    $('lkp-result').classList.add('show');
+    generateQR('lkp-qr-canvas', buildQRData({ deviceId: lookedUpId, deviceName: data.deviceName, deviceType: data.deviceType, model: data.model, firmwareVersion: data.firmwareVersion, solanaWallet: data.solanaWalletAddress, baseWallet: data.baseWalletAddress }));
+    $('lkp-qr-box').style.display = 'block';
+    toast(`Found: ${data.deviceName || lookedUpId}`, 'success');
+  } catch (e) { fail('lkp-alert', e.message); }
+}
+
+// ===== CLAIM / TRANSFER / DELETE =====
+// These send the Device ID exactly as typed; the backend finds the device as typed, then in capitals.
+async function claimDevice() {
+  const deviceId = val('claim-deviceId');
+  const deviceSecret = val('claim-secret');
+  hideAlert('claim-alert');
+  if (!deviceId || !deviceSecret) return showAlert('claim-alert', 'error', 'Device ID and Secret Key are required.');
+  const done = busy($('claim-btn'), 'Claiming...');
+  try {
+    const data = await api('/devices/claim', { method: 'POST', body: { deviceId, deviceSecret } }); // the owner is the signed-in account
+    const name = data.deviceName || data.deviceId;
+    showAlert('claim-alert', 'success', `${name} added to your account!`);
+    toast(`${name} claimed successfully!`, 'success');
+    $('claim-deviceId').value = '';
+    $('claim-secret').value = '';
+    refreshDevices();
+  } catch (e) { fail('claim-alert', e.code === 'invalid_secret' ? 'Invalid Device Secret Key.' : e.message); }
+  finally { done(); }
+}
+async function transferDevice() {
+  const deviceId = val('transfer-deviceId');
+  const deviceSecret = val('transfer-secret');
+  const newOwnerEmail = val('transfer-email').toLowerCase();
+  hideAlert('transfer-alert');
+  if (!deviceId || !deviceSecret || !newOwnerEmail) return showAlert('transfer-alert', 'error', 'All fields are required.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newOwnerEmail)) return showAlert('transfer-alert', 'error', 'Please enter a valid email address.');
+  if (!confirm(`Transfer ${deviceId} to ${newOwnerEmail}? This cannot be undone without the secret key.`)) return;
+  const done = busy($('transfer-btn'), 'Transferring...');
+  try {
+    const data = await api('/devices/transfer', { method: 'POST', body: { deviceId, deviceSecret, newOwnerEmail } });
+    const name = data.deviceName || data.deviceId;
+    showAlert('transfer-alert', 'success', `${name} transferred to ${newOwnerEmail}`);
+    toast(`Device transferred to ${newOwnerEmail}`, 'success');
+    $('transfer-deviceId').value = '';
+    $('transfer-secret').value = '';
+    $('transfer-email').value = '';
+    if (state.mgr && state.mgr.deviceId === data.deviceId) unloadManaged();
+    refreshDevices();
+  } catch (e) { fail('transfer-alert', e.message); }
+  finally { done(); }
+}
+async function deleteDevice() {
+  const deviceId = val('del-deviceId');
+  const deviceSecret = val('del-secret');
+  const confirmation = val('del-confirm');
+  hideAlert('del-alert');
+  if (!deviceId || !deviceSecret || !confirmation) return showAlert('del-alert', 'error', 'All three fields are required.');
+  if (deviceId !== confirmation) return showAlert('del-alert', 'error', 'Device ID confirmation does not match. Check for typos.');
+  const done = busy($('del-btn'), 'Deleting...');
+  try {
+    const data = await api(`/api/device-prices/${enc(deviceId)}/device`, { method: 'DELETE', body: { deviceSecret } });
+    showAlert('del-alert', 'success', data.message || 'Device deleted.');
+    $('del-deviceId').value = ''; $('del-secret').value = ''; $('del-confirm').value = '';
+    toast('Device deleted from network', 'success');
+    if (state.mgr && state.mgr.deviceId === data.deviceId) unloadManaged();
+    refreshDevices();
+  } catch (e) { fail('del-alert', e.message); }
+  finally { done(); }
+}
+
+// ===== NETWORK STATUS =====
+async function checkNetworkStatus() {
+  const el = $('stat-status');
+  el.textContent = 'Checking...';
+  el.style.color = 'var(--text-muted)';
+  const timer = setTimeout(() => { el.textContent = 'Waking up...'; el.style.color = 'var(--orange)'; }, 5000);
+  try {
+    const res = await fetch(`${API}/api/stats`, { signal: AbortSignal.timeout(45000) });
+    el.textContent = res.ok ? 'Live' : 'Degraded';
+    el.style.color = res.ok ? 'var(--green)' : 'var(--orange)';
+  } catch {
+    el.textContent = 'Offline';
+    el.style.color = 'var(--red)';
+  } finally { clearTimeout(timer); }
+}
+
+// ===== PAYMENTS =====
+// Rows, totals, filters and paging all come from GET /vendor/transactions, which only ever
+// returns payments to the signed-in vendor's own devices.
+const PAY_LIMIT = 20;
+const EXPORT_PAGE = 500;
+const EXPORT_MAX_PAGES = 20; // exports stop at the newest 10,000 payments
+const CHAIN_COLORS = { solana: '#9945ff', base: '#0052ff' };
+const TOKEN_COLORS = { TSE: 'var(--blue)', USDC: 'var(--green)' };
+
+function fillPayDeviceFilter() {
+  const select = $('pay-filter-device');
+  const current = select.value;
+  const options = [new Option('All Devices', '')];
+  state.devices.forEach((d) => options.push(new Option(d.deviceId, d.deviceId)));
+  select.replaceChildren(...options);
+  select.value = state.devices.some((d) => d.deviceId === current) ? current : '';
+}
+function payQuery(limit, offset) {
+  const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  const filters = { deviceId: $('pay-filter-device').value, chain: $('pay-filter-chain').value, token: $('pay-filter-token').value };
+  for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
+  return '/vendor/transactions?' + params.toString();
+}
+function payMessage(text, { error = false, sub = '', spinner = false } = {}) {
+  const td = document.createElement('td');
+  td.colSpan = 7;
+  td.style.cssText = `text-align:center;padding:40px;color:${error ? 'var(--red)' : 'var(--text-muted)'};`;
+  if (spinner) {
+    const s = document.createElement('span');
+    s.className = 'spinner';
+    s.style.cssText = 'border-color:rgba(36,81,209,.3);border-top-color:var(--blue);width:20px;height:20px;border-width:3px;';
+    td.appendChild(s);
+  } else {
+    td.appendChild(document.createTextNode(text));
+    if (sub) { const small = document.createElement('span'); small.style.fontSize = '12px'; small.textContent = sub; td.append(document.createElement('br'), small); }
+  }
+  const tr = document.createElement('tr');
+  tr.appendChild(td);
+  $('pay-tbody').replaceChildren(tr);
+  $('pay-pagination-info').textContent = '';
+  $('pay-prev').disabled = true;
+  $('pay-next').disabled = true;
+}
+// A link to the block explorer, only for a hash that looks like one on a chain we know.
+function explorerUrl(chain, hash) {
+  if (typeof hash !== 'string' || !/^[A-Za-z0-9]{20,128}$/.test(hash)) return null;
+  if (chain === 'solana') return 'https://solscan.io/tx/' + enc(hash);
+  if (chain === 'base') return 'https://basescan.org/tx/' + enc(hash);
+  return null;
+}
+const isAutoDetected = (hash) => typeof hash === 'string' && hash.startsWith('auto-detected');
+function payWhen(timestamp) {
+  const d = new Date(timestamp);
+  if (Number.isNaN(d.getTime())) return { date: '—', time: '' };
+  return { date: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), time: d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) };
+}
+function payRowHtml(t) {
+  const when = payWhen(t.timestamp);
+  const hash = typeof t.txHash === 'string' ? t.txHash : '';
+  const txShort = hash ? (hash.length > 16 ? hash.substring(0, 8) + '...' + hash.slice(-6) : hash) : '—';
+  const url = explorerUrl(t.chain, hash);
+  const txCell = isAutoDetected(hash)
+    ? '<span style="font-size:11px;color:var(--text-muted);font-style:italic;">Auto-detected</span>'
+    : url
+      ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--blue);text-decoration:none;" title="${esc(hash)}">${esc(txShort)} ↗</a>`
+      : `<span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);" title="${esc(hash)}">${esc(txShort)}</span>`;
+  return `<tr class="pay-row" style="border-bottom:1px solid var(--border);transition:background .15s;">
+    <td style="padding:12px;white-space:nowrap;">
+      <div style="font-size:13px;">${esc(when.date)}</div>
+      <div style="font-size:11px;color:var(--text-muted);">${esc(when.time)}</div>
+    </td>
+    <td style="padding:12px;"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--blue);">${esc(t.deviceId)}</div></td>
+    <td style="padding:12px;"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);">${esc(t.wallet || '—')}</div></td>
+    <td style="padding:12px;"><span style="font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:${CHAIN_COLORS[t.chain] || 'var(--text-muted)'};">${esc(t.chain)}</span></td>
+    <td style="padding:12px;"><span style="font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:${TOKEN_COLORS[t.token] || 'var(--text-muted)'};">${esc(t.token)}</span></td>
+    <td style="padding:12px;text-align:right;"><div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--green);">${esc(usd(t.amountUsd, 4))}</div></td>
+    <td style="padding:12px;">${txCell}</td>
+  </tr>`;
+}
+async function loadPayments(page = 1) {
+  if (!state.user) return;
+  const session = state.session;
+  const seq = ++state.pay.seq;
+  const stale = () => session !== state.session || seq !== state.pay.seq;
+  page = Math.max(1, Math.floor(page) || 1);
+  state.pay.page = page;
+  payMessage('', { spinner: true });
+  let data;
+  try { data = await api(payQuery(PAY_LIMIT, (page - 1) * PAY_LIMIT)); }
+  catch (e) {
+    if (stale() || e.code === 'account_blocked') return;
+    if (e.code === 'not_owner') $('pay-filter-device').value = ''; // the device is no longer this vendor's
+    return payMessage('Error loading payments: ' + e.message, { error: true });
+  }
+  if (stale()) return;
+  const rows = Array.isArray(data.transactions) ? data.transactions : [];
+  const total = Number(data.pagination && data.pagination.total) || 0;
+  const summary = data.summary || {};
+  $('pay-stat-total').textContent = Number(summary.count) || 0;
+  $('pay-stat-volume').textContent = usd(summary.volumeUsd, 2);
+  $('pay-stat-devices').textContent = Number(summary.devices) || Number(summary.ownedDevices) || 0;
+  if (!Number(summary.ownedDevices)) return payMessage('No devices registered to your account yet.', { sub: 'Register a device or claim an existing one to see payments here.' });
+  if (rows.length === 0 && total > 0 && page > 1) return loadPayments(Math.ceil(total / PAY_LIMIT)); // past the last page
+  if (rows.length === 0) {
+    const filtered = $('pay-filter-device').value || $('pay-filter-chain').value || $('pay-filter-token').value;
+    payMessage(filtered ? 'No payments match these filters.' : 'No payments found for your devices yet.');
+    $('pay-pagination-info').textContent = '0 transactions';
+    return;
+  }
+  $('pay-tbody').innerHTML = rows.map(payRowHtml).join('');
+  $('pay-pagination-info').textContent = `Page ${page} of ${Math.max(1, Math.ceil(total / PAY_LIMIT))} · ${total} transaction${total === 1 ? '' : 's'}`;
+  $('pay-prev').disabled = page <= 1;
+  $('pay-next').disabled = !(data.pagination && data.pagination.hasMore);
+}
+// Every payment that matches the current filters, for the exports.
+async function fetchAllPayments() {
+  const rows = [];
+  let summary = {};
+  for (let i = 0; i < EXPORT_MAX_PAGES; i++) {
+    const data = await api(payQuery(EXPORT_PAGE, i * EXPORT_PAGE));
+    rows.push(...(Array.isArray(data.transactions) ? data.transactions : []));
+    summary = data.summary || {};
+    if (!(data.pagination && data.pagination.hasMore)) return { rows, summary, capped: false };
+  }
+  return { rows, summary, capped: true };
+}
+// A spreadsheet treats a cell starting with = + - or @ as a formula; a leading ' makes it text.
+const csvCell = (v) => { const s = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`; };
+async function exportCSV(btn) {
+  const done = busy(btn);
+  try {
+    const { rows, capped } = await fetchAllPayments();
+    if (!rows.length) return toast('No transactions to export', 'error');
+    const lines = rows.map((t) => {
+      const d = new Date(t.timestamp);
+      const ok = !Number.isNaN(d.getTime());
+      return [ok ? d.toLocaleDateString('en-US') : '', ok ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '', t.deviceId, t.wallet || '', t.chain, t.token, (Number(t.amountUsd) || 0).toFixed(4), t.txHash || ''].map(csvCell).join(',');
+    });
+    const csv = ['Date,Time,Device ID,From Wallet,Chain,Token,Amount USD,Tx Hash', ...lines].join('\n');
+    downloadBlob(`TSE-X-Payments-${new Date().toISOString().slice(0, 10)}.csv`, new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    toast(capped ? `Exported the newest ${rows.length} transactions as CSV` : `Exported ${rows.length} transactions as CSV`, 'success');
+  } catch (e) { toast('Could not export: ' + e.message, 'error'); }
+  finally { done(); }
+}
+function ledgerHtml(rows, summary, capped) {
+  const now = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const body = rows.map((t) => {
+    const when = payWhen(t.timestamp);
+    const hash = typeof t.txHash === 'string' ? t.txHash : '';
+    const txShort = isAutoDetected(hash) ? 'Auto-detected' : hash ? (hash.length > 12 ? hash.substring(0, 12) + '...' : hash) : '—';
+    return `<tr>
+      <td>${esc(when.date)} ${esc(when.time)}</td>
+      <td style="font-family:monospace;font-size:11px;">${esc(t.deviceId)}</td>
+      <td style="font-family:monospace;font-size:10px;">${esc(t.wallet || '—')}</td>
+      <td>${esc(t.chain)}</td>
+      <td>${esc(t.token)}</td>
+      <td style="text-align:right;font-weight:600;">${esc(usd(t.amountUsd, 4))}</td>
+      <td style="font-family:monospace;font-size:10px;">${esc(txShort)}</td>
+    </tr>`;
+  }).join('');
+  const count = Number(summary.count) || rows.length;
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>TSE-X Payment Ledger</title>
+  <style>
+    body{font-family:Arial,sans-serif;padding:32px;color:#111;font-size:13px;}
+    h1{font-size:22px;margin-bottom:4px;color:#2451D1;}
+    .meta{color:#666;font-size:12px;margin-bottom:24px;}
+    .summary{display:flex;gap:24px;margin-bottom:24px;padding:16px;background:#f4f5f7;border-radius:8px;}
+    .summary div{text-align:center;}
+    .summary .val{font-size:20px;font-weight:700;color:#2451D1;}
+    .summary .lbl{font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.05em;}
+    table{width:100%;border-collapse:collapse;font-size:12px;}
+    th{background:#2451D1;color:#fff;padding:8px 10px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;}
+    td{padding:8px 10px;border-bottom:1px solid #e5e7eb;}
+    tr:nth-child(even) td{background:#f9fafb;}
+    .footer{margin-top:24px;font-size:11px;color:#999;text-align:center;}
+  </style></head><body>
+  <h1>TSE-X Payment Ledger</h1>
+  <div class="meta">Generated on ${esc(now)} · ${esc(count)} transactions${capped ? ` · showing the newest ${esc(rows.length)}` : ''}</div>
+  <div class="summary">
+    <div><div class="val">${esc(count)}</div><div class="lbl">Transactions</div></div>
+    <div><div class="val">${esc(usd(summary.volumeUsd, 2))}</div><div class="lbl">Total Volume</div></div>
+    <div><div class="val">${esc(Number(summary.devices) || 0)}</div><div class="lbl">Devices</div></div>
+  </div>
+  <table>
+    <thead><tr><th>Date &amp; Time</th><th>Device</th><th>From Wallet</th><th>Chain</th><th>Token</th><th>Amount</th><th>Tx Hash</th></tr></thead>
+    <tbody>${body}</tbody>
+  </table>
+  <div class="footer">TSE-X DePIN Payment Platform · tse-sol.github.io/tse-x-updates/registry.html</div>
+  <scr` + `ipt>window.onload=()=>window.print();<\/scr` + `ipt>
+  </body></html>`;
+}
+async function exportPDF(btn) {
+  // The window has to be opened during the click, before the rows are fetched, or browsers block it.
+  const win = window.open('', '_blank');
+  if (!win) return toast('Your browser blocked the print window. Allow pop-ups for this page and try again.', 'error');
+  const done = busy(btn);
+  try {
+    const { rows, summary, capped } = await fetchAllPayments();
+    if (!rows.length) { win.close(); return toast('No transactions to export', 'error'); }
+    const url = URL.createObjectURL(new Blob([ledgerHtml(rows, summary, capped)], { type: 'text/html' }));
+    win.location.replace(url); // the ledger prints itself once it has loaded
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast(`Opening PDF export for ${rows.length} transactions`, 'success');
+  } catch (e) { win.close(); toast('Could not export: ' + e.message, 'error'); }
+  finally { done(); }
 }
 
 // ===== REFUNDS =====
 // Comments, notes and device names come from other people, so everything goes through esc().
-// Rows carry only the txHash; actions look the record up again from refundState.
-const refundState = { all: [] };
-function esc(value) {
-  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
+// Rows carry only the txHash; actions look the record up again from state.refunds.
+const REFUND_COLORS = { requested: '#fbbf24', refunded: '#22c55e', declined: '#9ca3af' };
 function refundExplorerUrl(chain, hash) {
-  return (chain === 'base' ? 'https://basescan.org/tx/' : 'https://solscan.io/tx/') + encodeURIComponent(hash);
+  return (chain === 'base' ? 'https://basescan.org/tx/' : 'https://solscan.io/tx/') + enc(hash);
 }
 function shortHash(hash) {
   const h = String(hash ?? '');
@@ -1046,8 +2042,8 @@ function refundStatus(status) {
 }
 function refundRowHtml(r) {
   const open = r.status === 'pending' || r.status === 'requested';
-  const color = { requested: '#fbbf24', refunded: '#22c55e', declined: '#9ca3af' }[r.status] || '#60a5fa';
-  const usd = typeof r.amountUsd === 'number' ? ` ($${r.amountUsd.toFixed(2)})` : '';
+  const color = REFUND_COLORS[r.status] || '#60a5fa';
+  const amountUsd = typeof r.amountUsd === 'number' ? ` ($${r.amountUsd.toFixed(2)})` : '';
   const when = r.failedAt ? new Date(r.failedAt).toLocaleString() : '';
   const line = (label, html) => `<div style="display:flex;gap:10px;font-size:13px;margin-bottom:6px;"><span style="width:90px;flex-shrink:0;color:var(--text-muted);">${label}</span><span style="min-width:0;overflow-wrap:anywhere;">${html}</span></div>`;
   return `<div class="refund-row" data-tx="${esc(r.txHash)}" style="border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
@@ -1055,7 +2051,7 @@ function refundRowHtml(r) {
       <strong>${esc(r.deviceName)}</strong>
       <span style="font-size:12px;font-weight:600;color:${color};">${esc(refundStatus(r.status))}</span>
     </div>
-    ${line('Amount', `${esc(r.amountUi)} ${esc(r.tokenType)}${esc(usd)}`)}
+    ${line('Amount', `${esc(r.amountUi)} ${esc(r.tokenType)}${esc(amountUsd)}`)}
     ${r.paidAmountUi ? line('Paid', `${esc(r.paidAmountUi)} ${esc(r.tokenType)}, ${esc(Math.round((r.unusedSeconds || 0) / 60))} of ${esc(Math.round((r.grantedSeconds || 0) / 60))} min unused`) : ''}
     ${line('When', esc(when))}
     ${line('Reason', esc(refundReason(r.reason)))}
@@ -1080,29 +2076,30 @@ function refundMatches(r, filter) {
   if (filter === 'open') return r.status === 'pending' || r.status === 'requested';
   return r.status === filter;
 }
+function refundListMessage(text, color) {
+  const box = document.createElement('div');
+  box.style.cssText = `text-align:center;padding:32px;color:${color};font-size:13px;`;
+  box.textContent = text;
+  $('refund-list').replaceChildren(box);
+}
 function renderRefunds() {
-  const list = document.getElementById('refund-list');
-  const filter = document.getElementById('refund-filter').value;
-  const rows = refundState.all.filter((r) => refundMatches(r, filter));
-  list.innerHTML = rows.length
-    ? rows.map(refundRowHtml).join('')
-    : '<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:13px;">Nothing here.</div>';
+  const filter = $('refund-filter').value;
+  const rows = state.refunds.filter((r) => r && refundMatches(r, filter));
+  if (rows.length) $('refund-list').innerHTML = rows.map(refundRowHtml).join('');
+  else refundListMessage('Nothing here.', 'var(--text-muted)');
 }
 async function loadRefunds() {
-  const list = document.getElementById('refund-list');
-  list.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:13px;">Loading…</div>';
+  if (!state.user) return;
+  const session = state.session;
+  refundListMessage('Loading…', 'var(--text-muted)');
   try {
-    const res = await fetch(`${API}/operator/refunds`, { headers: await window._authHeaders() });
-    const data = await res.json();
-    if (!data.success) throw new Error(data.error || 'Could not load refunds');
-    refundState.all = data.requests;
+    const data = await api('/operator/refunds');
+    if (session !== state.session) return;
+    state.refunds = Array.isArray(data.requests) ? data.requests : [];
     renderRefunds();
-  } catch (err) {
-    list.innerHTML = '';
-    const box = document.createElement('div');
-    box.style.cssText = 'text-align:center;padding:32px;color:var(--red);font-size:13px;';
-    box.textContent = err.message;
-    list.appendChild(box);
+  } catch (e) {
+    if (session !== state.session || e.code === 'account_blocked') return;
+    refundListMessage(e.message, 'var(--red)');
   }
 }
 async function submitRefundAction(row) {
@@ -1118,977 +2115,170 @@ async function submitRefundAction(row) {
     error.style.display = 'block';
     return;
   }
+  const merge = (request) => { if (request && request.txHash) state.refunds = state.refunds.map((r) => (r.txHash === request.txHash ? request : r)); };
   button.disabled = true;
   button.textContent = action === 'refunded' ? 'Checking on-chain…' : 'Saving…';
   try {
     const body = action === 'refunded' ? { action, refundTxHash: value } : { action, note: value };
-    const res = await fetch(`${API}/operator/refunds/${encodeURIComponent(row.dataset.tx)}/resolve`, { method: 'POST', headers: await window._authHeaders(), body: JSON.stringify(body) });
-    const data = await res.json();
-    if (data.request) refundState.all = refundState.all.map((r) => (r.txHash === data.request.txHash ? data.request : r));
-    if (!res.ok) throw new Error(data.error || 'Could not save');
+    const data = await api(`/operator/refunds/${enc(row.dataset.tx)}/resolve`, { method: 'POST', body });
+    merge(data.request);
     toast(action === 'refunded' ? 'Refund verified and recorded' : 'Request declined', 'success');
     renderRefunds();
-  } catch (err) {
-    error.textContent = err.message;
+  } catch (e) {
+    merge(e.data && e.data.request);
+    error.textContent = e.message;
     error.style.display = 'block';
     button.disabled = false;
     button.textContent = action === 'refunded' ? 'Verify and mark refunded' : 'Decline request';
   }
 }
-document.addEventListener('click', (e) => {
-  const target = e.target.closest('#refund-list [data-action]');
-  if (!target) return;
-  e.preventDefault();
+function refundClick(target) {
   const row = target.closest('.refund-row');
-  const form = row.querySelector('.refund-form');
+  if (!row) return;
   const action = target.dataset.action;
-  if (action === 'copy') {
-    navigator.clipboard.writeText(target.dataset.copy).then(() => toast('Wallet copied', 'success'));
-  } else if (action === 'confirm') {
-    submitRefundAction(row);
-  } else {
-    const refunding = action === 'show-refund';
-    form.dataset.mode = refunding ? 'refunded' : 'declined';
-    form.hidden = false;
-    const input = row.querySelector('.refund-input');
-    input.value = '';
-    input.placeholder = refunding ? 'Refund transaction hash' : 'Note for the customer';
-    row.querySelector('.refund-confirm').textContent = refunding ? 'Verify and mark refunded' : 'Decline request';
-    row.querySelector('.refund-error').style.display = 'none';
-    input.focus();
-  }
-});
-
-// ===== MY DEVICES (localStorage) =====
-function getMyDevices() {
-  const uid = window._uid || 'anon';
-  try { return JSON.parse(localStorage.getItem('tsex_devices_'+uid) || '[]'); } catch { return []; }
-}
-function saveMyDevice(device) {
-  const uid = window._uid || 'anon';
-  const devices = getMyDevices();
-  const existing = devices.findIndex(d => d.deviceId === device.deviceId);
-  if(existing >= 0) devices[existing] = device;
-  else devices.unshift(device);
-  localStorage.setItem('tsex_devices_'+uid, JSON.stringify(devices));
-  loadMyDevices();
-}
-function removeMyDevice(deviceId) {
-  const uid = window._uid || 'anon';
-  const devices = getMyDevices().filter(d => d.deviceId !== deviceId);
-  localStorage.setItem('tsex_devices_'+uid, JSON.stringify(devices));
-  loadMyDevices();
+  if (action === 'copy') return void copyText(target.dataset.copy).then((ok) => { if (ok) toast('Wallet copied', 'success'); });
+  if (action === 'confirm') return void submitRefundAction(row);
+  const refunding = action === 'show-refund';
+  const form = row.querySelector('.refund-form');
+  form.dataset.mode = refunding ? 'refunded' : 'declined';
+  form.hidden = false;
+  const input = row.querySelector('.refund-input');
+  input.value = '';
+  input.placeholder = refunding ? 'Refund transaction hash' : 'Note for the customer';
+  row.querySelector('.refund-confirm').textContent = refunding ? 'Verify and mark refunded' : 'Decline request';
+  row.querySelector('.refund-error').style.display = 'none';
+  input.focus();
 }
 
-function loadMyDevices() {
-  const devs = getMyDevices();
-  const count = devs.length;
-  document.getElementById('my-devices-count').textContent = count;
-  document.getElementById('stat-devices').textContent = count;
-  const grid = document.getElementById('my-devices-grid');
-
-  if(count === 0) {
-    grid.innerHTML = `<div class="empty-state" id="my-devices-empty" style="grid-column:1/-1;">
-      <div class="empty-icon">📡</div>
-      <div class="empty-title">No Devices Yet</div>
-      <div class="empty-sub">Register your first device to see it here.<br>Devices are tracked in your browser.</div>
-    </div>`;
-    return;
-  }
-
-  grid.innerHTML = devs.map(d => {
-    const typeClass = d.deviceType?.toLowerCase().includes('bike')?'badge-bike':d.deviceType?.toLowerCase().includes('coffee')?'badge-coffee':d.deviceType?.toLowerCase().includes('lock')?'badge-lock':d.deviceType?.toLowerCase().includes('vending')?'badge-vending':'badge-other';
-    const date = d.registeredAt ? new Date(d.registeredAt).toLocaleDateString() : '';
-    return `<div class="device-card" id="device-card-${d.deviceId}">
-      <div class="device-card-id">${d.deviceId}</div>
-      <div class="device-card-name" onclick="openDeviceFromMyDevices('${d.deviceId}')" style="cursor:pointer;">${d.deviceName||d.deviceId}</div>
-      <div class="device-card-type">${d.deviceType||'IoT Device'}</div>
-      <div class="device-card-meta">
-        <span class="device-type-badge ${typeClass}">${d.deviceType||'Device'}</span>
-        <span class="device-card-date">${date}</span>
-      </div>
-      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;">
-        <button class="app-btn app-btn-outline app-btn-sm" style="flex:1;" onclick="openDeviceFromMyDevices('${d.deviceId}')">Manage</button>
-        <button class="app-btn app-btn-sm" style="border:1px solid rgba(239,68,68,.3);color:var(--red);background:transparent;" onclick="removeDeviceFromList('${d.deviceId}', '${(d.deviceName||d.deviceId).replace(/'/g,'\\\'')}')" title="Remove from this browser list">Remove</button>
-      </div>
-    </div>`;
-  }).join('');
+// ===== PROFILE =====
+// Everything read from the users document is other-system data: it is shown with textContent or esc().
+function profileWalletHtml(label, wallet) {
+  return `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:8px;"><div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">${esc(label)}</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);word-break:break-all;">${esc(wallet)}</div></div>`;
 }
-
-function openDeviceFromMyDevices(deviceId) {
-  document.getElementById('mgr-deviceId').value = deviceId;
-  switchPanel('prices', document.querySelector('.nav-item:nth-child(5)'));
-  toast('Enter your secret key to manage '+deviceId, 'info');
+const profileNote = (text) => `<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">${esc(text)}</div>`;
+function showDisplayName(name) {
+  $('prof-displayName').value = name;
+  $('profile-name-display').textContent = name;
+  $('topbar-name').textContent = name;
 }
-
-function removeDeviceFromList(deviceId, deviceName) {
-  if(!confirm(`Remove "${deviceName}" from this browser?\n\nThis only removes it from your local list — the device stays registered on the network. You can re-add it anytime via Lookup → Claim Device.`)) return;
-  removeMyDevice(deviceId);
-  toast(`${deviceName} removed from your list`, 'success');
-}
-
-// ===== UTILS =====
-function copyEl(id) {
-  navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
-    const b=event.target; b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy',1500);
-  });
-}
-function showAlert(id,type,msg) {
-  const e=document.getElementById(id);
-  e.className='alert show alert-'+type;
-  e.innerHTML=`<span>${msg}</span>`;
-}
-function hideAlert(id){ document.getElementById(id).className='alert'; }
-
-// ===== QR CODE =====
-function generateQR(containerId, jsonData) {
-  const container=document.getElementById(containerId);
-  container.innerHTML='';
-  new QRCode(container,{text:JSON.stringify(jsonData),width:200,height:200,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
-  return JSON.stringify(jsonData);
-}
-function buildQRData(deviceId,deviceName,deviceType,model,firmwareVersion,solanaWallet,baseWallet) {
-  const chains=[];
-  if(solanaWallet) chains.push({chain:'solana',wallet:solanaWallet});
-  if(baseWallet) chains.push({chain:'base',wallet:baseWallet});
-  return {deviceId,deviceName,deviceType,model:model||'',firmwareVersion:firmwareVersion||'1.0.0',chains};
-}
-function downloadQR(){
-  const canvas=document.querySelector('#qr-canvas canvas'); if(!canvas) return;
-  const link=document.createElement('a'); link.download=`TSE-X-QR-${document.getElementById('res-deviceId').textContent||'device'}.png`; link.href=canvas.toDataURL('image/png'); link.click();
-}
-function downloadLkpQR(){
-  const canvas=document.querySelector('#lkp-qr-canvas canvas'); if(!canvas) return;
-  const deviceId=document.getElementById('lkp-deviceId').value.trim()||'device';
-  const link=document.createElement('a'); link.download=`TSE-X-QR-${deviceId}.png`; link.href=canvas.toDataURL('image/png'); link.click();
-}
-function downloadMgrQR(){
-  const canvas=document.querySelector('#mgr-qr-canvas canvas'); if(!canvas) return;
-  const link=document.createElement('a'); link.download=`TSE-X-QR-${window._mgrDeviceId||'device'}.png`; link.href=canvas.toDataURL('image/png'); link.click();
-}
-function copyQRJson(){
-  if(!currentQRData) return;
-  navigator.clipboard.writeText(JSON.stringify(currentQRData)).then(()=>{const b=event.target;b.textContent='Copied!';setTimeout(()=>b.textContent='Copy JSON',1500);});
-}
-
-// ===== ARDUINO =====
-function generateArduinoConfig(deviceId,deviceSecret,deviceName,solanaWallet,baseWallet) {
-  return `// ╔══════════════════════════════════════════════════╗
-// ║        USER CONFIGURATION SECTION               ║
-// ║  Update these values for YOUR device!            ║
-// ╚══════════════════════════════════════════════════╝
-
-#define DEVICE_ID        "${deviceId}"
-#define DEVICE_SECRET    "${deviceSecret}"
-#define DEVICE_NAME      "${deviceName}"
-#define SOLANA_WALLET    "${solanaWallet}"
-#define BASE_WALLET      "${baseWallet}"`;
-}
-
-async function downloadFullArduinoFile() {
-  const deviceId=document.getElementById('res-deviceId').textContent.trim();
-  const deviceSecret=document.getElementById('res-secret').textContent.trim();
-  const deviceName=document.getElementById('reg-deviceName').value.trim();
-  const solanaWallet=document.getElementById('reg-solanaWallet').value.trim();
-  const baseWallet=document.getElementById('reg-baseWallet').value.trim();
-  const btn=event.target; btn.innerHTML='<span class="spinner"></span> Fetching...'; btn.disabled=true;
+async function loadProfile() {
+  const user = state.user;
+  if (!user) return;
+  const session = state.session;
+  const email = user.email;
+  const initial = (email[0] || '?').toUpperCase();
+  const fallbackName = email.split('@')[0] || email;
+  setAvatar($('topbar-avatar'), user.photoURL, initial);
+  setAvatar($('user-initial'), user.photoURL, initial);
+  setAvatar($('profile-avatar-large'), user.photoURL, initial);
+  $('topbar-name').textContent = state.displayName || fallbackName;
+  $('topbar-email-short').textContent = email;
+  $('prof-email').value = email;
+  $('profile-email-display').textContent = email;
+  $('prof-stat-devices').textContent = state.devices.length;
   try {
-    const res=await fetch('https://raw.githubusercontent.com/TSE-Sol/tse-x-arduino-library/main/examples/BikeLock/BikeLock.ino');
-    if(!res.ok) throw new Error('Could not fetch from GitHub');
-    let content=await res.text();
-    content=content.replace(/"YOUR_DEVICE_ID"/g,`"${deviceId}"`).replace(/"YOUR_DEVICE_SECRET"/g,`"${deviceSecret}"`).replace(/"YOUR_DEVICE_NAME"/g,`"${deviceName}"`).replace(/"YOUR_SOLANA_WALLET_ADDRESS"/g,`"${solanaWallet}"`).replace(/"YOUR_BASE_WALLET_ADDRESS"/g,`"${baseWallet}"`).replace(/"YOUR_DEVICE_MODEL"/g,'"'+document.getElementById('reg-model').value.trim()+'"').replace(/"YOUR_FIRMWARE_VERSION"/g,'"'+document.getElementById('reg-firmware').value.trim()+'"');
-    const blob=new Blob([content],{type:'text/plain'});
-    const link=document.createElement('a'); link.download=`BikeLock-${deviceId}.ino`; link.href=URL.createObjectURL(blob); link.click(); URL.revokeObjectURL(link.href);
-    btn.textContent='✓ Downloaded!'; setTimeout(()=>{btn.innerHTML='⬇ Download Full Arduino File';btn.disabled=false;},2000);
-    toast('Arduino file downloaded', 'success');
-  } catch(err) {
-    showAlert('reg-alert','error','Could not fetch Arduino file: '+err.message);
-    btn.innerHTML='⬇ Download Full Arduino File'; btn.disabled=false;
-  }
-}
-async function downloadMgrArduinoFile() {
-  const deviceId=document.getElementById('mgr-deviceId').value.trim().toUpperCase();
-  if(!window._mgrQRData) return toast('Load a device first', 'error');
-  const btn=event.target; btn.innerHTML='<span class="spinner"></span>'; btn.disabled=true;
-  try {
-    const res=await fetch('https://raw.githubusercontent.com/TSE-Sol/tse-x-arduino-library/main/examples/BikeLock/BikeLock.ino');
-    if(!res.ok) throw new Error('Could not fetch from GitHub');
-    let content=await res.text();
-    const qr=window._mgrQRData;
-    const sol=qr.chains?.find(c=>c.chain==='solana')?.wallet||'';
-    const base=qr.chains?.find(c=>c.chain==='base')?.wallet||'';
-    const secret=document.getElementById('mgr-secret').value.trim();
-    content=content.replace(/"YOUR_DEVICE_ID"/g,`"${deviceId}"`).replace(/"YOUR_DEVICE_SECRET"/g,`"${secret}"`).replace(/"YOUR_DEVICE_NAME"/g,`"${qr.deviceName||deviceId}"`).replace(/"YOUR_SOLANA_WALLET_ADDRESS"/g,`"${sol}"`).replace(/"YOUR_BASE_WALLET_ADDRESS"/g,`"${base}"`);
-    const blob=new Blob([content],{type:'text/plain'});
-    const link=document.createElement('a'); link.download=`BikeLock-${deviceId}.ino`; link.href=URL.createObjectURL(blob); link.click(); URL.revokeObjectURL(link.href);
-    btn.textContent='✓'; setTimeout(()=>{btn.innerHTML='⬇ Download Arduino File';btn.disabled=false;},2000);
-    toast('Arduino file downloaded', 'success');
-  } catch(err) {
-    toast('Could not fetch Arduino file: '+err.message, 'error');
-    btn.innerHTML='⬇ Download Arduino File'; btn.disabled=false;
-  }
-}
-function downloadArduinoConfig() {
-  const config=document.getElementById('res-arduino-full').textContent;
-  const deviceId=document.getElementById('res-deviceId').textContent||'device';
-  const blob=new Blob([config],{type:'text/plain'});
-  const link=document.createElement('a'); link.download=`TSE-X-Config-${deviceId}.ino`; link.href=URL.createObjectURL(blob); link.click();
-}
-function copyArduinoConfig() {
-  navigator.clipboard.writeText(document.getElementById('res-arduino-full').textContent).then(()=>{const b=event.target;b.textContent='Copied!';setTimeout(()=>b.textContent='Copy Config',1500);});
-}
-
-// ===== PRICE ITEMS =====
-// Timed/session device types require a per-tier duration; others (Coffee, Vending) don't.
-function isTimedDeviceType(dt){ return ['Bike Lock','Power Outlet','EV Charger'].includes((dt||'').trim()); }
-function pfxDeviceType(pfx){ return pfx==='reg' ? (document.getElementById('reg-deviceType')?.value||'') : (window._mgrDeviceType||''); }
-function priceItemHtml(pfx,i,item={}) {
-  const _timed=isTimedDeviceType(pfxDeviceType(pfx));
-  return `<div class="price-item" id="${pfx}-item-${i}">
-    <div class="price-item-header">
-      <span class="price-num">Tier ${i+1}</span>
-      <button class="app-btn app-btn-danger app-btn-sm" onclick="rmPrice('${pfx}',${i})">Remove</button>
-    </div>
-    <div class="fg"><label>Name *</label><input type="text" id="${pfx}-name-${i}" placeholder="e.g. 30 Minute Unlock" value="${item.name||''}"></div>
-    <div class="fg"><label>Description</label><input type="text" id="${pfx}-desc-${i}" placeholder="Optional description" value="${item.description||''}"></div>
-    <div class="price-grid">
-      <div class="fg"><label>Price (USD) *</label><input type="number" id="${pfx}-price-${i}" placeholder="0.15" min="0.01" step="0.01" value="${item.priceUsd||''}"></div>
-      <div class="fg"><label>Duration (min)${_timed?' *':''}</label><input type="number" id="${pfx}-duration-${i}" placeholder="${_timed?'Required':'Optional'}" min="1" value="${item.duration||''}"></div>
-      <div class="fg"><label>Image URL</label><input type="text" id="${pfx}-image-${i}" placeholder="https://..." value="${item.image||''}"></div>
-    </div>
-  </div>`;
-}
-function addPriceItem(pfx){ document.getElementById(pfx+'-price-items').insertAdjacentHTML('beforeend',priceItemHtml(pfx,pc[pfx])); pc[pfx]++; }
-function rmPrice(pfx,i){ document.getElementById(pfx+'-item-'+i)?.remove(); }
-function collectPrices(pfx,alertId) {
-  const prices=[];
-  const deviceType=pfxDeviceType(pfx);
-  const timed=isTimedDeviceType(deviceType);
-  for(let i=0;i<pc[pfx];i++){
-    const ne=document.getElementById(pfx+'-name-'+i); if(!ne) continue;
-    const name=ne.value.trim(); if(!name) continue;
-    const priceUsd=parseFloat(document.getElementById(pfx+'-price-'+i).value);
-    if(!priceUsd||priceUsd<0.01){showAlert(alertId,'error',`"${name}": price must be at least $0.01`);return null;}
-    const dur=document.getElementById(pfx+'-duration-'+i).value;
-    const durNum=dur?parseInt(dur):null;
-    if(timed && (!durNum || durNum<=0)){showAlert(alertId,'error',`"${name}": Duration (min) is required for ${deviceType} and must be greater than 0.`);return null;}
-    const img=document.getElementById(pfx+'-image-'+i).value.trim();
-    const desc=document.getElementById(pfx+'-desc-'+i).value.trim();
-    prices.push({name,description:desc||null,priceUsd,duration:durNum,image:img||null});
-  }
-  return prices;
-}
-
-// ===== REGISTER DEVICE =====
-async function registerDevice(){
-  const deviceId=document.getElementById('reg-deviceId').value.trim().toUpperCase();
-  const deviceName=document.getElementById('reg-deviceName').value.trim();
-  const deviceType=document.getElementById('reg-deviceType').value;
-  const model=document.getElementById('reg-model').value.trim();
-  const firmware=document.getElementById('reg-firmware').value.trim();
-  const solanaWallet=document.getElementById('reg-solanaWallet').value.trim();
-  const baseWallet=document.getElementById('reg-baseWallet').value.trim();
-  hideAlert('reg-alert');
-  if(!deviceId||!deviceName||!deviceType) return showAlert('reg-alert','error','Please fill in Device ID, Name and Type.');
-  if(!deviceId.startsWith('TSE-')&&!deviceId.startsWith('X402-')) return showAlert('reg-alert','error','Device ID must start with TSE- or X402-');
-  if(deviceId.includes(' ')) return showAlert('reg-alert','error','Device ID cannot contain spaces.');
-  if(!solanaWallet&&!baseWallet) return showAlert('reg-alert','error','At least one wallet address is required.');
-  const btn=document.getElementById('reg-btn'); btn.innerHTML='<span class="spinner"></span> Registering...'; btn.disabled=true;
-  try {
-    const res=await fetch(`${API}/devices/register`,{method:'POST',headers: await window._authHeaders(),body:JSON.stringify({deviceId,deviceName,deviceType,model,firmwareVersion:firmware,solanaWalletAddress:solanaWallet,baseWalletAddress:baseWallet,ownerEmail:window._userEmail||''})});
-    const data=await res.json();
-    if(!data.success) throw new Error(data.error||'Registration failed');
-    regDeviceId=data.deviceId; regDeviceSecret=data.deviceSecret;
-    document.getElementById('res-deviceId').textContent=data.deviceId;
-    document.getElementById('res-secret').textContent=data.deviceSecret;
-    document.getElementById('res-arduino').textContent=data.arduinoCode;
-    document.getElementById('reg-result').style.display='block';
-    // Arduino full config
-    const fullConfig=generateArduinoConfig(deviceId,data.deviceSecret,deviceName,solanaWallet,baseWallet);
-    document.getElementById('res-arduino-full').textContent=fullConfig;
-    document.getElementById('reg-arduino-section').style.display='block';
-    document.getElementById('reg-prices-card').style.display='block';
-    // QR code
-    currentQRData=buildQRData(deviceId,deviceName,deviceType,model,firmware||'1.0.0',solanaWallet,baseWallet);
-    generateQR('qr-canvas',currentQRData);
-    document.getElementById('qr-json-preview').textContent=JSON.stringify(currentQRData,null,2);
-    document.getElementById('reg-qr-box').style.display='block';
-    // Save to My Devices
-    saveMyDevice({deviceId,deviceName,deviceType,registeredAt:new Date().toISOString(),priceCount:0});
-    toast('Device registered successfully!', 'success');
-    showAlert('reg-alert','success','Device registered! Save your secret key — it cannot be retrieved later.');
-  } catch(e){ showAlert('reg-alert','error',e.message); toast(e.message,'error'); }
-  finally{ btn.innerHTML='Register Device'; btn.disabled=false; }
-}
-
-async function saveRegPrices(){
-  if(!regDeviceId||!regDeviceSecret) return showAlert('reg-prices-alert','error','Register a device first.');
-  const prices=collectPrices('reg','reg-prices-alert'); if(prices===null) return;
-  if(prices.length===0) return showAlert('reg-prices-alert','error','Add at least one pricing tier.');
-  const btn=document.getElementById('reg-prices-btn'); btn.innerHTML='<span class="spinner"></span> Saving...'; btn.disabled=true;
-  try {
-    const res=await fetch(`${API}/api/device-prices/${regDeviceId}`,{method:'POST',headers: await window._authHeaders(),body:JSON.stringify({deviceSecret:regDeviceSecret,prices})});
-    const data=await res.json(); if(!data.success) throw new Error(data.error);
-    // Update count in my devices
-    saveMyDevice({deviceId:regDeviceId,deviceName:document.getElementById('reg-deviceName').value.trim(),deviceType:document.getElementById('reg-deviceType').value,registeredAt:new Date().toISOString(),priceCount:data.count});
-    toast(`${data.count} pricing tier(s) saved!`, 'success');
-    showAlert('reg-prices-alert','success',`${data.count} pricing tier(s) saved!`);
-  } catch(e){ showAlert('reg-prices-alert','error',e.message); toast(e.message,'error'); }
-  finally{ btn.innerHTML='Save Pricing'; btn.disabled=false; }
-}
-
-// ===== MANAGE PRICES =====
-async function loadPrices(){
-  const deviceId=document.getElementById('mgr-deviceId').value.trim().toUpperCase();
-  const deviceSecret=document.getElementById('mgr-secret').value.trim();
-  hideAlert('mgr-alert');
-  if(!deviceId) return showAlert('mgr-alert','error','Please enter a Device ID.');
-  if(!deviceSecret) return showAlert('mgr-alert','error','Please enter your Device Secret Key to load this device.');
-  const btn=document.getElementById('load-btn'); btn.innerHTML='<span class="spinner"></span> Loading...'; btn.disabled=true;
-  try {
-    // Fetch prices (public endpoint)
-    const res=await fetch(`${API}/api/device-prices/${deviceId}`);
-    const data=await res.json(); if(!data.success) throw new Error(data.error);
-
-    // Validate secret before showing anything
-    const validateRes=await fetch(`${API}/api/device-prices/${deviceId}`,{method:'PUT',headers: await window._authHeaders(),body:JSON.stringify({deviceSecret,prices:data.prices})});
-    const validateData=await validateRes.json();
-    if(!validateData.success) throw new Error('Invalid Device Secret Key. Access denied.');
-
-    // Secret valid — show prices
-    window._mgrDeviceType=data.deviceType||''; // so tier labels + save enforce timed-type duration
-    document.getElementById('mgr-solanaWallet').value=data.solanaWalletAddress||'';
-    document.getElementById('mgr-baseWallet').value=data.baseWalletAddress||'';
-    const c=document.getElementById('mgr-price-items'); c.innerHTML=''; pc.mgr=0;
-    if(data.prices.length>0){ data.prices.forEach(item=>{ c.insertAdjacentHTML('beforeend',priceItemHtml('mgr',pc.mgr,item)); pc.mgr++; }); }
-    else{ c.insertAdjacentHTML('beforeend',priceItemHtml('mgr',pc.mgr)); pc.mgr++; }
-    document.getElementById('mgr-prices-section').style.display='block';
-    // Power Outlet settings (pause / max cap) — only for Power Outlet devices
-    const isOutlet=(data.deviceType||'').toLowerCase()==='power outlet';
-    document.getElementById('mgr-outlet-section').style.display=isOutlet?'block':'none';
-    if(isOutlet){
-      hideAlert('mgr-outlet-alert');
-      let cfg={};
-      try{ const dres=await fetch(`${API}/devices/${deviceId}`); const d=await dres.json(); cfg=(d&&d.config)||{}; }catch(_){}
-      document.getElementById('mgr-pauseAllowed').checked=!!(cfg.pause&&cfg.pause.allowed);
-      const cap=Number(cfg.operatorMaxCapSeconds)||0;
-      document.getElementById('mgr-maxCap').value=cap>0?String(Math.round(cap/60)):'';
-      document.getElementById('mgr-maxInterruption').value=String(Math.round((Number(cfg.maxInterruptionSeconds)||600)/60));
-    }
-    // QR code
-    const mgrQRData=buildQRData(data.deviceId,data.deviceName,data.deviceType,data.model||'',data.firmwareVersion||'1.0.0',data.solanaWalletAddress||'',data.baseWalletAddress||'');
-    generateQR('mgr-qr-canvas',mgrQRData);
-    window._mgrQRData=mgrQRData; window._mgrDeviceId=data.deviceId;
-    document.getElementById('mgr-qr-box').style.display='block';
-    showAlert('mgr-alert','info',`Loaded ${data.deviceName} — ${data.prices.length} pricing tier(s).`);
-    toast(`Loaded ${data.deviceName}`, 'success');
-  } catch(e){ showAlert('mgr-alert','error',e.message); toast(e.message,'error'); }
-  finally{ btn.innerHTML='Load Device'; btn.disabled=false; }
-}
-
-async function updatePrices(){
-  const deviceId=document.getElementById('mgr-deviceId').value.trim().toUpperCase();
-  const deviceSecret=document.getElementById('mgr-secret').value.trim();
-  if(!deviceSecret) return showAlert('mgr-alert','error','Device Secret Key is required to save changes.');
-  const prices=collectPrices('mgr','mgr-alert'); if(prices===null) return;
-  if(prices.length===0) return showAlert('mgr-alert','error','Add at least one pricing tier.');
-  const btn=document.getElementById('update-btn'); btn.innerHTML='<span class="spinner"></span> Saving...'; btn.disabled=true;
-  try {
-    const res=await fetch(`${API}/api/device-prices/${deviceId}`,{method:'PUT',headers: await window._authHeaders(),body:JSON.stringify({deviceSecret,prices})});
-    const data=await res.json(); if(!data.success) throw new Error(data.error);
-    toast(`${data.count} pricing tier(s) updated!`, 'success');
-    showAlert('mgr-alert','success',`${data.count} pricing tier(s) updated successfully.`);
-  } catch(e){ showAlert('mgr-alert','error',e.message); toast(e.message,'error'); }
-  finally{ btn.innerHTML='Save Changes'; btn.disabled=false; }
-}
-
-async function saveWallets(){
-  const deviceId=document.getElementById('mgr-deviceId').value.trim().toUpperCase();
-  const deviceSecret=document.getElementById('mgr-secret').value.trim();
-  hideAlert('mgr-wallets-alert');
-  if(!deviceSecret) return showAlert('mgr-wallets-alert','error','Device Secret Key is required to save changes.');
-  const solanaWalletAddress=document.getElementById('mgr-solanaWallet').value.trim();
-  const baseWalletAddress=document.getElementById('mgr-baseWallet').value.trim();
-  if(!solanaWalletAddress && !baseWalletAddress) return showAlert('mgr-wallets-alert','error','At least one wallet address is required.');
-  if(baseWalletAddress && !/^0x[0-9a-fA-F]{40}$/.test(baseWalletAddress)) return showAlert('mgr-wallets-alert','error','Base address must be 0x followed by 40 hex characters.');
-  const btn=document.getElementById('mgr-wallets-btn'); btn.innerHTML='<span class="spinner"></span> Saving...'; btn.disabled=true;
-  try {
-    const res=await fetch(`${API}/api/device-prices/${deviceId}/settings`,{method:'PUT',headers: await window._authHeaders(),body:JSON.stringify({deviceSecret,solanaWalletAddress,baseWalletAddress})});
-    const data=await res.json(); if(!data.success) throw new Error(data.error||'Save failed');
-    document.getElementById('mgr-solanaWallet').value=data.solanaWalletAddress||'';
-    document.getElementById('mgr-baseWallet').value=data.baseWalletAddress||'';
-    toast('Payment wallets updated!', 'success');
-    showAlert('mgr-wallets-alert','success','Payment wallets updated successfully.');
-  } catch(e){ showAlert('mgr-wallets-alert','error',e.message); toast(e.message,'error'); }
-  finally{ btn.innerHTML='Save Wallets'; btn.disabled=false; }
-}
-
-// Power Outlet settings → PUT /api/device-prices/:id/settings { config }
-// Backend validates strictly: pause.allowed (bool), operatorMaxCapSeconds (positive int), maxInterruptionSeconds (positive int, clamped to 60-3600).
-// The app reads these back via /power-session (pauseAllowed, maxCapSeconds).
-async function saveOutletSettings(){
-  const deviceId=document.getElementById('mgr-deviceId').value.trim().toUpperCase();
-  const deviceSecret=document.getElementById('mgr-secret').value.trim();
-  hideAlert('mgr-outlet-alert');
-  if(!deviceSecret) return showAlert('mgr-outlet-alert','error','Device Secret Key is required to save changes.');
-  const allowed=document.getElementById('mgr-pauseAllowed').checked;
-  const capRaw=document.getElementById('mgr-maxCap').value.trim();
-  const interruptionMin=Number(document.getElementById('mgr-maxInterruption').value.trim());
-  if(!Number.isInteger(interruptionMin)||interruptionMin<1||interruptionMin>60) return showAlert('mgr-outlet-alert','error','Max power interruption must be a whole number of minutes from 1 to 60.');
-  const config={pause:{allowed},maxInterruptionSeconds:interruptionMin*60};
-  if(capRaw!==''){
-    const capMin=Number(capRaw);
-    if(!Number.isInteger(capMin)||capMin<1) return showAlert('mgr-outlet-alert','error','Max session length must be a whole number of minutes (1 or more), or blank.');
-    config.operatorMaxCapSeconds=capMin*60;
-  }
-  const btn=document.getElementById('mgr-outlet-btn'); btn.innerHTML='<span class="spinner"></span> Saving...'; btn.disabled=true;
-  try {
-    const res=await fetch(`${API}/api/device-prices/${deviceId}/settings`,{method:'PUT',headers: await window._authHeaders(),body:JSON.stringify({deviceSecret,config})});
-    const data=await res.json(); if(!data.success) throw new Error(data.error||'Save failed');
-    const saved=(data.config)||config;
-    document.getElementById('mgr-pauseAllowed').checked=!!(saved.pause&&saved.pause.allowed);
-    const cap=Number(saved.operatorMaxCapSeconds)||0;
-    document.getElementById('mgr-maxCap').value=cap>0?String(Math.round(cap/60)):'';
-    const interruption=Math.round((Number(saved.maxInterruptionSeconds)||interruptionMin*60)/60);
-    document.getElementById('mgr-maxInterruption').value=String(interruption);
-    const msg=`Pause ${allowed?'enabled':'disabled'}${cap>0?`, max session ${Math.round(cap/60)} min`:''}, power interruption window ${interruption} min.`;
-    toast('Outlet settings saved!', 'success');
-    showAlert('mgr-outlet-alert','success',msg+' Users will see this in the app on their next session.');
-  } catch(e){ showAlert('mgr-outlet-alert','error',e.message); toast(e.message,'error'); }
-  finally{ btn.innerHTML='Save Outlet Settings'; btn.disabled=false; }
-}
-
-// ===== LOOKUP =====
-async function lookupDevice(){
-  const deviceId=document.getElementById('lkp-deviceId').value.trim().toUpperCase(); hideAlert('lkp-alert');
-  document.getElementById('lkp-result').classList.remove('show');
-  document.getElementById('lkp-qr-box').style.display='none';
-  if(!deviceId) return showAlert('lkp-alert','error','Please enter a Device ID.');
-  try {
-    const res=await fetch(`${API}/api/device-prices/${deviceId}`);
-    const data=await res.json(); if(!data.success) throw new Error(data.error);
-    document.getElementById('lkp-name').textContent=data.deviceName;
-    document.getElementById('lkp-id-display').textContent=`ID: ${data.deviceId} · Type: ${data.deviceType}`;
-    const t=data.deviceType?.toLowerCase();
-    const badge=document.getElementById('lkp-badge');
-    badge.textContent=data.deviceType;
-    badge.className='device-type-badge '+(t?.includes('bike')?'badge-bike':t?.includes('coffee')?'badge-coffee':t?.includes('lock')?'badge-lock':t?.includes('vending')?'badge-vending':'badge-other');
-    // Wallet info
-    document.getElementById('lkp-wallet-info').innerHTML=[
-      data.solanaWalletAddress?`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;"><div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Solana Wallet</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);">${data.solanaWalletAddress.slice(0,6)}...${data.solanaWalletAddress.slice(-6)}</div></div>`:'',
-      data.baseWalletAddress?`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;"><div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Base Wallet</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);">${data.baseWalletAddress.slice(0,6)}...${data.baseWalletAddress.slice(-6)}</div></div>`:''
-    ].join('');
-    // Prices
-    const list=document.getElementById('lkp-prices-list');
-    list.innerHTML=data.prices.length===0?'<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">No pricing tiers set for this device yet.</div>':
-      data.prices.map(p=>`<div class="price-list-item">
-        <div>
-          <div class="price-item-name">${p.name}</div>
-          ${p.description?`<div class="price-item-desc">${p.description}</div>`:''}
-          <div class="price-item-tags">
-            ${p.duration?`<span class="price-tag">⏱ ${p.duration} min</span>`:''}
-            ${p.image?`<span class="price-tag">🖼 Image</span>`:''}
-          </div>
-        </div>
-        <div class="price-amount">$${p.priceUsd.toFixed(2)}</div>
-      </div>`).join('');
-    document.getElementById('lkp-result').classList.add('show');
-    // QR
-    currentLkpQRData=buildQRData(data.deviceId,data.deviceName,data.deviceType,data.model||'',data.firmwareVersion||'1.0.0',data.solanaWalletAddress||'',data.baseWalletAddress||'');
-    generateQR('lkp-qr-canvas',currentLkpQRData);
-    document.getElementById('lkp-qr-box').style.display='block';
-    toast(`Found: ${data.deviceName}`, 'success');
-  } catch(e){ showAlert('lkp-alert','error',e.message); toast(e.message,'error'); }
-}
-
-// ===== DELETE =====
-async function deleteDevice(){
-  const deviceId=document.getElementById('del-deviceId').value.trim().toUpperCase();
-  const deviceSecret=document.getElementById('del-secret').value.trim();
-  const confirm=document.getElementById('del-confirm').value.trim().toUpperCase();
-  hideAlert('del-alert');
-  if(!deviceId||!deviceSecret||!confirm) return showAlert('del-alert','error','All three fields are required.');
-  if(deviceId!==confirm) return showAlert('del-alert','error','Device ID confirmation does not match. Check for typos.');
-  const btn=document.getElementById('del-btn'); btn.innerHTML='<span class="spinner"></span> Deleting...'; btn.disabled=true;
-  try {
-    const res=await fetch(`${API}/api/device-prices/${deviceId}/device`,{method:'DELETE',headers: await window._authHeaders(),body:JSON.stringify({deviceSecret})});
-    const data=await res.json(); if(!data.success) throw new Error(data.error);
-    removeMyDevice(deviceId);
-    showAlert('del-alert','success',data.message);
-    document.getElementById('del-deviceId').value=''; document.getElementById('del-secret').value=''; document.getElementById('del-confirm').value='';
-    toast('Device deleted from network', 'success');
-  } catch(e){ showAlert('del-alert','error',e.message); toast(e.message,'error'); }
-  finally{ btn.innerHTML='Permanently Delete Device'; btn.disabled=false; }
-}
-
-// ===== FETCH MY DEVICES FROM BACKEND =====
-async function fetchMyDevicesFromBackend(email) {
-  if(!email) return;
-  try {
-    const res = await fetch(`${API}/devices/my-devices?email=${encodeURIComponent(email)}`);
-    const data = await res.json();
-    if(!data.success) return;
-    // Merge backend devices into localStorage
-    data.devices.forEach(d => {
-      const existing = getMyDevices().find(e => e.deviceId === d.deviceId);
-      if(!existing) {
-        saveMyDevice({
-          deviceId: d.deviceId,
-          deviceName: d.deviceName,
-          deviceType: d.deviceType,
-          registeredAt: d.registeredAt || new Date().toISOString(),
-          priceCount: d.priceCount || 0,
-          fromBackend: true
-        });
-      }
-    });
-    if(data.count > 0) loadMyDevices();
-  } catch(err) {
-    console.error('fetchMyDevicesFromBackend error:', err);
-  }
-}
-
-// ===== CLAIM DEVICE =====
-async function claimDevice() {
-  const deviceId = document.getElementById('claim-deviceId').value.trim().toUpperCase();
-  const deviceSecret = document.getElementById('claim-secret').value.trim();
-  hideAlert('claim-alert');
-  if(!deviceId || !deviceSecret) return showAlert('claim-alert','error','Device ID and Secret Key are required.');
-  const btn = document.getElementById('claim-btn');
-  btn.innerHTML = '<span class="spinner"></span> Claiming...'; btn.disabled = true;
-  try {
-    const email = window._userEmail;
-    const res = await fetch(`${API}/devices/claim`, {method:'POST', headers: await window._authHeaders(), body:JSON.stringify({deviceId, deviceSecret, ownerEmail: email})});
-    const data = await res.json();
-    if(!data.success) throw new Error(data.error);
-    saveMyDevice({deviceId: data.deviceId, deviceName: data.deviceName, deviceType: data.deviceType, registeredAt: new Date().toISOString(), priceCount: 0});
-    showAlert('claim-alert','success',`${data.deviceName} added to your account!`);
-    toast(`${data.deviceName} claimed successfully!`, 'success');
-    document.getElementById('claim-deviceId').value = '';
-    document.getElementById('claim-secret').value = '';
-  } catch(e) { showAlert('claim-alert','error',e.message); toast(e.message,'error'); }
-  finally { btn.innerHTML = 'Claim Device'; btn.disabled = false; }
-}
-
-// ===== TRANSFER DEVICE =====
-async function transferDevice() {
-  const deviceId = document.getElementById('transfer-deviceId').value.trim().toUpperCase();
-  const deviceSecret = document.getElementById('transfer-secret').value.trim();
-  const newEmail = document.getElementById('transfer-email').value.trim().toLowerCase();
-  hideAlert('transfer-alert');
-  if(!deviceId || !deviceSecret || !newEmail) return showAlert('transfer-alert','error','All fields are required.');
-  if(!newEmail.includes('@')) return showAlert('transfer-alert','error','Please enter a valid email address.');
-  if(!confirm(`Transfer ${deviceId} to ${newEmail}? This cannot be undone without the secret key.`)) return;
-  const btn = document.getElementById('transfer-btn');
-  btn.innerHTML = '<span class="spinner"></span> Transferring...'; btn.disabled = true;
-  try {
-    const res = await fetch(`${API}/devices/transfer`, {method:'POST', headers: await window._authHeaders(), body:JSON.stringify({deviceId, deviceSecret, newOwnerEmail: newEmail})});
-    const data = await res.json();
-    if(!data.success) throw new Error(data.error);
-    removeMyDevice(deviceId);
-    showAlert('transfer-alert','success',`${data.deviceName} transferred to ${newEmail}`);
-    toast(`Device transferred to ${newEmail}`, 'success');
-    document.getElementById('transfer-deviceId').value = '';
-    document.getElementById('transfer-secret').value = '';
-    document.getElementById('transfer-email').value = '';
-  } catch(e) { showAlert('transfer-alert','error',e.message); toast(e.message,'error'); }
-  finally { btn.innerHTML = 'Transfer Device'; btn.disabled = false; }
-}
-// ===== NETWORK STATUS CHECK =====
-async function checkNetworkStatus() {
-  const el = document.getElementById('stat-status');
-  if(!el) return;
-  el.textContent = 'Checking...';
-  el.style.color = 'var(--text-muted)';
-  const timer = setTimeout(() => {
-    el.textContent = 'Waking up...';
-    el.style.color = 'var(--orange)';
-  }, 5000);
-  try {
-    const res = await fetch(`${API}/api/stats`, {signal: AbortSignal.timeout(45000)});
-    clearTimeout(timer);
-    if(res.ok) {
-      el.textContent = 'Live';
-      el.style.color = 'var(--green)';
-    } else {
-      el.textContent = 'Degraded';
-      el.style.color = 'var(--orange)';
-    }
-  } catch(err) {
-    clearTimeout(timer);
-    el.textContent = 'Offline';
-    el.style.color = 'var(--red)';
-  }
-}
-
-function getFilteredTxs() {
-  const myDevices = getMyDevices().map(d => d.deviceId);
-  const deviceFilter = document.getElementById('pay-filter-device').value;
-  const chainFilter = document.getElementById('pay-filter-chain').value;
-  const tokenFilter = document.getElementById('pay-filter-token').value;
-  let txs = window._payAllTxs || [];
-  // Always restrict to my devices
-  if(deviceFilter) txs = txs.filter(t => t.deviceId === deviceFilter);
-  else txs = txs.filter(t => myDevices.includes(t.deviceId));
-  if(chainFilter) txs = txs.filter(t => t.chain === chainFilter);
-  if(tokenFilter) txs = txs.filter(t => t.token === tokenFilter);
-  return txs;
-}
-
-function exportCSV() {
-  const txs = getFilteredTxs();
-  if(!txs.length) return toast('No transactions to export', 'error');
-  const headers = ['Date','Time','Device ID','From Wallet','Chain','Token','Amount USD','Tx Hash'];
-  const rows = txs.map(t => {
-    const d = new Date(t.timestamp);
-    return [
-      d.toLocaleDateString('en-US'),
-      d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),
-      t.deviceId,
-      t.wallet || '',
-      t.chain,
-      t.token,
-      (t.amountUsd||0).toFixed(4),
-      t.txHash || ''
-    ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(',');
-  });
-  const csv = [headers.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
-  const link = document.createElement('a');
-  link.download = `TSE-X-Payments-${new Date().toISOString().slice(0,10)}.csv`;
-  link.href = URL.createObjectURL(blob);
-  link.click();
-  URL.revokeObjectURL(link.href);
-  toast(`Exported ${txs.length} transactions as CSV`, 'success');
-}
-
-function exportPDF() {
-  const txs = getFilteredTxs();
-  if(!txs.length) return toast('No transactions to export', 'error');
-  const totalVol = txs.reduce((s,t) => s+(t.amountUsd||0), 0);
-  const now = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
-
-  const rows = txs.map(t => {
-    const d = new Date(t.timestamp);
-    const dateStr = d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-    const timeStr = d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
-    const txShort = t.txHash && !t.txHash.startsWith('auto-detected') ? t.txHash.substring(0,12)+'...' : (t.txHash?.startsWith('auto-detected') ? 'Auto-detected' : '—');
-    return `<tr>
-      <td>${dateStr} ${timeStr}</td>
-      <td style="font-family:monospace;font-size:11px;">${t.deviceId}</td>
-      <td style="font-family:monospace;font-size:10px;">${t.wallet||'—'}</td>
-      <td>${t.chain}</td>
-      <td>${t.token}</td>
-      <td style="text-align:right;font-weight:600;">$${(t.amountUsd||0).toFixed(4)}</td>
-      <td style="font-family:monospace;font-size:10px;">${txShort}</td>
-    </tr>`;
-  }).join('');
-
-  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
-  <title>TSE-X Payment Ledger</title>
-  <style>
-    body{font-family:Arial,sans-serif;padding:32px;color:#111;font-size:13px;}
-    h1{font-size:22px;margin-bottom:4px;color:#2451D1;}
-    .meta{color:#666;font-size:12px;margin-bottom:24px;}
-    .summary{display:flex;gap:24px;margin-bottom:24px;padding:16px;background:#f4f5f7;border-radius:8px;}
-    .summary div{text-align:center;}
-    .summary .val{font-size:20px;font-weight:700;color:#2451D1;}
-    .summary .lbl{font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.05em;}
-    table{width:100%;border-collapse:collapse;font-size:12px;}
-    th{background:#2451D1;color:#fff;padding:8px 10px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;}
-    td{padding:8px 10px;border-bottom:1px solid #e5e7eb;}
-    tr:nth-child(even) td{background:#f9fafb;}
-    .footer{margin-top:24px;font-size:11px;color:#999;text-align:center;}
-  </style></head><body>
-  <h1>TSE-X Payment Ledger</h1>
-  <div class="meta">Generated on ${now} · ${txs.length} transactions</div>
-  <div class="summary">
-    <div><div class="val">${txs.length}</div><div class="lbl">Transactions</div></div>
-    <div><div class="val">$${totalVol.toFixed(2)}</div><div class="lbl">Total Volume</div></div>
-    <div><div class="val">${new Set(txs.map(t=>t.deviceId)).size}</div><div class="lbl">Devices</div></div>
-  </div>
-  <table>
-    <thead><tr><th>Date & Time</th><th>Device</th><th>From Wallet</th><th>Chain</th><th>Token</th><th>Amount</th><th>Tx Hash</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table>
-  <div class="footer">TSE-X DePIN Payment Platform · tse-sol.github.io/tse-x-updates/registry.html</div>
-  <scr` + `ipt>window.onload=()=>window.print();<\/scr` + `ipt>
-  </body></html>`;
-
-  const blob = new Blob([html], {type:'text/html'});
-  const url = URL.createObjectURL(blob);
-  const win = window.open(url, '_blank');
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
-  toast(`Opening PDF export for ${txs.length} transactions`, 'success');
-}
-window._payPage = 1;
-window._payAllTxs = [];
-const PAY_LIMIT = 20;
-
-async function loadPayments(page = 1) {
-  window._payPage = page;
-  const myDevices = getMyDevices().map(d => d.deviceId);
-
-  // Populate device filter dropdown once
-  const sel = document.getElementById('pay-filter-device');
-  if(sel.options.length <= 1 && myDevices.length > 0) {
-    myDevices.forEach(id => {
-      const opt = document.createElement('option');
-      opt.value = id; opt.textContent = id;
-      sel.appendChild(opt);
-    });
-  }
-
-  const deviceFilter = document.getElementById('pay-filter-device').value;
-  const chainFilter = document.getElementById('pay-filter-chain').value;
-  const tokenFilter = document.getElementById('pay-filter-token').value;
-
-  const tbody = document.getElementById('pay-tbody');
-
-  // Only re-fetch from API if no cached data or filters changed
-  if(page === 1 || window._payAllTxs.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted);"><span class="spinner" style="border-color:rgba(36,81,209,.3);border-top-color:var(--blue);width:20px;height:20px;border-width:3px;"></span></td></tr>`;
-    try {
-      // Fetch up to 500 to allow client-side filtering
-      const res = await fetch(`${API}/api/transactions?limit=500&offset=0`);
-      const data = await res.json();
-      if(!data.success) throw new Error(data.error);
-      window._payAllTxs = data.transactions;
-    } catch(err) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--red);">Error loading payments: ${err.message}</td></tr>`;
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    if (session !== state.session) return;
+    if (!snap.exists()) {
+      showDisplayName(fallbackName);
+      $('profile-wallets').innerHTML = profileNote('No wallet data found. Connect wallets in the TSE-X mobile app.');
       return;
     }
-  }
-
-  // Apply filters client-side — ALWAYS filter to my devices only
-  if(myDevices.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted);">No devices registered to your account yet.<br><span style="font-size:12px;">Register a device or claim an existing one to see payments here.</span></td></tr>`;
-    document.getElementById('pay-stat-total').textContent = '0';
-    document.getElementById('pay-stat-volume').textContent = '$0.00';
-    document.getElementById('pay-stat-devices').textContent = '0';
-    document.getElementById('pay-pagination-info').textContent = '';
-    document.getElementById('pay-prev').disabled = true;
-    document.getElementById('pay-next').disabled = true;
-    return;
-  }
-
-  let txs = window._payAllTxs;
-  if(deviceFilter) {
-    txs = txs.filter(t => t.deviceId === deviceFilter);
-  } else {
-    // Always restrict to my devices — never show other people's payments
-    txs = txs.filter(t => myDevices.includes(t.deviceId));
-  }
-  if(chainFilter) txs = txs.filter(t => t.chain === chainFilter);
-  if(tokenFilter) txs = txs.filter(t => t.token === tokenFilter);
-
-  // Stats
-  const totalVol = txs.reduce((s, t) => s + (t.amountUsd || 0), 0);
-  const uniqueDevices = new Set(txs.map(t => t.deviceId)).size;
-  document.getElementById('pay-stat-total').textContent = txs.length;
-  document.getElementById('pay-stat-volume').textContent = '$' + totalVol.toFixed(2);
-  document.getElementById('pay-stat-devices').textContent = uniqueDevices || myDevices.length;
-
-  // Paginate client-side
-  const total = txs.length;
-  const totalPages = Math.max(1, Math.ceil(total / PAY_LIMIT));
-  const offset = (page - 1) * PAY_LIMIT;
-  const pageTxs = txs.slice(offset, offset + PAY_LIMIT);
-
-  if(pageTxs.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted);">No payments found for your devices yet.</td></tr>`;
-    document.getElementById('pay-pagination-info').textContent = `0 transactions`;
-    document.getElementById('pay-prev').disabled = true;
-    document.getElementById('pay-next').disabled = true;
-    return;
-  }
-
-  const chainColors = { solana:'#9945ff', base:'#0052ff' };
-  const tokenColors = { TSE:'var(--blue)', USDC:'var(--green)' };
-
-  tbody.innerHTML = pageTxs.map(t => {
-    const date = new Date(t.timestamp);
-    const dateStr = date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-    const timeStr = date.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
-    const txShort = t.txHash ? (t.txHash.length > 16 ? t.txHash.substring(0,8)+'...'+t.txHash.slice(-6) : t.txHash) : '—';
-    const isAutoDetected = t.txHash?.startsWith('auto-detected');
-    const chainColor = chainColors[t.chain] || 'var(--text-muted)';
-    const tokenColor = tokenColors[t.token] || 'var(--text-muted)';
-    return `<tr style="border-bottom:1px solid var(--border);transition:background .15s;" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
-      <td style="padding:12px;white-space:nowrap;">
-        <div style="font-size:13px;">${dateStr}</div>
-        <div style="font-size:11px;color:var(--text-muted);">${timeStr}</div>
-      </td>
-      <td style="padding:12px;">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--blue);">${t.deviceId}</div>
-      </td>
-      <td style="padding:12px;">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);">${t.wallet || '—'}</div>
-      </td>
-      <td style="padding:12px;">
-        <span style="font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:${chainColor};">${t.chain}</span>
-      </td>
-      <td style="padding:12px;">
-        <span style="font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:${tokenColor};">${t.token}</span>
-      </td>
-      <td style="padding:12px;text-align:right;">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--green);">$${(t.amountUsd||0).toFixed(4)}</div>
-      </td>
-      <td style="padding:12px;">
-        ${isAutoDetected
-          ? `<span style="font-size:11px;color:var(--text-muted);font-style:italic;">Auto-detected</span>`
-          : `<a href="${t.chain==='solana'?'https://solscan.io/tx/'+t.txHash:'https://basescan.org/tx/'+t.txHash}" target="_blank" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--blue);text-decoration:none;" title="${t.txHash}">${txShort} ↗</a>`
-        }
-      </td>
-    </tr>`;
-  }).join('');
-
-  document.getElementById('pay-pagination-info').textContent = `Page ${page} of ${totalPages} · ${total} transactions`;
-  document.getElementById('pay-prev').disabled = page <= 1;
-  document.getElementById('pay-next').disabled = page >= totalPages;
-}
-
-function setAvatarEl(el, photoURL, initial, size=30) {
-  if(photoURL) {
-    const img = document.createElement('img');
-    img.src = photoURL;
-    img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
-    img.onerror = () => { el.innerHTML=''; el.textContent = initial; };
-    el.innerHTML = '';
-    el.appendChild(img);
-  } else {
-    el.textContent = initial;
-  }
-}
-
-async function loadProfile() {
-  const uid = window._uid; if(!uid) return;
-  const email = window._userEmail || '';
-  const photoURL = window._userPhotoURL || '';
-  const initial = (email[0] || '?').toUpperCase();
-
-  // Update topbar immediately - use cached name if available, else email prefix
-  const topbarAvatar = document.getElementById('topbar-avatar');
-  if(topbarAvatar) setAvatarEl(topbarAvatar, photoURL, initial);
-  const topbarName = document.getElementById('topbar-name');
-  if(topbarName && !window._cachedDisplayName) topbarName.textContent = email.split('@')[0] || email;
-  else if(topbarName && window._cachedDisplayName) topbarName.textContent = window._cachedDisplayName;
-  const topbarEmailShort = document.getElementById('topbar-email-short');
-  if(topbarEmailShort) topbarEmailShort.textContent = email;
-
-  // Update sidebar
-  const sidebarAvatar = document.getElementById('user-initial');
-  if(sidebarAvatar) setAvatarEl(sidebarAvatar, photoURL, initial);
-
-  // Set profile panel fields from Auth
-  const profEmail = document.getElementById('prof-email');
-  if(profEmail) profEmail.value = email;
-  document.getElementById('prof-stat-devices').textContent = getMyDevices().length;
-
-  // Update large avatar
-  const largeAvatar = document.getElementById('profile-avatar-large');
-  if(largeAvatar) setAvatarEl(largeAvatar, photoURL, initial, 72);
-
-  if(!window._db) return;
-
-  try {
-    const { db, doc, getDoc } = window._db;
-    const snap = await getDoc(doc(db, 'users', uid));
-    if(snap.exists()) {
-      const data = snap.data();
-      const displayName = data.display_name || data.displayName || '';
-      if(displayName) {
-        window._cachedDisplayName = displayName;
-        document.getElementById('prof-displayName').value = displayName;
-        document.getElementById('profile-name-display').textContent = displayName;
-        document.getElementById('topbar-name').textContent = displayName;
-      }
-      document.getElementById('profile-email-display').textContent = email;
-      document.getElementById('prof-referralCode').textContent = data.referral_code || data.referralCode || '—';
-      document.getElementById('prof-referredBy').textContent = data.referred_by || data.referredBy || 'Direct signup';
-      document.getElementById('prof-stat-referrals').textContent = data.referral_count || data.referralCount || 0;
-
-      // Credits = referrals earned minus credits used
-      const referralCount = data.referral_count || data.referralCount || 0;
-      const creditsUsed = data.referralCreditsUsed || 0;
-      const credits = Math.max(0, referralCount - creditsUsed);
-      document.getElementById('prof-stat-credits').textContent = credits;
-
-      // Member since
-      const created = data.created_time || data.createdAt;
-      if(created) {
-        const d = created.toDate ? created.toDate() : new Date(created);
-        document.getElementById('prof-stat-joined').textContent = d.toLocaleDateString('en-US',{month:'short',year:'numeric'});
-      }
-
-      // Wallets
-      const solWallet = data.phantom_wallet || data.solanaWallet || '';
-      const baseWallet = data.base_wallet || data.baseWallet || '';
-      const metamaskWallet = data.metamask_wallet || data.metamaskWallet || '';
-      const walletHtml = [
-        solWallet ? `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:8px;"><div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">🟣 Phantom (Solana)</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);word-break:break-all;">${solWallet}</div></div>` : '',
-        baseWallet || metamaskWallet ? `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:8px;"><div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">🦊 MetaMask (Base)</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);word-break:break-all;">${baseWallet||metamaskWallet}</div></div>` : '',
-      ].filter(Boolean).join('');
-      document.getElementById('profile-wallets').innerHTML = walletHtml || '<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">No wallets connected. Connect wallets in the TSE-X mobile app.</div>';
-
-      // Badges
-      const badges = [];
-      if(data.is_tse_holder || data.isTseHolder) badges.push(`<span style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:var(--green);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:100px;">✓ TSE Holder</span>`);
-      if(data.referral_count > 0 || data.referralCount > 0) badges.push(`<span style="background:rgba(36,81,209,.1);border:1px solid rgba(36,81,209,.25);color:#93b4ff;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:100px;">Referrer</span>`);
-      document.getElementById('profile-badges').innerHTML = badges.join('');
-
-    } else {
-      // Auth only, no Firestore doc
-      const name = email.split('@')[0];
-      document.getElementById('prof-displayName').value = name;
-      document.getElementById('profile-name-display').textContent = name;
-      document.getElementById('profile-email-display').textContent = email;
-      document.getElementById('topbar-name').textContent = name;
-      document.getElementById('profile-wallets').innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">No wallet data found. Connect wallets in the TSE-X mobile app.</div>';
+    const data = snap.data() || {};
+    const text = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '');
+    const displayName = text(data.display_name) || text(data.displayName);
+    if (displayName) { state.displayName = displayName; showDisplayName(displayName); }
+    else if (!$('prof-displayName').value) showDisplayName(fallbackName);
+    $('prof-referralCode').textContent = text(data.referral_code) || text(data.referralCode) || '—';
+    $('prof-referredBy').textContent = text(data.referred_by) || text(data.referredBy) || 'Direct signup';
+    const referralCount = Number(data.referral_count || data.referralCount) || 0;
+    $('prof-stat-referrals').textContent = referralCount;
+    $('prof-stat-credits').textContent = Math.max(0, referralCount - (Number(data.referralCreditsUsed) || 0)); // referrals earned minus credits used
+    const created = data.created_time || data.createdAt;
+    if (created) {
+      const d = typeof created.toDate === 'function' ? created.toDate() : new Date(created);
+      if (!Number.isNaN(d.getTime())) $('prof-stat-joined').textContent = d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
     }
-  } catch(err) {
-    console.error('Profile load error:', err);
-    showAlert('profile-alert','error','Could not load profile data: '+err.message);
-    const name = email.split('@')[0];
-    document.getElementById('prof-displayName').value = name;
-    document.getElementById('profile-name-display').textContent = name;
-    document.getElementById('topbar-name').textContent = name;
+    const solWallet = text(data.phantom_wallet) || text(data.solanaWallet);
+    const baseWallet = text(data.base_wallet) || text(data.baseWallet) || text(data.metamask_wallet) || text(data.metamaskWallet);
+    const wallets = (solWallet ? profileWalletHtml('🟣 Phantom (Solana)', solWallet) : '') + (baseWallet ? profileWalletHtml('🦊 MetaMask (Base)', baseWallet) : '');
+    $('profile-wallets').innerHTML = wallets || profileNote('No wallets connected. Connect wallets in the TSE-X mobile app.');
+    const badges = [];
+    if (data.is_tse_holder || data.isTseHolder) badges.push('<span style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:var(--green);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:100px;">✓ TSE Holder</span>');
+    if (referralCount > 0) badges.push('<span style="background:rgba(36,81,209,.1);border:1px solid rgba(36,81,209,.25);color:#93b4ff;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:100px;">Referrer</span>');
+    $('profile-badges').innerHTML = badges.join('');
+  } catch (e) {
+    if (session !== state.session) return;
+    console.error('Profile load error:', e);
+    showAlert('profile-alert', 'error', 'Could not load profile data: ' + e.message);
+    showDisplayName(state.displayName || fallbackName);
   }
 }
-
 async function saveProfile() {
-  const uid = window._uid; if(!uid) return;
-  const displayName = document.getElementById('prof-displayName').value.trim();
-  if(!displayName) return showAlert('profile-alert','error','Display name cannot be empty.');
-  const btn = document.getElementById('save-profile-btn');
-  btn.innerHTML = '<span class="spinner"></span> Saving...'; btn.disabled = true;
+  if (!state.user) return;
+  const displayName = val('prof-displayName');
+  const problem = textError(displayName, 'Display name', 60, true);
+  if (problem) return showAlert('profile-alert', 'error', problem === 'Display name is required' ? 'Display name cannot be empty.' : problem);
+  const done = busy($('save-profile-btn'), 'Saving...');
   try {
-    const { db, doc, updateDoc } = window._db;
-    await updateDoc(doc(db, 'users', uid), {
-      display_name: displayName,
-      displayName: displayName,
-    });
-    window._cachedDisplayName = displayName;
-    document.getElementById('profile-name-display').textContent = displayName;
-    document.getElementById('topbar-name').textContent = displayName;
-    showAlert('profile-alert','success','Profile updated successfully.');
+    await updateDoc(doc(db, 'users', state.user.uid), { display_name: displayName });
+    state.displayName = displayName;
+    showDisplayName(displayName);
+    showAlert('profile-alert', 'success', 'Profile updated successfully.');
     toast('Profile saved', 'success');
-  } catch(err) {
-    showAlert('profile-alert','error','Could not save: '+err.message);
-    toast('Save failed: '+err.message, 'error');
-  } finally {
-    btn.innerHTML = 'Save Changes'; btn.disabled = false;
-  }
+  } catch (e) {
+    showAlert('profile-alert', 'error', 'Could not save: ' + e.message);
+    toast('Save failed: ' + e.message, 'error');
+  } finally { done(); }
 }
 
-function copyProfileField(id) {
-  navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
-    toast('Copied to clipboard', 'success');
-  });
-}
-
-// Enter key on lookup
-document.getElementById('lkp-deviceId').addEventListener('keydown', e=>{ if(e.key==='Enter') lookupDevice(); });
+// ===== EVENTS =====
+// Buttons carry data-action (and sometimes data-arg). Device cards carry data-device-id.
+// Nothing on the page uses an inline handler.
+const ACTIONS = {
+  authSubmit, forgotPassword,
+  signInGoogle: () => signInWith(googleProvider),
+  signInApple: () => signInWith(appleProvider),
+  doSignOut, toggleTheme,
+  closeToast: (target) => target.closest('.toast').remove(),
+  manageDevice, hideDevice, showHidden, refreshDevices,
+  registerDevice, saveRegPrices,
+  copyEl: (target, arg) => copyText($(arg).textContent, target),
+  downloadFullArduinoFile, downloadArduinoConfig,
+  copyArduinoConfig: (target) => copyText($('res-arduino-full').textContent, target),
+  downloadQR: () => downloadCanvas('qr-canvas', `TSE-X-QR-${safeFile(state.reg && state.reg.deviceId)}.png`),
+  copyQRJson: (target) => { if (state.qr.reg) copyText(JSON.stringify(state.qr.reg), target); },
+  addPriceItem: (target, arg) => addPriceItem(arg === 'reg' ? 'reg' : 'mgr'),
+  removeTier,
+  loadPrices, updatePrices, saveWallets, saveOutletSettings,
+  downloadMgrQR: () => downloadCanvas('mgr-qr-canvas', `TSE-X-QR-${safeFile(state.mgr && state.mgr.deviceId)}.png`),
+  downloadMgrArduinoFile,
+  lookupDevice,
+  downloadLkpQR: () => downloadCanvas('lkp-qr-canvas', `TSE-X-QR-${safeFile(lookedUpId)}.png`),
+  claimDevice, transferDevice, deleteDevice,
+  payRefresh: () => loadPayments(1),
+  payPrev: () => loadPayments(state.pay.page - 1),
+  payNext: () => loadPayments(state.pay.page + 1),
+  exportCSV, exportPDF,
+  loadRefunds,
+  copyProfileField: (target, arg) => copyText($(arg).textContent).then((ok) => { if (ok) toast('Copied to clipboard', 'success'); }),
+  saveProfile, loadProfile,
+};
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('[data-action], [data-goto], .nav-item[data-panel]');
+  if (!target) return;
+  if (target.closest('#refund-list')) { e.preventDefault(); return refundClick(target); }
+  if (target.dataset.goto) return switchPanel(target.dataset.goto);
+  if (!target.dataset.action) return switchPanel(target.dataset.panel);
+  const action = ACTIONS[target.dataset.action];
+  if (action) action(target, target.dataset.arg);
+});
+$('auth-pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') authSubmit(); });
+$('lkp-deviceId').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupDevice(); });
+['pay-filter-device', 'pay-filter-chain', 'pay-filter-token'].forEach((id) => $(id).addEventListener('change', () => loadPayments(1)));
+$('refund-filter').addEventListener('change', renderRefunds);
+['mgr-deviceId', 'mgr-secret'].forEach((id) => $(id).addEventListener('input', onManagedInputChanged));
+applyThemeLabels();
 </script>
 </body>
 </html>
