@@ -122,7 +122,7 @@ select option{background:var(--bg3);}
 .signout-btn:hover{color:var(--red);}
 
 /* ===== MAIN CONTENT ===== */
-.main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column;}
+.main{margin-left:var(--sidebar-w);flex:1;min-width:0;min-height:100vh;display:flex;flex-direction:column;} /* min-width:0 lets wide tables scroll inside their box instead of widening the page */
 .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:40;}
 .topbar-title{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;}
 .topbar-desc{font-size:13px;color:var(--text-muted);margin-left:auto;}
@@ -280,6 +280,44 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
 
 /* New device IDs are saved in capitals, so show them that way while typing. */
 #reg-deviceId:not(:placeholder-shown){text-transform:uppercase;}
+/* ===== AGENTS ===== */
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:20px;}
+.agent-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;}
+.agent-card::before{content:'';position:absolute;top:0;left:0;width:3px;bottom:0;background:var(--green);border-radius:2px 0 0 2px;}
+.agent-card.paused::before{background:var(--orange);}
+.agent-card-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;}
+.agent-card-name{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.02em;flex:1;min-width:0;overflow-wrap:anywhere;}
+.agent-wallet{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);margin-bottom:12px;}
+.agent-card-spend{font-size:12px;color:var(--text-dim);}
+.agent-status{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:100px;white-space:nowrap;}
+.agent-status.active{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:var(--green);}
+.agent-status.paused{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.25);color:var(--orange);}
+.agent-id{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--blue);margin-bottom:4px;}
+.spend-line{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;}
+.spend-bar{height:10px;background:var(--bg3);border:1px solid var(--border);border-radius:100px;overflow:hidden;margin:8px 0 6px;}
+.agent-card .spend-bar{height:6px;margin:8px 0 0;}
+.spend-fill{height:100%;width:0;background:var(--blue);transition:width .3s;}
+.spend-fill.high{background:var(--orange);}
+.spend-fill.full{background:var(--red);}
+.type-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:14px;}
+label.type-check{display:flex;align-items:center;gap:8px;margin:0;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--text-dim);background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:8px 10px;cursor:pointer;}
+label.type-check input{width:16px;height:16px;padding:0;flex-shrink:0;accent-color:var(--blue);cursor:pointer;}
+.agent-table{width:100%;border-collapse:collapse;font-size:13px;}
+.agent-table th{text-align:left;padding:10px 12px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border2);white-space:nowrap;}
+.agent-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;}
+.agent-table .r{text-align:right;}
+.agent-table .empty{text-align:center;padding:32px;color:var(--text-muted);}
+.agent-table .empty.error{color:var(--red);}
+.result-paid,.result-declined{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}
+.result-paid{color:var(--green);}
+.result-declined{color:var(--red);}
+.act-detail{font-size:12px;color:var(--text-muted);margin-top:2px;max-width:360px;overflow-wrap:anywhere;}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;}
+code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--bg);border:1px solid var(--border2);border-radius:5px;padding:2px 6px;color:var(--text);}
+.challenge-text{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text);flex:1;white-space:pre-wrap;word-break:break-all;margin:0;}
+#agents-note{font-size:12px;color:var(--text-muted);line-height:1.7;margin:-4px 0 16px;}
+#agents-note:empty{display:none;}
+@media(max-width:768px){ .agent-grid{grid-template-columns:1fr;} }
 </style>
 </head>
 <body>
@@ -395,6 +433,10 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
         Payments Received
       </div>
+      <div class="nav-item" data-panel="agents">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.5"/><circle cx="15" cy="14" r="1.5"/><path d="M2 13v3"/><path d="M22 13v3"/></svg>
+        Agents
+      </div>
       <div class="nav-item" data-panel="refunds">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
         Refunds
@@ -411,7 +453,7 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.2.1</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.0</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -800,6 +842,176 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
         </div>
       </div>
 
+      <!-- AGENTS -->
+      <div class="panel" id="panel-agents">
+        <!-- Agent token: shown once, after creating an agent or making a new token -->
+        <div class="secret-box" id="agent-token-box" style="display:none;margin:0 0 20px;border-color:rgba(249,115,22,.45);">
+          <div class="secret-box-title" style="color:var(--orange);">⚠ Save This Agent Token Now</div>
+          <div class="secret-box-sub" id="agent-token-sub"></div>
+          <div class="secret-row"><div class="secret-label">Agent token for <span id="agent-token-name"></span></div><div class="secret-value"><span class="secret-text" id="agent-token"></span><button class="copy-btn" data-action="copyEl" data-arg="agent-token">Copy</button></div></div>
+          <button class="app-btn app-btn-outline app-btn-sm" data-action="dismissAgentToken">I saved it, hide the token</button>
+        </div>
+
+        <!-- LIST VIEW -->
+        <div id="agents-list-view">
+          <div class="stats-bar">
+            <div class="stat-card"><div class="stat-value" id="agents-stat-active">—</div><div class="stat-label">Active Agents</div></div>
+            <div class="stat-card"><div class="stat-value" id="agents-stat-spent">—</div><div class="stat-label">Spent This Month</div></div>
+            <div class="stat-card"><div class="stat-value" id="agents-stat-declined">—</div><div class="stat-label">Declined This Month</div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);">Agents that pay devices for you</div>
+            <div style="display:flex;gap:8px;">
+              <button class="app-btn app-btn-outline" data-action="loadAgents">Refresh</button>
+              <button class="app-btn app-btn-primary" data-action="showCreateAgent" id="agents-create-btn">+ Create Agent</button>
+            </div>
+          </div>
+          <div id="agents-note"></div>
+
+          <!-- CREATE -->
+          <div class="card card-accent" id="agent-create-card" style="display:none;">
+            <div class="card-title">Create Agent</div>
+            <div class="card-sub">An agent is a wallet that pays TSE-X devices on its own, within the limits you set here. The network checks these limits on every payment. TSE-X stores only the agent's public address and its limits, never its key.</div>
+            <div class="alert" id="agent-create-alert"></div>
+
+            <div class="section-label">Agent</div>
+            <div class="form-row">
+              <div class="fg"><label for="ac-name">Agent Name *</label><input type="text" id="ac-name" maxlength="60" autocomplete="off" placeholder="e.g. Delivery Robot 1"></div>
+              <div class="fg"><label for="ac-wallet">Agent Wallet Address *</label><input type="text" id="ac-wallet" maxlength="44" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Solana address (base58)"><div class="fhint">The agent's own Solana wallet. It cannot be changed later.</div></div>
+            </div>
+
+            <div class="section-label">Limits</div>
+            <div class="form-row">
+              <div class="fg"><label for="ac-cap">Per-Payment Cap (USD) *</label><input type="number" id="ac-cap" min="0.01" max="10000" step="0.01" placeholder="e.g. 0.50"><div class="fhint">The most it may pay in one payment</div></div>
+              <div class="fg"><label for="ac-budget">Budget for the Last 24 Hours (USD) *</label><input type="number" id="ac-budget" min="0.01" max="10000" step="0.01" placeholder="e.g. 2.00"><div class="fhint">The most it may pay in any 24 hours. A rolling window: each payment counts for 24 hours after it is made.</div></div>
+            </div>
+
+            <div class="section-label">Allowed Devices</div>
+            <div class="type-checks" id="ac-types"></div>
+            <div class="fg"><label for="ac-ids">Only These Device IDs</label><input type="text" id="ac-ids" maxlength="3000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Optional, e.g. TSE-PAD-001, TSE-PAD-002"><div class="fhint">Leave blank to allow every device of the ticked types. Up to 50 IDs, separated by commas. With no type ticked, the agent cannot pay any device.</div></div>
+
+            <div class="section-label">Prove You Hold the Agent's Key</div>
+            <div class="fhint" style="margin:-4px 0 12px;">Get a one-time challenge, sign it with the agent's key on the machine that holds that key, and paste the signature here. The key itself never leaves that machine.</div>
+            <button class="app-btn app-btn-outline" data-action="getAgentChallenge" id="ac-challenge-btn">Get Challenge</button>
+            <div id="ac-challenge-box" style="display:none;margin-top:14px;">
+              <div class="secret-label">Challenge, valid until <span id="ac-challenge-exp"></span></div>
+              <div class="secret-value" style="align-items:flex-start;"><pre class="challenge-text" id="ac-challenge"></pre><button class="copy-btn" data-action="copyEl" data-arg="ac-challenge">Copy</button></div>
+              <div class="fhint" style="margin-top:8px;line-height:1.7;">With Tollgate: copy the challenge, then in Tollgate's folder run <code class="cmd">pbpaste | npm run agent:sign-challenge</code> and paste the signature it prints.</div>
+              <div class="fg" style="margin-top:12px;"><label for="ac-signature">Signature *</label><input type="text" id="ac-signature" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Base58 signature of the challenge"></div>
+            </div>
+            <hr class="divider">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="app-btn app-btn-primary" data-action="createAgent" id="ac-create-btn">Create Agent</button>
+              <button class="app-btn app-btn-outline" data-action="cancelCreateAgent">Cancel</button>
+            </div>
+          </div>
+
+          <div class="agent-grid" id="agents-grid"></div>
+
+          <div class="card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+              <div>
+                <div class="card-title">Recent Agent Payments</div>
+                <div class="card-sub" style="margin:0;">What your agents paid, newest first. Agent payments are kept apart from Payments Received.</div>
+              </div>
+              <select id="agents-recent-kind" style="width:150px;padding:9px 12px;font-size:13px;" aria-label="Show">
+                <option value="payment">Payments</option>
+                <option value="decline">Declines</option>
+                <option value="">All</option>
+              </select>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="agent-table">
+                <thead><tr><th>Date</th><th>Agent</th><th>Device</th><th>Result</th><th class="r">Amount</th><th>Transaction / Reason</th></tr></thead>
+                <tbody id="agents-recent-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- DETAIL VIEW -->
+        <div id="agent-detail-view" style="display:none;">
+          <button class="app-btn app-btn-ghost" data-action="closeAgent" style="margin-bottom:12px;padding-left:0;">← All agents</button>
+          <div class="alert" id="agent-detail-alert"></div>
+
+          <div class="card card-accent">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+              <div style="min-width:0;">
+                <div class="agent-id" id="ad-id"></div>
+                <div class="lookup-name" id="ad-name" style="overflow-wrap:anywhere;"></div>
+              </div>
+              <span class="agent-status" id="ad-status"></span>
+              <button class="app-btn app-btn-outline" style="margin-left:auto;" data-action="toggleAgentPause" id="ad-pause-btn">Pause Agent</button>
+            </div>
+            <div class="fhint" id="ad-pause-note" style="margin:-8px 0 16px;"></div>
+
+            <div class="secret-label">Agent Wallet Address</div>
+            <div class="secret-value"><span class="secret-text" id="ad-wallet"></span><button class="copy-btn" data-action="copyEl" data-arg="ad-wallet">Copy</button></div>
+            <div class="fhint" id="ad-wallet-note" style="margin-top:6px;line-height:1.6;"></div>
+
+            <div class="section-label">Spent in the Last 24 Hours</div>
+            <div class="spend-line"><span id="ad-spent"></span><span id="ad-remaining" style="color:var(--text-muted);"></span></div>
+            <div class="spend-bar"><div class="spend-fill" id="ad-spend-fill"></div></div>
+            <div class="fhint">A rolling window, not a calendar day: each payment counts for 24 hours after it is made.</div>
+          </div>
+
+          <div class="card" id="ad-settings-card">
+            <div class="card-title">Settings</div>
+            <div class="card-sub">Changes apply from the agent's next payment.</div>
+            <div class="alert" id="ad-settings-alert"></div>
+            <div class="fg"><label for="ad-edit-name">Agent Name *</label><input type="text" id="ad-edit-name" maxlength="60" autocomplete="off"></div>
+            <div class="form-row">
+              <div class="fg"><label for="ad-cap">Per-Payment Cap (USD) *</label><input type="number" id="ad-cap" min="0.01" max="10000" step="0.01"><div class="fhint">The most it may pay in one payment</div></div>
+              <div class="fg"><label for="ad-budget">Budget for the Last 24 Hours (USD) *</label><input type="number" id="ad-budget" min="0.01" max="10000" step="0.01"><div class="fhint">The most it may pay in any 24 hours (rolling)</div></div>
+            </div>
+            <div class="secret-label" style="margin:4px 0 8px;">Allowed Device Types</div>
+            <div class="type-checks" id="ad-types"></div>
+            <div class="fg"><label for="ad-ids">Only These Device IDs</label><input type="text" id="ad-ids" maxlength="3000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Optional, e.g. TSE-PAD-001"><div class="fhint">Leave blank to allow every device of the ticked types. Up to 50, separated by commas.</div></div>
+            <button class="app-btn app-btn-primary" data-action="saveAgentSettings" id="ad-save-btn">Save Changes</button>
+
+            <hr class="divider">
+            <div class="card-title" style="font-size:15px;">Agent Token</div>
+            <div class="card-sub" style="margin-bottom:12px;" id="ad-token-note"></div>
+            <button class="app-btn app-btn-outline" data-action="rotateAgentToken" id="ad-rotate-btn">Make a New Token</button>
+
+            <hr class="divider">
+            <div class="card-title" style="font-size:15px;color:var(--red);">Delete Agent</div>
+            <div class="card-sub" style="margin-bottom:12px;">Deleting is not stopping. Deleting removes this agent's limits from the network: its wallet keeps its funds and its key, and its payments are then treated as coming from an unregistered wallet, with no cap, budget or allowed-device list. To stop the agent from paying, use Pause Agent instead.</div>
+            <button class="app-btn app-btn-danger" data-action="deleteAgent" id="ad-delete-btn">Delete Agent</button>
+          </div>
+
+          <div class="card" id="ad-activity-card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+              <div>
+                <div class="card-title">Activity</div>
+                <div class="card-sub" style="margin:0;" id="ad-activity-summary"></div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <select id="ad-kind" style="width:140px;padding:9px 12px;font-size:13px;" aria-label="Show">
+                  <option value="">All</option>
+                  <option value="payment">Payments</option>
+                  <option value="decline">Declines</option>
+                </select>
+                <button class="app-btn app-btn-outline" data-action="refreshAgentActivity">Refresh</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="agent-table">
+                <thead><tr><th>Date</th><th>Device</th><th>Result</th><th class="r">Amount</th><th>Transaction / Reason</th></tr></thead>
+                <tbody id="ad-activity-tbody"></tbody>
+              </table>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+              <div style="font-size:12px;color:var(--text-muted);" id="ad-activity-info"></div>
+              <div style="display:flex;gap:8px;">
+                <button class="app-btn app-btn-outline app-btn-sm" id="ad-prev" data-action="agentActPrev" disabled>← Prev</button>
+                <button class="app-btn app-btn-outline app-btn-sm" id="ad-next" data-action="agentActNext" disabled>Next →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- REFUNDS -->
       <div class="panel" id="panel-refunds">
         <div class="card card-accent">
@@ -1065,6 +1277,7 @@ const state = {
   qr: { reg: null },
   pay: { page: 1, seq: 0 },
   refunds: [],
+  agents: { list: [], summary: null, payment: null, loaded: false, seq: 0, recentSeq: 0, challenge: null, detail: null, act: { page: 1, seq: 0 } }, // reset by resetAgents()
 };
 
 // ===== BACKEND CALLS =====
@@ -1189,6 +1402,7 @@ function resetSession() {
   payMessage('Sign in to see payments.');
   ['pay-stat-total', 'pay-stat-volume', 'pay-stat-devices', 'prof-stat-referrals', 'prof-stat-credits', 'prof-stat-joined', 'profile-name-display', 'prof-referralCode', 'prof-referredBy'].forEach((id) => { $(id).textContent = '—'; });
   ['profile-email-display', 'user-email-display', 'topbar-name', 'topbar-email-short'].forEach((id) => { $(id).textContent = ''; });
+  resetAgents();
   renderDevices();
   switchPanel('dashboard', { load: false });
 }
@@ -1224,7 +1438,7 @@ onAuthStateChanged(auth, (u) => {
 });
 
 // ===== NAVIGATION =====
-const PANEL_TITLES = { dashboard: 'Dashboard', mydevices: 'My Devices', register: 'Register Device', prices: 'Manage Prices', lookup: 'Device Lookup', payments: 'Payments Received', refunds: 'Refunds', delete: 'Delete Device', profile: 'My Profile' };
+const PANEL_TITLES = { dashboard: 'Dashboard', mydevices: 'My Devices', register: 'Register Device', prices: 'Manage Prices', lookup: 'Device Lookup', payments: 'Payments Received', agents: 'Agents', refunds: 'Refunds', delete: 'Delete Device', profile: 'My Profile' };
 function switchPanel(panel, { load = true } = {}) {
   if (!PANEL_TITLES[panel]) return;
   $$('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.panel === panel));
@@ -1233,6 +1447,7 @@ function switchPanel(panel, { load = true } = {}) {
   if (!load || !state.user) return;
   if (panel === 'mydevices') refreshDevices();
   if (panel === 'payments') loadPayments(1);
+  if (panel === 'agents') { if (state.agents.detail) loadAgentActivity(state.agents.act.page); else loadAgents(); }
   if (panel === 'refunds') loadRefunds();
   if (panel === 'profile') loadProfile();
   if (panel === 'dashboard') checkNetworkStatus();
@@ -2151,6 +2366,552 @@ function refundClick(target) {
   input.focus();
 }
 
+// ===== AGENTS =====
+// Agents pay devices on their owner's behalf (Tollgate). The backend stores only an agent's
+// public address and its limits, and checks those limits on every payment. This page never
+// sees an agent's key: the owner signs a one-time challenge with it elsewhere and pastes the
+// signature. Names, device IDs, reasons and messages come from the backend, so they reach the
+// page through esc() or textContent only. Rows and cards carry the agent ID in data-agent-id.
+const AGENT_RULES = { name: 60, minUsd: 0.01, maxUsd: 10000, maxDeviceIds: 50 };
+const AGENT_DEVICE_TYPES = ['Charging Pad', 'Power Outlet', 'EV Charger', 'Bike Lock', 'Door Lock', 'Coffee Machine', 'Vending Machine', 'Smart Light', 'IoT Device'];
+const AGENT_ID_RE = /^agt_[0-9a-f]{20}$/;
+const AGENT_DEVICE_ID_RE = /^[A-Za-z0-9_-]{2,100}$/;
+const AGENT_SIGNATURE_RE = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
+const SOLANA_TX_RE = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
+const SOLANA_DEVNET = 'solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1';
+const SOLANA_MAINNET = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
+const AGENT_ACT_LIMIT = 25;
+const AGENT_RECENT_LIMIT = 10;
+const DECLINE_LABELS = {
+  owner_blocked: 'Owner account blocked',
+  agent_paused: 'Agent paused',
+  device_not_allowed: 'Device not allowed',
+  over_per_payment_cap: 'Over the per-payment cap',
+  over_daily_budget: 'Over the budget for the last 24 hours',
+  policy_unavailable: 'Limits could not be checked',
+  unsupported_scheme: 'Payment type not accepted',
+  unsupported_network: 'Network not accepted',
+  unsupported_asset: 'Token not accepted',
+  device_has_no_wallet: 'Device has no wallet',
+  pay_to_mismatch: "Not paid to the device's wallet",
+  invalid_amount: 'Invalid amount',
+  amount_not_a_device_price: "Not one of the device's prices",
+};
+const declineLabel = (reason) => DECLINE_LABELS[reason] || (reason ? 'Declined by the network' : 'Declined');
+function networkName(network) {
+  if (network === SOLANA_DEVNET) return 'Solana devnet';
+  if (network === SOLANA_MAINNET) return 'Solana';
+  return typeof network === 'string' && network ? network : 'Solana devnet';
+}
+// A link to the Solana explorer, only for a value that looks like a transaction signature.
+function agentTxUrl(signature, network) {
+  if (typeof signature !== 'string' || !SOLANA_TX_RE.test(signature)) return null;
+  if (network === SOLANA_MAINNET) return 'https://explorer.solana.com/tx/' + enc(signature);
+  if (network === SOLANA_DEVNET || network == null) return 'https://explorer.solana.com/tx/' + enc(signature) + '?cluster=devnet';
+  return null;
+}
+const usdOrDash = (n) => (typeof n === 'number' && Number.isFinite(n) ? usd(n, 2) : '—');
+
+// ---- form ----
+function fillTypeChecks(containerId) {
+  const box = $(containerId);
+  box.replaceChildren();
+  for (const type of AGENT_DEVICE_TYPES) {
+    const label = document.createElement('label');
+    label.className = 'type-check';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = type;
+    label.append(input, document.createTextNode(type));
+    box.appendChild(label);
+  }
+}
+function setTypeChecks(containerId, types) {
+  const wanted = new Set((types || []).map((t) => String(t).toLowerCase()));
+  $(containerId).querySelectorAll('input[type=checkbox]').forEach((c) => { c.checked = wanted.has(c.value.toLowerCase()); });
+}
+const checkedTypes = (containerId) => [...$(containerId).querySelectorAll('input[type=checkbox]:checked')].map((c) => c.value);
+// A dollar amount from a number input. Returns { error } or { value } rounded to cents.
+function usdField(raw, label) {
+  const s = String(raw ?? '').trim();
+  if (s === '') return { error: `${label} is required` };
+  const n = Number(s);
+  if (!Number.isFinite(n)) return { error: `${label} must be a number` };
+  if (n < AGENT_RULES.minUsd) return { error: `${label} must be at least $${AGENT_RULES.minUsd}` };
+  if (n > AGENT_RULES.maxUsd) return { error: `${label} must be $${AGENT_RULES.maxUsd} or less` };
+  return { value: Math.round(n * 100) / 100 };
+}
+function parseDeviceIds(raw) {
+  const ids = [...new Set(String(raw ?? '').split(/[\s,]+/).map((s) => s.trim()).filter(Boolean))];
+  if (ids.length > AGENT_RULES.maxDeviceIds) return { error: `You can name at most ${AGENT_RULES.maxDeviceIds} device IDs` };
+  const bad = ids.find((id) => !AGENT_DEVICE_ID_RE.test(id));
+  if (bad) return { error: `"${bad.slice(0, 40)}" is not a device ID. Use letters, digits, "-" or "_", separated by commas.` };
+  return { value: ids };
+}
+// Reads the name, limits and allowlist of the create form (prefix "ac") or the settings form
+// (prefix "ad"). Returns { value } or { error, field } in the backend's own words.
+function readAgentForm(prefix) {
+  const nameId = prefix === 'ac' ? 'ac-name' : 'ad-edit-name';
+  const name = val(nameId);
+  const nameErr = textError(name, 'Agent name', AGENT_RULES.name, true);
+  if (nameErr) return { error: nameErr, field: nameId };
+  const cap = usdField($(prefix + '-cap').value, 'Per-payment cap');
+  if (cap.error) return { error: cap.error, field: prefix + '-cap' };
+  const budget = usdField($(prefix + '-budget').value, 'Budget for the last 24 hours');
+  if (budget.error) return { error: budget.error, field: prefix + '-budget' };
+  if (cap.value > budget.value) return { error: 'The per-payment cap cannot be more than the budget for the last 24 hours', field: prefix + '-cap' };
+  const ids = parseDeviceIds($(prefix + '-ids').value);
+  if (ids.error) return { error: ids.error, field: prefix + '-ids' };
+  return { value: { name, perPaymentCapUsd: cap.value, dailyBudgetUsd: budget.value, allowlist: { deviceTypes: checkedTypes(prefix + '-types'), deviceIds: ids.value } } };
+}
+function formFail(alertId, problem) {
+  fail(alertId, problem.error);
+  if (problem.field && $(problem.field)) $(problem.field).focus();
+}
+const noTypesConfirmed = (allowlist) => allowlist.deviceTypes.length > 0 || confirm('No device type is ticked, so this agent will not be able to pay any device.\n\nSave it like this?');
+
+// ---- token (shown once) ----
+function showAgentToken(name, token, note) {
+  $('agent-token-name').textContent = name;
+  $('agent-token').textContent = token;
+  $('agent-token-sub').textContent = note;
+  $('agent-token-box').style.display = 'block';
+  $('agent-token-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function dismissAgentToken() {
+  $('agent-token').textContent = '';
+  $('agent-token-name').textContent = '';
+  $('agent-token-box').style.display = 'none';
+}
+const TOKEN_NOTE = "This is the only time it is shown: TSE-X keeps only a fingerprint of it and cannot show it again. Put it in the agent's settings (Tollgate: AGENT_TOKEN in its .env). Anyone with it can read this agent's limits, nothing else. If it is lost, open the agent's Settings and make a new one.";
+
+// ---- list view ----
+function resetAgents() {
+  state.agents = { list: [], summary: null, payment: null, loaded: false, seq: 0, recentSeq: 0, challenge: null, detail: null, act: { page: 1, seq: 0 } };
+  dismissAgentToken();
+  $('agent-create-card').style.display = 'none';
+  $('ac-challenge-box').style.display = 'none';
+  $('ac-challenge').textContent = '';
+  setTypeChecks('ac-types', []);
+  setTypeChecks('ad-types', []);
+  $('agents-grid').replaceChildren();
+  $('agents-note').replaceChildren();
+  ['agents-stat-active', 'agents-stat-spent', 'agents-stat-declined'].forEach((id) => { $(id).textContent = '—'; });
+  agentTableMessage('agents-recent-tbody', 6, 'Sign in to see agent payments.');
+  agentTableMessage('ad-activity-tbody', 5, '');
+  showAgentView('list');
+}
+function showAgentView(view) {
+  $('agents-list-view').style.display = view === 'list' ? 'block' : 'none';
+  $('agent-detail-view').style.display = view === 'detail' ? 'block' : 'none';
+}
+function agentTableMessage(tbodyId, cols, text, { error = false } = {}) {
+  const td = document.createElement('td');
+  td.colSpan = cols;
+  td.className = 'empty' + (error ? ' error' : '');
+  td.textContent = text;
+  const tr = document.createElement('tr');
+  tr.appendChild(td);
+  $(tbodyId).replaceChildren(tr);
+}
+function spendPercent(a) {
+  const budget = Number(a.dailyBudgetUsd) || 0;
+  const spent = Number(a.spend && a.spend.spentUsd) || 0;
+  return budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+}
+const spendClass = (pct) => (pct >= 100 ? 'spend-fill full' : pct >= 80 ? 'spend-fill high' : 'spend-fill');
+function agentCardHtml(a) {
+  const paused = a.paused === true;
+  const spent = a.spend && typeof a.spend.spentUsd === 'number' ? a.spend.spentUsd : 0;
+  const pct = spendPercent(a);
+  return `<div class="agent-card${paused ? ' paused' : ''}" data-agent-id="${esc(a.id)}">
+    <div class="agent-card-head">
+      <div class="agent-card-name">${esc(a.name)}</div>
+      <span class="agent-status ${paused ? 'paused' : 'active'}">${paused ? 'Paused' : 'Active'}</span>
+    </div>
+    <div class="agent-wallet" title="${esc(a.walletAddress)}">${esc(shortWallet(a.walletAddress))}</div>
+    <div class="agent-card-spend">${esc(usd(spent, 2))} spent of ${esc(usdOrDash(a.dailyBudgetUsd))} in the last 24 hours</div>
+    <div class="spend-bar"><div class="${spendClass(pct)}" style="width:${pct}%;"></div></div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">Per-payment cap ${esc(usdOrDash(a.perPaymentCapUsd))}</div>
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;">
+      <button class="app-btn app-btn-outline app-btn-sm" style="flex:1;justify-content:center;" data-action="openAgent" data-arg="activity">Activity</button>
+      <button class="app-btn app-btn-outline app-btn-sm" style="flex:1;justify-content:center;" data-action="openAgent" data-arg="settings">Settings</button>
+    </div>
+  </div>`;
+}
+function renderAgents() {
+  const s = state.agents.summary || {};
+  const list = state.agents.list;
+  $('agents-stat-active').textContent = state.agents.loaded ? (Number(s.activeAgents) || 0) : '—';
+  $('agents-stat-spent').textContent = state.agents.loaded ? usd(s.spentThisMonthUsd, 2) : '—';
+  $('agents-stat-declined').textContent = state.agents.loaded ? (Number(s.declinedThisMonth) || 0) : '—';
+  const grid = $('agents-grid');
+  if (list.length) grid.innerHTML = list.map(agentCardHtml).join('');
+  else if (state.agents.loaded) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:40px 20px;">
+      <div class="empty-icon">🤖</div>
+      <div class="empty-title">No Agents Yet</div>
+      <div class="empty-sub">Create an agent to let a machine pay TSE-X devices on its own, within limits you set.</div>
+    </div>`;
+  } else grid.replaceChildren();
+}
+async function loadAgents() {
+  if (!state.user) return;
+  const session = state.session;
+  const seq = ++state.agents.seq;
+  const stale = () => session !== state.session || seq !== state.agents.seq;
+  const note = $('agents-note');
+  try {
+    const data = await api('/vendor/agents');
+    if (stale()) return;
+    state.agents.list = (Array.isArray(data.agents) ? data.agents : []).filter((a) => a && AGENT_ID_RE.test(a.id));
+    state.agents.summary = data.summary || {};
+    state.agents.payment = data.payment || null;
+    state.agents.max = Number(data.maxAgents) || 20;
+    state.agents.loaded = true;
+    note.replaceChildren();
+    if (state.agents.list.length >= state.agents.max) note.textContent = `You have ${state.agents.list.length} agents, the most an account can have. Delete one to create another.`;
+  } catch (e) {
+    if (stale() || e.code === 'account_blocked') return;
+    note.textContent = 'Could not load your agents: ' + e.message;
+    note.style.color = 'var(--red)';
+    return;
+  }
+  note.style.color = '';
+  renderAgents();
+  loadRecentAgentActivity();
+}
+function agentActRowHtml(e, { showAgent }) {
+  const when = payWhen(e.time);
+  const paid = e.kind === 'payment';
+  const url = paid ? agentTxUrl(e.txSignature, e.network) : null;
+  const sig = typeof e.txSignature === 'string' ? e.txSignature : '';
+  const sigShort = sig.length > 16 ? sig.slice(0, 8) + '...' + sig.slice(-6) : sig;
+  let detail;
+  if (paid) {
+    detail = url
+      ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="mono" style="color:var(--blue);text-decoration:none;" title="${esc(sig)}">${esc(sigShort)} ↗</a>`
+      : `<span class="mono" style="color:var(--text-muted);">${esc(sigShort || '—')}</span>`;
+  } else {
+    detail = `<div style="font-weight:600;">${esc(declineLabel(e.reason))}</div>`
+      + (e.message ? `<div class="act-detail">${esc(e.message)}</div>` : '')
+      + (e.reason && !DECLINE_LABELS[e.reason] ? `<div class="act-detail mono">${esc(e.reason)}</div>` : '');
+  }
+  return `<tr>
+    <td style="white-space:nowrap;"><div>${esc(when.date)}</div><div style="font-size:11px;color:var(--text-muted);">${esc(when.time)}</div></td>
+    ${showAgent ? `<td>${esc(e.agentName || '—')}</td>` : ''}
+    <td><div class="mono" style="color:var(--blue);">${esc(e.deviceId || '—')}</div>${e.deviceType ? `<div style="font-size:11px;color:var(--text-muted);">${esc(e.deviceType)}</div>` : ''}</td>
+    <td><span class="${paid ? 'result-paid' : 'result-declined'}">${paid ? 'Paid' : 'Declined'}</span>${e.stage && !paid ? `<div style="font-size:11px;color:var(--text-muted);">at ${esc(e.stage)}</div>` : ''}</td>
+    <td class="r mono" style="font-weight:700;color:${paid ? 'var(--green)' : 'var(--text-muted)'};">${esc(usdOrDash(e.amountUsd))}</td>
+    <td>${detail}</td>
+  </tr>`;
+}
+async function loadRecentAgentActivity() {
+  if (!state.user) return;
+  const session = state.session;
+  const seq = ++state.agents.recentSeq;
+  const stale = () => session !== state.session || seq !== state.agents.recentSeq;
+  const kind = $('agents-recent-kind').value;
+  if (state.agents.loaded && state.agents.list.length === 0) return agentTableMessage('agents-recent-tbody', 6, 'No agents yet, so no agent payments.');
+  agentTableMessage('agents-recent-tbody', 6, 'Loading…');
+  try {
+    const params = new URLSearchParams({ limit: String(AGENT_RECENT_LIMIT) });
+    if (kind) params.set('kind', kind);
+    const data = await api('/vendor/agents/activity?' + params.toString());
+    if (stale()) return;
+    const rows = Array.isArray(data.activity) ? data.activity : [];
+    if (!rows.length) return agentTableMessage('agents-recent-tbody', 6, kind === 'payment' ? 'No agent payments yet.' : kind === 'decline' ? 'No declined payments.' : 'No agent activity yet.');
+    $('agents-recent-tbody').innerHTML = rows.map((e) => agentActRowHtml(e, { showAgent: true })).join('');
+  } catch (e) {
+    if (stale() || e.code === 'account_blocked') return;
+    agentTableMessage('agents-recent-tbody', 6, 'Could not load agent activity: ' + e.message, { error: true });
+  }
+}
+
+// ---- create ----
+function clearAgentChallenge() {
+  state.agents.challenge = null;
+  $('ac-challenge').textContent = '';
+  $('ac-challenge-exp').textContent = '';
+  $('ac-signature').value = '';
+  $('ac-challenge-box').style.display = 'none';
+}
+function showCreateAgent() {
+  if (state.agents.loaded && state.agents.list.length >= (state.agents.max || 20)) return toast(`An account can have at most ${state.agents.max || 20} agents. Delete one to create another.`, 'error');
+  ['ac-name', 'ac-wallet', 'ac-cap', 'ac-budget', 'ac-ids'].forEach((id) => { $(id).value = ''; });
+  setTypeChecks('ac-types', ['Charging Pad']);
+  clearAgentChallenge();
+  hideAlert('agent-create-alert');
+  $('agent-create-card').style.display = 'block';
+  $('agent-create-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('ac-name').focus();
+}
+function cancelCreateAgent() {
+  clearAgentChallenge();
+  hideAlert('agent-create-alert');
+  $('agent-create-card').style.display = 'none';
+}
+// A challenge belongs to one wallet. Changing the address throws the challenge away.
+function onAgentWalletChanged() {
+  const c = state.agents.challenge;
+  if (c && c.wallet !== val('ac-wallet')) {
+    clearAgentChallenge();
+    showAlert('agent-create-alert', 'info', 'The wallet address changed, so the challenge was cleared. Get a new challenge for this address.');
+  }
+}
+function checkCreateForm() {
+  const form = readAgentForm('ac');
+  if (form.error) return form;
+  const wallet = val('ac-wallet');
+  if (!wallet) return { error: 'Agent wallet address is required', field: 'ac-wallet' };
+  if (!isValidSolanaAddress(wallet)) return { error: BAD_SOLANA, field: 'ac-wallet' };
+  return { value: { ...form.value, walletAddress: wallet } };
+}
+async function getAgentChallenge(btn) {
+  if (!state.user) return;
+  hideAlert('agent-create-alert');
+  const checked = checkCreateForm();
+  if (checked.error) return formFail('agent-create-alert', checked);
+  const session = state.session;
+  const wallet = checked.value.walletAddress;
+  const done = busy(btn, 'Getting...');
+  try {
+    const data = await api('/vendor/agents/challenge', { method: 'POST', body: { walletAddress: wallet } });
+    if (session !== state.session) return;
+    if (typeof data.message !== 'string' || !data.message.startsWith('TSE-X agent registration\n')) throw new ApiError('The server sent an unexpected challenge. Please try again.', 0, 'bad_challenge');
+    state.agents.challenge = { wallet, message: data.message, expiresAt: Date.parse(data.expiresAt) || Date.now() + 10 * 60 * 1000 };
+    $('ac-challenge').textContent = data.message;
+    $('ac-challenge-exp').textContent = new Date(state.agents.challenge.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    $('ac-signature').value = '';
+    $('ac-challenge-box').style.display = 'block';
+    showAlert('agent-create-alert', 'info', 'Sign the challenge with the agent\'s key, paste the signature below, then press Create Agent. The challenge works once and expires in 10 minutes.');
+    $('ac-signature').focus();
+  } catch (e) {
+    if (session !== state.session || e.code === 'account_blocked') return;
+    fail('agent-create-alert', e.message);
+  } finally { done(); }
+}
+async function createAgent(btn) {
+  if (!state.user) return;
+  hideAlert('agent-create-alert');
+  const checked = checkCreateForm();
+  if (checked.error) return formFail('agent-create-alert', checked);
+  const v = checked.value;
+  const c = state.agents.challenge;
+  if (!c) return fail('agent-create-alert', 'Get a challenge first, sign it with the agent\'s key, and paste the signature.');
+  if (c.wallet !== v.walletAddress) { clearAgentChallenge(); return fail('agent-create-alert', 'The wallet address changed. Get a new challenge for this address.'); }
+  if (Date.now() >= c.expiresAt) { clearAgentChallenge(); return fail('agent-create-alert', 'The challenge has expired. Get a new one and sign it again.'); }
+  const signature = val('ac-signature');
+  if (!signature) return formFail('agent-create-alert', { error: 'Paste the signature of the challenge.', field: 'ac-signature' });
+  if (!AGENT_SIGNATURE_RE.test(signature)) return formFail('agent-create-alert', { error: 'That does not look like a signature: expected 64 to 90 base58 characters.', field: 'ac-signature' });
+  if (!noTypesConfirmed(v.allowlist)) return;
+  const session = state.session;
+  const done = busy(btn, 'Creating...');
+  try {
+    const data = await api('/vendor/agents', { method: 'POST', body: { ...v, signature } });
+    if (session !== state.session) return;
+    const agent = data.agent || {};
+    clearAgentChallenge();
+    $('agent-create-card').style.display = 'none';
+    ['ac-name', 'ac-wallet', 'ac-cap', 'ac-budget', 'ac-ids'].forEach((id) => { $(id).value = ''; });
+    if (typeof data.agentToken === 'string' && data.agentToken) showAgentToken(agent.name || v.name, data.agentToken, TOKEN_NOTE);
+    toast(`Agent ${agent.name || v.name} created`, 'success');
+    loadAgents();
+  } catch (e) {
+    if (session !== state.session || e.code === 'account_blocked') return;
+    if (e.code === 'challenge_expired' || e.code === 'wallet_in_use') clearAgentChallenge();
+    fail('agent-create-alert', e.message);
+    const field = e.data && e.data.field;
+    const target = { name: 'ac-name', walletAddress: 'ac-wallet', perPaymentCapUsd: 'ac-cap', dailyBudgetUsd: 'ac-budget', signature: 'ac-signature' }[field];
+    if (target && $(target).offsetParent !== null) $(target).focus();
+  } finally { done(); }
+}
+
+// ---- detail view ----
+const agentIdOf = (target) => { const el = target.closest('[data-agent-id]'); const id = el && el.dataset.agentId; return id && AGENT_ID_RE.test(id) ? id : null; };
+function renderAgentDetail(a, { fillForm = true } = {}) {
+  const paused = a.paused === true;
+  $('ad-id').textContent = a.id;
+  $('ad-name').textContent = a.name;
+  const status = $('ad-status');
+  status.className = 'agent-status ' + (paused ? 'paused' : 'active');
+  status.textContent = paused ? 'Paused' : 'Active';
+  const pauseBtn = $('ad-pause-btn');
+  pauseBtn.textContent = paused ? 'Resume Agent' : 'Pause Agent';
+  pauseBtn.className = 'app-btn ' + (paused ? 'app-btn-primary' : 'app-btn-outline');
+  pauseBtn.style.marginLeft = 'auto';
+  $('ad-pause-note').textContent = paused
+    ? 'Paused: the network declines every payment this agent tries until you resume it.'
+    : 'Pause is the network switch: while paused, the network declines every payment this agent tries.';
+  $('ad-wallet').textContent = a.walletAddress;
+  const p = state.agents.payment || {};
+  $('ad-wallet-note').textContent = `Funds are sent to this address. To fund this agent, send ${p.assetSymbol || 'USDC'} on ${networkName(p.network)} to it. Only the agent's own key can spend from it; TSE-X never holds that key.`;
+  const spend = a.spend || {};
+  const pct = spendPercent(a);
+  $('ad-spent').textContent = `${usd(spend.spentUsd, 2)} spent of ${usdOrDash(a.dailyBudgetUsd)}`;
+  $('ad-remaining').textContent = `${usd(spend.remainingUsd, 2)} left`;
+  const fill = $('ad-spend-fill');
+  fill.className = spendClass(pct);
+  fill.style.width = pct + '%';
+  const tokenWhen = a.tokenCreatedAt ? new Date(a.tokenCreatedAt) : null;
+  $('ad-token-note').textContent = (tokenWhen && !Number.isNaN(tokenWhen.getTime()) ? `The current token was made on ${tokenWhen.toLocaleString()}. ` : '')
+    + 'A new token replaces it at once: the old one stops working, and the agent cannot read its limits until you give it the new one.';
+  if (fillForm) {
+    $('ad-edit-name').value = a.name || '';
+    $('ad-cap').value = typeof a.perPaymentCapUsd === 'number' ? a.perPaymentCapUsd.toFixed(2) : '';
+    $('ad-budget').value = typeof a.dailyBudgetUsd === 'number' ? a.dailyBudgetUsd.toFixed(2) : '';
+    setTypeChecks('ad-types', a.allowlist && a.allowlist.deviceTypes);
+    $('ad-ids').value = (a.allowlist && Array.isArray(a.allowlist.deviceIds) ? a.allowlist.deviceIds : []).join(', ');
+  }
+}
+function mergeAgent(a) {
+  if (!a || !AGENT_ID_RE.test(a.id)) return;
+  state.agents.list = state.agents.list.map((x) => (x.id === a.id ? a : x));
+  if (state.agents.detail && state.agents.detail.id === a.id) state.agents.detail = a;
+}
+async function openAgent(target, arg) {
+  const id = agentIdOf(target);
+  if (!id || !state.user) return;
+  const cached = state.agents.list.find((a) => a.id === id);
+  state.agents.detail = cached || { id, name: '', walletAddress: '', allowlist: { deviceTypes: [], deviceIds: [] }, spend: {} };
+  hideAlert('agent-detail-alert');
+  hideAlert('ad-settings-alert');
+  $('ad-kind').selectedIndex = 0;
+  renderAgentDetail(state.agents.detail);
+  showAgentView('detail');
+  (arg === 'activity' ? $('ad-activity-card') : $('panel-agents')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  loadAgentActivity(1);
+  const session = state.session;
+  try {
+    const data = await api('/vendor/agents/' + enc(id));
+    if (session !== state.session || !state.agents.detail || state.agents.detail.id !== id) return;
+    if (data.payment) state.agents.payment = data.payment;
+    mergeAgent(data.agent);
+    state.agents.detail = data.agent;
+    renderAgentDetail(data.agent);
+  } catch (e) {
+    if (session !== state.session || e.code === 'account_blocked') return;
+    if (e.code === 'agent_not_found') { closeAgent(); return toast('That agent no longer exists.', 'error'); }
+    showAlert('agent-detail-alert', 'error', 'Could not load the latest details: ' + e.message);
+  }
+}
+function closeAgent() {
+  state.agents.detail = null;
+  showAgentView('list');
+  loadAgents();
+}
+async function saveAgentSettings(btn) {
+  const a = state.agents.detail;
+  if (!a || !state.user) return;
+  hideAlert('ad-settings-alert');
+  const form = readAgentForm('ad');
+  if (form.error) return formFail('ad-settings-alert', form);
+  if (!noTypesConfirmed(form.value.allowlist)) return;
+  const session = state.session;
+  const done = busy(btn, 'Saving...');
+  try {
+    const data = await api('/vendor/agents/' + enc(a.id), { method: 'PUT', body: form.value });
+    if (session !== state.session) return;
+    mergeAgent(data.agent);
+    if (state.agents.detail && state.agents.detail.id === a.id) renderAgentDetail(data.agent);
+    showAlert('ad-settings-alert', 'success', 'Saved. The new limits apply from the agent\'s next payment.');
+    toast('Agent settings saved', 'success');
+  } catch (e) {
+    if (session !== state.session || e.code === 'account_blocked') return;
+    fail('ad-settings-alert', e.message);
+  } finally { done(); }
+}
+async function toggleAgentPause(btn) {
+  const a = state.agents.detail;
+  if (!a || !state.user) return;
+  const pausing = a.paused !== true;
+  const session = state.session;
+  const done = busy(btn, pausing ? 'Pausing...' : 'Resuming...');
+  try {
+    const data = await api('/vendor/agents/' + enc(a.id) + '/pause', { method: 'POST', body: { paused: pausing } });
+    if (session !== state.session) return;
+    done();
+    mergeAgent(data.agent);
+    if (state.agents.detail && state.agents.detail.id === a.id) renderAgentDetail(data.agent, { fillForm: false });
+    toast(pausing ? `${a.name} paused: the network declines its payments` : `${a.name} resumed`, 'success');
+  } catch (e) {
+    done();
+    if (session !== state.session || e.code === 'account_blocked') return;
+    fail('agent-detail-alert', e.message);
+  }
+}
+async function rotateAgentToken(btn) {
+  const a = state.agents.detail;
+  if (!a || !state.user) return;
+  if (!confirm(`Make a new token for "${a.name}"?\n\nThe current token stops working at once. The agent cannot read its limits until you give it the new token.`)) return;
+  const session = state.session;
+  const done = busy(btn, 'Making...');
+  try {
+    const data = await api('/vendor/agents/' + enc(a.id) + '/rotate-token', { method: 'POST' });
+    if (session !== state.session) return;
+    mergeAgent(data.agent);
+    if (state.agents.detail && state.agents.detail.id === a.id) renderAgentDetail(data.agent, { fillForm: false });
+    if (typeof data.agentToken === 'string' && data.agentToken) showAgentToken(a.name, data.agentToken, 'The previous token no longer works. ' + TOKEN_NOTE);
+    toast('New agent token made', 'success');
+  } catch (e) {
+    if (session !== state.session || e.code === 'account_blocked') return;
+    fail('agent-detail-alert', e.message);
+  } finally { done(); }
+}
+async function deleteAgent(btn) {
+  const a = state.agents.detail;
+  if (!a || !state.user) return;
+  if (!confirm(`Delete agent "${a.name}"?\n\nDeleting is NOT stopping. Deleting removes this agent's limits from the network: its wallet keeps its funds and its key, and its payments are then treated as coming from an unregistered wallet, with no cap, no budget and no allowed-device list. Its token stops working, and its activity is no longer shown here.\n\nTo stop the agent from paying, press Cancel and use Pause Agent instead.`)) return;
+  const session = state.session;
+  const done = busy(btn, 'Deleting...');
+  try {
+    await api('/vendor/agents/' + enc(a.id), { method: 'DELETE' });
+    if (session !== state.session) return;
+    done();
+    toast(`Agent ${a.name} deleted`, 'success');
+    closeAgent();
+  } catch (e) {
+    done();
+    if (session !== state.session || e.code === 'account_blocked') return;
+    fail('agent-detail-alert', e.message);
+  }
+}
+async function loadAgentActivity(page = 1) {
+  const a = state.agents.detail;
+  if (!a || !state.user) return;
+  const session = state.session;
+  const seq = ++state.agents.act.seq;
+  const stale = () => session !== state.session || seq !== state.agents.act.seq || !state.agents.detail || state.agents.detail.id !== a.id;
+  page = Math.max(1, Math.floor(page) || 1);
+  state.agents.act.page = page;
+  const kind = $('ad-kind').value;
+  $('ad-prev').disabled = true;
+  $('ad-next').disabled = true;
+  $('ad-activity-info').textContent = '';
+  agentTableMessage('ad-activity-tbody', 5, 'Loading…');
+  let data;
+  try {
+    const params = new URLSearchParams({ limit: String(AGENT_ACT_LIMIT), offset: String((page - 1) * AGENT_ACT_LIMIT) });
+    if (kind) params.set('kind', kind);
+    data = await api('/vendor/agents/' + enc(a.id) + '/activity?' + params.toString());
+  } catch (e) {
+    if (stale() || e.code === 'account_blocked') return;
+    return agentTableMessage('ad-activity-tbody', 5, 'Could not load activity: ' + e.message, { error: true });
+  }
+  if (stale()) return;
+  const rows = Array.isArray(data.activity) ? data.activity : [];
+  const total = Number(data.pagination && data.pagination.total) || 0;
+  const s = data.summary || {};
+  $('ad-activity-summary').textContent = `${Number(s.payments) || 0} payment${Number(s.payments) === 1 ? '' : 's'} (${usd(s.paidUsd, 2)} in all) and ${Number(s.declines) || 0} decline${Number(s.declines) === 1 ? '' : 's'}, newest first.`;
+  if (rows.length === 0 && total > 0 && page > 1) return loadAgentActivity(Math.ceil(total / AGENT_ACT_LIMIT));
+  if (!rows.length) return agentTableMessage('ad-activity-tbody', 5, kind === 'payment' ? 'No payments yet.' : kind === 'decline' ? 'No declined payments.' : 'No activity yet.');
+  $('ad-activity-tbody').innerHTML = rows.map((e) => agentActRowHtml(e, { showAgent: false })).join('');
+  const pages = Math.max(1, Math.ceil(total / AGENT_ACT_LIMIT));
+  $('ad-activity-info').textContent = `Page ${page} of ${pages} · ${total} entr${total === 1 ? 'y' : 'ies'}`;
+  $('ad-prev').disabled = page <= 1;
+  $('ad-next').disabled = page >= pages;
+}
+
 // ===== PROFILE =====
 // Everything read from the users document is other-system data: it is shown with textContent or esc().
 function profileWalletHtml(label, wallet) {
@@ -2234,7 +2995,8 @@ async function saveProfile() {
 }
 
 // ===== EVENTS =====
-// Buttons carry data-action (and sometimes data-arg). Device cards carry data-device-id.
+// Buttons carry data-action (and sometimes data-arg). Device cards carry data-device-id,
+// agent cards data-agent-id.
 // Nothing on the page uses an inline handler.
 const ACTIONS = {
   authSubmit, forgotPassword,
@@ -2262,6 +3024,11 @@ const ACTIONS = {
   payNext: () => loadPayments(state.pay.page + 1),
   exportCSV, exportPDF,
   loadRefunds,
+  loadAgents, showCreateAgent, cancelCreateAgent, getAgentChallenge, createAgent, dismissAgentToken,
+  openAgent, closeAgent, saveAgentSettings, toggleAgentPause, rotateAgentToken, deleteAgent,
+  refreshAgentActivity: () => loadAgentActivity(state.agents.act.page),
+  agentActPrev: () => loadAgentActivity(state.agents.act.page - 1),
+  agentActNext: () => loadAgentActivity(state.agents.act.page + 1),
   copyProfileField: (target, arg) => copyText($(arg).textContent).then((ok) => { if (ok) toast('Copied to clipboard', 'success'); }),
   saveProfile, loadProfile,
 };
@@ -2278,6 +3045,11 @@ $('auth-pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') authSub
 $('lkp-deviceId').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupDevice(); });
 ['pay-filter-device', 'pay-filter-chain', 'pay-filter-token'].forEach((id) => $(id).addEventListener('change', () => loadPayments(1)));
 $('refund-filter').addEventListener('change', renderRefunds);
+$('ac-wallet').addEventListener('input', onAgentWalletChanged);
+$('agents-recent-kind').addEventListener('change', loadRecentAgentActivity);
+$('ad-kind').addEventListener('change', () => loadAgentActivity(1));
+fillTypeChecks('ac-types');
+fillTypeChecks('ad-types');
 ['mgr-deviceId', 'mgr-secret'].forEach((id) => $(id).addEventListener('input', onManagedInputChanged));
 applyThemeLabels();
 </script>
