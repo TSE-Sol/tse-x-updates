@@ -45,6 +45,7 @@ body.light-mode {
   --green:#16a34a;
   --red:#dc2626;
   --orange:#ea580c;
+  --yellow:#a16207; /* override and devnet labels: dark enough to read on white */
   --text:#111827;
   --text-dim:#374151;
   --text-muted:#6b7280;
@@ -318,6 +319,22 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
 #agents-note{font-size:12px;color:var(--text-muted);line-height:1.7;margin:-4px 0 16px;}
 #agents-note:empty{display:none;}
 @media(max-width:768px){ .agent-grid{grid-template-columns:1fr;} }
+/* Payments Received: two ledgers. Devnet agent payments are test funds and never mix with live totals. */
+.ledger-switch{display:inline-flex;flex-wrap:wrap;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:4px;gap:4px;margin-bottom:16px;}
+.ledger-switch button{background:transparent;border:0;color:var(--text-muted);font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:7px;cursor:pointer;}
+.ledger-switch button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.15);}
+.devnet-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:100px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.35);color:var(--yellow);vertical-align:middle;}
+.devnet-note{background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.3);border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.6;margin-bottom:16px;color:var(--text);}
+/* Emergency override */
+.override-banner{background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.4);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--text);}
+.override-banner .ob-text{flex:1;min-width:180px;}
+.override-banner strong{color:var(--yellow);}
+.agent-card .override-banner{margin-top:12px;}
+.override-summary{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;line-height:1.7;margin-bottom:14px;}
+.override-summary p{margin:0 0 8px;}
+.override-summary p:last-child{margin:0;}
+.result-override{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--yellow);}
+.ov-tag{display:inline-block;margin-top:4px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--yellow);}
 </style>
 </head>
 <body>
@@ -453,7 +470,7 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.0</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.1</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -781,6 +798,12 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
 
       <!-- PAYMENTS -->
       <div class="panel" id="panel-payments">
+        <!-- Two ledgers: live payments (unchanged) and devnet agent payments (test funds) -->
+        <div class="ledger-switch" role="tablist" aria-label="Ledger">
+          <button type="button" role="tab" id="ledger-live-tab" class="on" aria-selected="true" data-action="showLedger" data-arg="live">Live payments</button>
+          <button type="button" role="tab" id="ledger-devnet-tab" aria-selected="false" data-action="showLedger" data-arg="devnet">Devnet agent payments</button>
+        </div>
+        <div id="pay-live-view">
         <!-- Summary Stats -->
         <div class="stats-bar" id="pay-stats-bar" style="margin-bottom:20px;">
           <div class="stat-card"><div class="stat-value" id="pay-stat-total">—</div><div class="stat-label">Total Payments</div></div>
@@ -837,6 +860,41 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
             <div style="display:flex;gap:8px;">
               <button class="app-btn app-btn-outline app-btn-sm" id="pay-prev" data-action="payPrev" disabled>← Prev</button>
               <button class="app-btn app-btn-outline app-btn-sm" id="pay-next" data-action="payNext" disabled>Next →</button>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <!-- Devnet agent payments: what agents paid your devices through the TSE-X facilitator -->
+        <div id="pay-devnet-view" style="display:none;">
+          <div class="stats-bar" style="margin-bottom:20px;">
+            <div class="stat-card"><div class="stat-value" id="devpay-stat-total">—</div><div class="stat-label">Devnet Payments</div></div>
+            <div class="stat-card"><div class="stat-value" id="devpay-stat-volume">—</div><div class="stat-label">Devnet Test Volume</div></div>
+            <div class="stat-card"><div class="stat-value" id="devpay-stat-devices">—</div><div class="stat-label">Devices Paid</div></div>
+          </div>
+          <div class="card card-accent">
+            <div class="card-title">Devnet Agent Payments <span class="devnet-tag">Test funds</span></div>
+            <div class="card-sub">Payments agents made to your devices through the TSE-X network, newest first.</div>
+            <div class="devnet-note"><strong>Test funds on Solana devnet.</strong> These payments use devnet USDC, which has no value. They are kept apart from Live payments: they are not in its totals or its CSV and PDF exports.</div>
+            <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
+              <select id="devpay-filter-device" style="flex:1;min-width:160px;padding:9px 12px;font-size:13px;" aria-label="Device">
+                <option value="">All Devices</option>
+              </select>
+              <button class="app-btn app-btn-outline" data-action="devpayRefresh">Refresh</button>
+              <button class="app-btn app-btn-outline" data-action="exportDevnetCSV" title="Export the devnet ledger to Excel/CSV">⬇ CSV</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="agent-table" id="devpay-table">
+                <thead><tr><th>Date</th><th>Device</th><th>From Wallet</th><th>Token</th><th>Network</th><th class="r">Amount</th><th>Transaction</th></tr></thead>
+                <tbody id="devpay-tbody"></tbody>
+              </table>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+              <div style="font-size:12px;color:var(--text-muted);" id="devpay-pagination-info"></div>
+              <div style="display:flex;gap:8px;">
+                <button class="app-btn app-btn-outline app-btn-sm" id="devpay-prev" data-action="devpayPrev" disabled>← Prev</button>
+                <button class="app-btn app-btn-outline app-btn-sm" id="devpay-next" data-action="devpayNext" disabled>Next →</button>
+              </div>
             </div>
           </div>
         </div>
@@ -941,9 +999,13 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
                 <div class="lookup-name" id="ad-name" style="overflow-wrap:anywhere;"></div>
               </div>
               <span class="agent-status" id="ad-status"></span>
-              <button class="app-btn app-btn-outline" style="margin-left:auto;" data-action="toggleAgentPause" id="ad-pause-btn">Pause Agent</button>
+              <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="app-btn app-btn-outline" data-action="showOverrideForm" id="ad-override-btn">Emergency Override</button>
+                <button class="app-btn app-btn-outline" data-action="toggleAgentPause" id="ad-pause-btn">Pause Agent</button>
+              </div>
             </div>
             <div class="fhint" id="ad-pause-note" style="margin:-8px 0 16px;"></div>
+            <div class="override-banner" id="ad-override-banner" style="display:none;margin:0 0 16px;"></div>
 
             <div class="secret-label">Agent Wallet Address</div>
             <div class="secret-value"><span class="secret-text" id="ad-wallet"></span><button class="copy-btn" data-action="copyEl" data-arg="ad-wallet">Copy</button></div>
@@ -953,6 +1015,41 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
             <div class="spend-line"><span id="ad-spent"></span><span id="ad-remaining" style="color:var(--text-muted);"></span></div>
             <div class="spend-bar"><div class="spend-fill" id="ad-spend-fill"></div></div>
             <div class="fhint">A rolling window, not a calendar day: each payment counts for 24 hours after it is made.</div>
+          </div>
+
+          <div class="card card-accent" id="ad-override-card" style="display:none;border-color:rgba(234,179,8,.45);">
+            <div class="card-title">Emergency Override</div>
+            <div class="card-sub">A temporary allowance on top of this agent's limits, for when it must keep paying. It ends by itself when the time is up or the extra amount is used, and you can end it sooner. Pause still wins: a paused agent pays nothing, override or not.</div>
+            <div class="alert" id="ad-override-alert"></div>
+            <div id="ad-override-form">
+              <div class="form-row-3">
+                <div class="fg"><label for="ao-extra">Extra Amount (USD) *</label><input type="number" id="ao-extra" min="0.01" max="10000" step="0.01"><div class="fhint">On top of the budget for the last 24 hours</div></div>
+                <div class="fg"><label for="ao-cap">Higher Per-Payment Cap (USD)</label><input type="number" id="ao-cap" min="0.01" max="10000" step="0.01"><div class="fhint" id="ao-cap-hint">Optional</div></div>
+                <div class="fg"><label for="ao-duration">Duration *</label>
+                  <select id="ao-duration">
+                    <option value="15">15 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="60" selected>1 hour</option>
+                    <option value="120">2 hours</option>
+                    <option value="240">4 hours</option>
+                    <option value="480">8 hours</option>
+                    <option value="720">12 hours</option>
+                    <option value="1440">24 hours</option>
+                  </select>
+                  <div class="fhint">From 15 minutes to 24 hours</div></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="app-btn app-btn-primary" data-action="reviewOverride">Review</button>
+                <button class="app-btn app-btn-ghost" data-action="cancelOverrideForm">Cancel</button>
+              </div>
+            </div>
+            <div id="ad-override-confirm" style="display:none;">
+              <div class="override-summary" id="ao-summary"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="app-btn app-btn-primary" data-action="grantOverride" id="ao-grant-btn">Grant Override</button>
+                <button class="app-btn app-btn-ghost" data-action="backOverrideForm">Back</button>
+              </div>
+            </div>
           </div>
 
           <div class="card" id="ad-settings-card">
@@ -991,6 +1088,7 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
                   <option value="">All</option>
                   <option value="payment">Payments</option>
                   <option value="decline">Declines</option>
+                  <option value="override">Overrides</option>
                 </select>
                 <button class="app-btn app-btn-outline" data-action="refreshAgentActivity">Refresh</button>
               </div>
@@ -1276,9 +1374,11 @@ const state = {
   mgr: null,           // the device loaded in Manage Prices, with its secret
   qr: { reg: null },
   pay: { page: 1, seq: 0 },
+  devpay: { page: 1, seq: 0, ledger: 'live' }, // the devnet agent ledger; reset by resetSession()
   refunds: [],
   agents: { list: [], summary: null, payment: null, loaded: false, seq: 0, recentSeq: 0, challenge: null, detail: null, act: { page: 1, seq: 0 } }, // reset by resetAgents()
 };
+let overrideTimer = null; // re-reads agents when an emergency override's time is up
 
 // ===== BACKEND CALLS =====
 class ApiError extends Error {
@@ -1400,6 +1500,9 @@ function resetSession() {
   ['qr-canvas', 'mgr-qr-canvas', 'lkp-qr-canvas', 'reg-price-items', 'mgr-price-items', 'lkp-wallet-info', 'lkp-prices-list', 'refund-list', 'profile-badges'].forEach((id) => { $(id).replaceChildren(); });
   $('lkp-result').classList.remove('show');
   payMessage('Sign in to see payments.');
+  showLedger(null, 'live', { load: false });
+  devpayMessage('Sign in to see devnet agent payments.');
+  ['devpay-stat-total', 'devpay-stat-volume', 'devpay-stat-devices'].forEach((id) => { $(id).textContent = '—'; });
   ['pay-stat-total', 'pay-stat-volume', 'pay-stat-devices', 'prof-stat-referrals', 'prof-stat-credits', 'prof-stat-joined', 'profile-name-display', 'prof-referralCode', 'prof-referredBy'].forEach((id) => { $(id).textContent = '—'; });
   ['profile-email-display', 'user-email-display', 'topbar-name', 'topbar-email-short'].forEach((id) => { $(id).textContent = ''; });
   resetAgents();
@@ -1446,7 +1549,7 @@ function switchPanel(panel, { load = true } = {}) {
   $('topbar-title').textContent = PANEL_TITLES[panel];
   if (!load || !state.user) return;
   if (panel === 'mydevices') refreshDevices();
-  if (panel === 'payments') loadPayments(1);
+  if (panel === 'payments') { if (state.devpay.ledger === 'devnet') loadDevnetPayments(1); else loadPayments(1); }
   if (panel === 'agents') { if (state.agents.detail) loadAgentActivity(state.agents.act.page); else loadAgents(); }
   if (panel === 'refunds') loadRefunds();
   if (panel === 'profile') loadProfile();
@@ -2047,6 +2150,10 @@ function fillPayDeviceFilter() {
   state.devices.forEach((d) => options.push(new Option(d.deviceId, d.deviceId)));
   select.replaceChildren(...options);
   select.value = state.devices.some((d) => d.deviceId === current) ? current : '';
+  const dev = $('devpay-filter-device');
+  const devCurrent = dev.value;
+  dev.replaceChildren(new Option('All Devices', ''), ...state.devices.map((d) => new Option(d.deviceId, d.deviceId)));
+  dev.value = state.devices.some((d) => d.deviceId === devCurrent) ? devCurrent : '';
 }
 function payQuery(limit, offset) {
   const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
@@ -2236,6 +2343,111 @@ async function exportPDF(btn) {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     toast(`Opening PDF export for ${rows.length} transactions`, 'success');
   } catch (e) { win.close(); toast('Could not export: ' + e.message, 'error'); }
+  finally { done(); }
+}
+
+// ===== DEVNET AGENT PAYMENTS =====
+// Payments agents made to the caller's devices through the TSE-X facilitator: Solana devnet test
+// funds, from GET /vendor/agent-payments-received. A separate ledger with its own totals, filter,
+// paging and CSV; nothing here touches the live ledger, its totals or its exports.
+const DEVPAY_LIMIT = 20;
+const DEVPAY_EXPORT_PAGE = 200;     // the route's largest page
+const DEVPAY_EXPORT_MAX_PAGES = 50; // exports stop at the newest 10,000 payments
+function showLedger(target, arg, { load = true } = {}) {
+  const ledger = arg === 'devnet' ? 'devnet' : 'live';
+  state.devpay.ledger = ledger;
+  $('pay-live-view').style.display = ledger === 'live' ? 'block' : 'none';
+  $('pay-devnet-view').style.display = ledger === 'devnet' ? 'block' : 'none';
+  for (const [id, on] of [['ledger-live-tab', ledger === 'live'], ['ledger-devnet-tab', ledger === 'devnet']]) {
+    $(id).classList.toggle('on', on);
+    $(id).setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  if (load && state.user) { if (ledger === 'devnet') loadDevnetPayments(1); else loadPayments(1); }
+}
+function devpayQuery(limit, offset) {
+  const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  const device = $('devpay-filter-device').value;
+  if (device) params.set('deviceId', device);
+  return '/vendor/agent-payments-received?' + params.toString();
+}
+function devpayMessage(text, { error = false } = {}) {
+  agentTableMessage('devpay-tbody', 7, text, { error });
+  $('devpay-pagination-info').textContent = '';
+  $('devpay-prev').disabled = true;
+  $('devpay-next').disabled = true;
+}
+function devpayRowHtml(t) {
+  const when = payWhen(t.time);
+  const sig = typeof t.txSignature === 'string' ? t.txSignature : '';
+  const sigShort = sig.length > 16 ? sig.slice(0, 8) + '...' + sig.slice(-6) : sig;
+  const url = agentTxUrl(sig, t.network); // the devnet explorer for devnet payments
+  const tx = url
+    ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="mono" style="color:var(--blue);text-decoration:none;" title="${esc(sig)}">${esc(sigShort)} ↗</a>`
+    : `<span class="mono" style="color:var(--text-muted);" title="${esc(sig)}">${esc(sigShort || '—')}</span>`;
+  return `<tr>
+    <td style="white-space:nowrap;"><div>${esc(when.date)}</div><div style="font-size:11px;color:var(--text-muted);">${esc(when.time)}</div></td>
+    <td><div class="mono" style="color:var(--blue);">${esc(t.deviceId || '—')}</div></td>
+    <td><div class="mono" style="color:var(--text-dim);">${esc(t.payer || '—')}</div></td>
+    <td><span style="font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:${TOKEN_COLORS[t.token] || 'var(--text-muted)'};">${esc(t.token || '—')}</span></td>
+    <td style="white-space:nowrap;">${esc(networkName(t.network))} <span class="devnet-tag">Test</span></td>
+    <td class="r mono" style="font-weight:700;color:var(--green);">${esc(usdOrDash(t.amountUsd))}</td>
+    <td>${tx}</td>
+  </tr>`;
+}
+async function loadDevnetPayments(page = 1) {
+  if (!state.user) return;
+  const session = state.session;
+  const seq = ++state.devpay.seq;
+  const stale = () => session !== state.session || seq !== state.devpay.seq;
+  page = Math.max(1, Math.floor(page) || 1);
+  state.devpay.page = page;
+  devpayMessage('Loading…');
+  let data;
+  try { data = await api(devpayQuery(DEVPAY_LIMIT, (page - 1) * DEVPAY_LIMIT)); }
+  catch (e) {
+    if (stale() || e.code === 'account_blocked') return;
+    if (e.code === 'not_owner') $('devpay-filter-device').value = '';
+    return devpayMessage('Error loading devnet agent payments: ' + e.message, { error: true });
+  }
+  if (stale()) return;
+  const rows = Array.isArray(data.payments) ? data.payments : [];
+  const total = Number(data.pagination && data.pagination.total) || 0;
+  const summary = data.summary || {};
+  $('devpay-stat-total').textContent = Number(summary.count) || 0;
+  $('devpay-stat-volume').textContent = usd(summary.amountUsd, 2);
+  $('devpay-stat-devices').textContent = Number(summary.devices) || 0;
+  if (!Number(summary.ownedDevices)) return devpayMessage('No devices registered to your account yet.');
+  if (rows.length === 0 && total > 0 && page > 1) return loadDevnetPayments(Math.ceil(total / DEVPAY_LIMIT));
+  if (rows.length === 0) {
+    devpayMessage($('devpay-filter-device').value ? 'No devnet agent payments to this device.' : 'No devnet agent payments to your devices yet.');
+    $('devpay-pagination-info').textContent = '0 payments';
+    return;
+  }
+  $('devpay-tbody').innerHTML = rows.map(devpayRowHtml).join('');
+  $('devpay-pagination-info').textContent = `Page ${page} of ${Math.max(1, Math.ceil(total / DEVPAY_LIMIT))} · ${total} payment${total === 1 ? '' : 's'} · test funds`;
+  $('devpay-prev').disabled = page <= 1;
+  $('devpay-next').disabled = !(data.pagination && data.pagination.hasMore);
+}
+async function exportDevnetCSV(btn) {
+  const done = busy(btn);
+  try {
+    const rows = [];
+    let capped = true;
+    for (let i = 0; i < DEVPAY_EXPORT_MAX_PAGES; i++) {
+      const data = await api(devpayQuery(DEVPAY_EXPORT_PAGE, i * DEVPAY_EXPORT_PAGE));
+      rows.push(...(Array.isArray(data.payments) ? data.payments : []));
+      if (!(data.pagination && data.pagination.hasMore)) { capped = false; break; }
+    }
+    if (!rows.length) return toast('No devnet agent payments to export', 'error');
+    const lines = rows.map((t) => {
+      const d = new Date(t.time);
+      const ok = !Number.isNaN(d.getTime());
+      return [ok ? d.toLocaleDateString('en-US') : '', ok ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '', t.deviceId, t.payer || '', t.token || '', networkName(t.network), (Number(t.amountUsd) || 0).toFixed(4), t.txSignature || '', 'Test funds (Solana devnet)'].map(csvCell).join(',');
+    });
+    const csv = ['Date,Time,Device ID,From Wallet,Token,Network,Amount USD,Transaction Signature,Funds', ...lines].join('\n');
+    downloadBlob(`TSE-X-Devnet-Agent-Payments-${new Date().toISOString().slice(0, 10)}.csv`, new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    toast(capped ? `Exported the newest ${rows.length} devnet agent payments as CSV` : `Exported ${rows.length} devnet agent payments as CSV`, 'success');
+  } catch (e) { toast('Could not export: ' + e.message, 'error'); }
   finally { done(); }
 }
 
@@ -2483,11 +2695,13 @@ function dismissAgentToken() {
   $('agent-token-name').textContent = '';
   $('agent-token-box').style.display = 'none';
 }
-const TOKEN_NOTE = "This is the only time it is shown: TSE-X keeps only a fingerprint of it and cannot show it again. Put it in the agent's settings (Tollgate: AGENT_TOKEN in its .env). Anyone with it can read this agent's limits, nothing else. If it is lost, open the agent's Settings and make a new one.";
+const TOKEN_NOTE = "This is the only time it is shown: TSE-X keeps only a fingerprint of it and cannot show it again. Put it in the agent's settings (Tollgate: TSEX_AGENT_TOKEN in its .env). Anyone with it can read this agent's limits, nothing else. If it is lost, open the agent's Settings and make a new one.";
 
 // ---- list view ----
 function resetAgents() {
-  state.agents = { list: [], summary: null, payment: null, loaded: false, seq: 0, recentSeq: 0, challenge: null, detail: null, act: { page: 1, seq: 0 } };
+  state.agents = { list: [], summary: null, payment: null, loaded: false, seq: 0, recentSeq: 0, challenge: null, detail: null, act: { page: 1, seq: 0 }, overrideDraft: null };
+  clearTimeout(overrideTimer);
+  hideOverrideForm();
   dismissAgentToken();
   $('agent-create-card').style.display = 'none';
   $('ac-challenge-box').style.display = 'none';
@@ -2514,6 +2728,13 @@ function agentTableMessage(tbodyId, cols, text, { error = false } = {}) {
   tr.appendChild(td);
   $(tbodyId).replaceChildren(tr);
 }
+// "spent of the budget", saying so when override payments push the total past the budget.
+function spentOfText(a) {
+  const spent = a.spend && typeof a.spend.spentUsd === 'number' ? a.spend.spentUsd : 0;
+  const base = `${usd(spent, 2)} spent of ${usdOrDash(a.dailyBudgetUsd)}`;
+  if (a.override) return `${base} + ${usdOrDash(a.override.extraUsd)} override extra`;
+  return spent > (Number(a.dailyBudgetUsd) || 0) + 0.005 ? `${base} (override payments included)` : base;
+}
 function spendPercent(a) {
   const budget = Number(a.dailyBudgetUsd) || 0;
   const spent = Number(a.spend && a.spend.spentUsd) || 0;
@@ -2522,7 +2743,6 @@ function spendPercent(a) {
 const spendClass = (pct) => (pct >= 100 ? 'spend-fill full' : pct >= 80 ? 'spend-fill high' : 'spend-fill');
 function agentCardHtml(a) {
   const paused = a.paused === true;
-  const spent = a.spend && typeof a.spend.spentUsd === 'number' ? a.spend.spentUsd : 0;
   const pct = spendPercent(a);
   return `<div class="agent-card${paused ? ' paused' : ''}" data-agent-id="${esc(a.id)}">
     <div class="agent-card-head">
@@ -2530,9 +2750,10 @@ function agentCardHtml(a) {
       <span class="agent-status ${paused ? 'paused' : 'active'}">${paused ? 'Paused' : 'Active'}</span>
     </div>
     <div class="agent-wallet" title="${esc(a.walletAddress)}">${esc(shortWallet(a.walletAddress))}</div>
-    <div class="agent-card-spend">${esc(usd(spent, 2))} spent of ${esc(usdOrDash(a.dailyBudgetUsd))} in the last 24 hours</div>
+    <div class="agent-card-spend">${esc(spentOfText(a))} in the last 24 hours</div>
     <div class="spend-bar"><div class="${spendClass(pct)}" style="width:${pct}%;"></div></div>
     <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">Per-payment cap ${esc(usdOrDash(a.perPaymentCapUsd))}</div>
+    ${a.override ? `<div class="override-banner">${overrideBannerInner(a.override, { paused })}</div>` : ''}
     <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;">
       <button class="app-btn app-btn-outline app-btn-sm" style="flex:1;justify-content:center;" data-action="openAgent" data-arg="activity">Activity</button>
       <button class="app-btn app-btn-outline app-btn-sm" style="flex:1;justify-content:center;" data-action="openAgent" data-arg="settings">Settings</button>
@@ -2554,6 +2775,7 @@ function renderAgents() {
       <div class="empty-sub">Create an agent to let a machine pay TSE-X devices on its own, within limits you set.</div>
     </div>`;
   } else grid.replaceChildren();
+  scheduleOverrideRefresh();
 }
 async function loadAgents() {
   if (!state.user) return;
@@ -2581,7 +2803,25 @@ async function loadAgents() {
   renderAgents();
   loadRecentAgentActivity();
 }
+const OVERRIDE_EVENTS = { granted: 'Override granted', expired: 'Override ended: time up', used_up: 'Override ended: extra used', cancelled: 'Override ended early' };
+function overrideEventRowHtml(e, { showAgent }) {
+  const when = payWhen(e.time);
+  const d = e.detail || {};
+  const amount = e.event === 'granted' ? usdOrDash(d.extraUsd) : '—';
+  const extra = e.event === 'granted'
+    ? `Extra ${usdOrDash(d.extraUsd)}${typeof d.perPaymentCapUsd === 'number' ? `, cap ${usd(d.perPaymentCapUsd, 2)}` : ''}, until ${d.expiresAt ? new Date(d.expiresAt).toLocaleString() : '—'}`
+    : `${usdOrDash(d.extraUsedUsd)} of ${usdOrDash(d.extraUsd)} extra used`;
+  return `<tr>
+    <td style="white-space:nowrap;"><div>${esc(when.date)}</div><div style="font-size:11px;color:var(--text-muted);">${esc(when.time)}</div></td>
+    ${showAgent ? `<td>${esc(e.agentName || '—')}</td>` : ''}
+    <td><span style="color:var(--text-muted);">—</span></td>
+    <td><span class="result-override">Override</span></td>
+    <td class="r mono" style="font-weight:700;color:var(--yellow);">${esc(amount)}</td>
+    <td><div style="font-weight:600;">${esc(OVERRIDE_EVENTS[e.event] || 'Override')}</div><div class="act-detail">${esc(extra)}</div></td>
+  </tr>`;
+}
 function agentActRowHtml(e, { showAgent }) {
+  if (e.kind === 'override') return overrideEventRowHtml(e, { showAgent });
   const when = payWhen(e.time);
   const paid = e.kind === 'payment';
   const url = paid ? agentTxUrl(e.txSignature, e.network) : null;
@@ -2592,6 +2832,7 @@ function agentActRowHtml(e, { showAgent }) {
     detail = url
       ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="mono" style="color:var(--blue);text-decoration:none;" title="${esc(sig)}">${esc(sigShort)} ↗</a>`
       : `<span class="mono" style="color:var(--text-muted);">${esc(sigShort || '—')}</span>`;
+    if (e.override) detail += `<div class="act-detail">Under an emergency override: ${esc(usdOrDash(e.override.extraUsd))} from its extra amount</div>`;
   } else {
     detail = `<div style="font-weight:600;">${esc(declineLabel(e.reason))}</div>`
       + (e.message ? `<div class="act-detail">${esc(e.message)}</div>` : '')
@@ -2601,7 +2842,7 @@ function agentActRowHtml(e, { showAgent }) {
     <td style="white-space:nowrap;"><div>${esc(when.date)}</div><div style="font-size:11px;color:var(--text-muted);">${esc(when.time)}</div></td>
     ${showAgent ? `<td>${esc(e.agentName || '—')}</td>` : ''}
     <td><div class="mono" style="color:var(--blue);">${esc(e.deviceId || '—')}</div>${e.deviceType ? `<div style="font-size:11px;color:var(--text-muted);">${esc(e.deviceType)}</div>` : ''}</td>
-    <td><span class="${paid ? 'result-paid' : 'result-declined'}">${paid ? 'Paid' : 'Declined'}</span>${e.stage && !paid ? `<div style="font-size:11px;color:var(--text-muted);">at ${esc(e.stage)}</div>` : ''}</td>
+    <td><span class="${paid ? 'result-paid' : 'result-declined'}">${paid ? 'Paid' : 'Declined'}</span>${e.stage && !paid ? `<div style="font-size:11px;color:var(--text-muted);">at ${esc(e.stage)}</div>` : ''}${paid && e.override ? '<div class="ov-tag">Override</div>' : ''}</td>
     <td class="r mono" style="font-weight:700;color:${paid ? 'var(--green)' : 'var(--text-muted)'};">${esc(usdOrDash(e.amountUsd))}</td>
     <td>${detail}</td>
   </tr>`;
@@ -2739,7 +2980,12 @@ function renderAgentDetail(a, { fillForm = true } = {}) {
   const pauseBtn = $('ad-pause-btn');
   pauseBtn.textContent = paused ? 'Resume Agent' : 'Pause Agent';
   pauseBtn.className = 'app-btn ' + (paused ? 'app-btn-primary' : 'app-btn-outline');
-  pauseBtn.style.marginLeft = 'auto';
+  const banner = $('ad-override-banner');
+  if (a.override) { banner.innerHTML = overrideBannerInner(a.override, { paused }); banner.style.display = 'flex'; }
+  else { banner.replaceChildren(); banner.style.display = 'none'; }
+  $('ad-override-btn').disabled = !!a.override;
+  $('ad-override-btn').title = a.override ? 'An emergency override is already active. End it to grant a new one.' : '';
+  if (a.override) hideOverrideForm();
   $('ad-pause-note').textContent = paused
     ? 'Paused: the network declines every payment this agent tries until you resume it.'
     : 'Pause is the network switch: while paused, the network declines every payment this agent tries.';
@@ -2748,8 +2994,10 @@ function renderAgentDetail(a, { fillForm = true } = {}) {
   $('ad-wallet-note').textContent = `Funds are sent to this address. To fund this agent, send ${p.assetSymbol || 'USDC'} on ${networkName(p.network)} to it. Only the agent's own key can spend from it; TSE-X never holds that key.`;
   const spend = a.spend || {};
   const pct = spendPercent(a);
-  $('ad-spent').textContent = `${usd(spend.spentUsd, 2)} spent of ${usdOrDash(a.dailyBudgetUsd)}`;
-  $('ad-remaining').textContent = `${usd(spend.remainingUsd, 2)} left`;
+  $('ad-spent').textContent = spentOfText(a);
+  $('ad-remaining').textContent = a.override
+    ? `${usd(spend.remainingUsd, 2)} left, override extra included`
+    : `${usd(spend.remainingUsd, 2)} left`;
   const fill = $('ad-spend-fill');
   fill.className = spendClass(pct);
   fill.style.width = pct + '%';
@@ -2768,6 +3016,7 @@ function mergeAgent(a) {
   if (!a || !AGENT_ID_RE.test(a.id)) return;
   state.agents.list = state.agents.list.map((x) => (x.id === a.id ? a : x));
   if (state.agents.detail && state.agents.detail.id === a.id) state.agents.detail = a;
+  scheduleOverrideRefresh();
 }
 async function openAgent(target, arg) {
   const id = agentIdOf(target);
@@ -2776,6 +3025,7 @@ async function openAgent(target, arg) {
   state.agents.detail = cached || { id, name: '', walletAddress: '', allowlist: { deviceTypes: [], deviceIds: [] }, spend: {} };
   hideAlert('agent-detail-alert');
   hideAlert('ad-settings-alert');
+  hideOverrideForm();
   $('ad-kind').selectedIndex = 0;
   renderAgentDetail(state.agents.detail);
   showAgentView('detail');
@@ -2876,6 +3126,154 @@ async function deleteAgent(btn) {
     fail('agent-detail-alert', e.message);
   }
 }
+// ---- emergency override ----
+// The owner grants a temporary allowance: an extra amount on top of the 24-hour budget, an
+// optional higher per-payment cap, for 15 minutes to 24 hours. The server ends it by itself when
+// the time is up or the extra is used; the page shows it while it is active and offers End now.
+const OVERRIDE_DURATIONS = [15, 30, 60, 120, 240, 480, 720, 1440];
+function durationText(minutes) {
+  if (minutes < 60) return `${minutes} minutes`;
+  const h = minutes / 60;
+  return h === 1 ? '1 hour' : `${h} hours`;
+}
+const whenText = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+function overrideBannerInner(ov, { paused = false } = {}) {
+  const cap = typeof ov.perPaymentCapUsd === 'number' ? ` · cap ${usd(ov.perPaymentCapUsd, 2)} per payment` : '';
+  return `<span class="ob-text"><strong>Emergency override active.</strong> ${esc(usdOrDash(ov.extraRemainingUsd))} of ${esc(usdOrDash(ov.extraUsd))} extra left${esc(cap)} · ends ${esc(whenText(ov.expiresAt))}${paused ? '. The agent is paused, so it pays nothing until you resume it.' : ''}</span>
+    <button class="app-btn app-btn-outline app-btn-sm" data-action="endOverride">End now</button>`;
+}
+// When an override's time is up, read the agents again so the banner goes away on its own.
+function scheduleOverrideRefresh() {
+  clearTimeout(overrideTimer);
+  const ends = [...state.agents.list, state.agents.detail].filter((a) => a && a.override).map((a) => Date.parse(a.override.expiresAt)).filter(Number.isFinite);
+  if (!ends.length) return;
+  const wait = Math.min(Math.max(1000, Math.min(...ends) - Date.now() + 1500), 2 ** 31 - 1);
+  overrideTimer = setTimeout(refreshAfterOverrideChange, wait);
+}
+async function refreshAfterOverrideChange() {
+  if (!state.user) return;
+  const d = state.agents.detail;
+  if (!d) return loadAgents();
+  const session = state.session;
+  try {
+    const data = await api('/vendor/agents/' + enc(d.id));
+    if (session !== state.session || !state.agents.detail || state.agents.detail.id !== d.id) return;
+    mergeAgent(data.agent);
+    renderAgentDetail(data.agent, { fillForm: false });
+    loadAgentActivity(1);
+  } catch { /* the next action shows any error */ }
+}
+function hideOverrideForm() {
+  $('ad-override-card').style.display = 'none';
+  $('ad-override-confirm').style.display = 'none';
+  $('ad-override-form').style.display = 'block';
+  hideAlert('ad-override-alert');
+  if (state.agents) state.agents.overrideDraft = null;
+}
+function showOverrideForm() {
+  const a = state.agents.detail;
+  if (!a || !state.user) return;
+  if (a.override) return toast('An emergency override is already active. End it to grant a new one.', 'error');
+  ['ao-extra', 'ao-cap'].forEach((id) => { $(id).value = ''; });
+  $('ao-duration').value = '60';
+  $('ao-cap-hint').textContent = `Optional. Leave blank to keep ${usdOrDash(a.perPaymentCapUsd)}.`;
+  hideAlert('ad-override-alert');
+  $('ad-override-form').style.display = 'block';
+  $('ad-override-confirm').style.display = 'none';
+  $('ad-override-card').style.display = 'block';
+  $('ad-override-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('ao-extra').focus();
+}
+const cancelOverrideForm = () => hideOverrideForm();
+// Reads the form. Returns { value: { extraUsd, perPaymentCapUsd, durationMinutes } } or { error, field }.
+function readOverrideForm(a) {
+  const extra = usdField($('ao-extra').value, 'Extra amount');
+  if (extra.error) return { error: extra.error, field: 'ao-extra' };
+  let cap = null;
+  if (String($('ao-cap').value).trim() !== '') {
+    const c = usdField($('ao-cap').value, 'Higher per-payment cap');
+    if (c.error) return { error: c.error, field: 'ao-cap' };
+    if (c.value <= a.perPaymentCapUsd) return { error: `The higher cap must be more than the agent's cap of ${usd(a.perPaymentCapUsd, 2)}. Leave it blank to keep that cap.`, field: 'ao-cap' };
+    if (c.value > Math.round((a.dailyBudgetUsd + extra.value) * 100) / 100) return { error: 'The higher cap cannot be more than the budget plus the extra amount.', field: 'ao-cap' };
+    cap = c.value;
+  }
+  const minutes = Number($('ao-duration').value);
+  if (!OVERRIDE_DURATIONS.includes(minutes)) return { error: 'Choose a duration from 15 minutes to 24 hours.', field: 'ao-duration' };
+  return { value: { extraUsd: extra.value, perPaymentCapUsd: cap, durationMinutes: minutes } };
+}
+// The confirmation states exactly what the agent will be able to spend, and until when.
+function reviewOverride() {
+  const a = state.agents.detail;
+  if (!a || !state.user) return;
+  hideAlert('ad-override-alert');
+  const form = readOverrideForm(a);
+  if (form.error) return formFail('ad-override-alert', form);
+  const v = form.value;
+  const until = new Date(Date.now() + v.durationMinutes * 60 * 1000);
+  const spend = a.spend || {};
+  const baseLeft = typeof spend.baseRemainingUsd === 'number' ? spend.baseRemainingUsd : (Number(spend.remainingUsd) || 0);
+  const cap = v.perPaymentCapUsd ?? a.perPaymentCapUsd;
+  const total = Math.round((baseLeft + v.extraUsd) * 100) / 100;
+  const lines = [
+    `For ${durationText(v.durationMinutes)}, until about ${whenText(until.toISOString())} (your local time), "${a.name}" will be able to spend up to ${usd(total, 2)} right away: the ${usd(baseLeft, 2)} left of its budget for the last 24 hours plus ${usd(v.extraUsd, 2)} extra.`,
+    `Each payment can be at most ${usd(cap, 2)}${v.perPaymentCapUsd ? ` (raised from ${usd(a.perPaymentCapUsd, 2)})` : ' (its usual cap)'}. As older payments pass 24 hours, its normal budget frees up as usual; the extra ${usd(v.extraUsd, 2)} can be spent only once.`,
+    `The override ends by itself at that time or once the extra amount is used, whichever comes first. Then the normal limits apply again: ${usd(a.perPaymentCapUsd, 2)} per payment and ${usd(a.dailyBudgetUsd, 2)} in any 24 hours. You can end it sooner with End now.`,
+  ];
+  if (a.paused) lines.push('This agent is paused. It pays nothing while paused, override or not, until you resume it.');
+  const box = $('ao-summary');
+  box.replaceChildren(...lines.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
+  state.agents.overrideDraft = { agentId: a.id, value: v };
+  $('ad-override-form').style.display = 'none';
+  $('ad-override-confirm').style.display = 'block';
+}
+function backOverrideForm() {
+  state.agents.overrideDraft = null;
+  $('ad-override-confirm').style.display = 'none';
+  $('ad-override-form').style.display = 'block';
+}
+async function grantOverride(btn) {
+  const a = state.agents.detail;
+  const draft = state.agents.overrideDraft;
+  if (!a || !draft || draft.agentId !== a.id || !state.user) return;
+  const session = state.session;
+  const done = busy(btn, 'Granting...');
+  try {
+    const data = await api('/vendor/agents/' + enc(a.id) + '/override', { method: 'POST', body: draft.value });
+    if (session !== state.session) return;
+    done();
+    hideOverrideForm();
+    mergeAgent(data.agent);
+    if (state.agents.detail && state.agents.detail.id === a.id) renderAgentDetail(data.agent, { fillForm: false });
+    const ov = data.override || {};
+    toast(`Emergency override granted until ${whenText(ov.expiresAt)}`, 'success');
+    loadAgentActivity(1);
+  } catch (e) {
+    done();
+    if (session !== state.session || e.code === 'account_blocked') return;
+    if (e.code === 'override_active') { hideOverrideForm(); refreshAfterOverrideChange(); }
+    fail(e.code === 'override_active' ? 'agent-detail-alert' : 'ad-override-alert', e.message);
+  }
+}
+async function endOverride(target) {
+  const id = agentIdOf(target) || (state.agents.detail && state.agents.detail.id);
+  const a = state.agents.list.find((x) => x.id === id) || state.agents.detail;
+  if (!id || !a || !state.user) return;
+  if (!confirm(`End the emergency override for "${a.name}" now?\n\nThe normal limits apply again at once: ${usd(a.perPaymentCapUsd, 2)} per payment and ${usd(a.dailyBudgetUsd, 2)} in any 24 hours.`)) return;
+  const session = state.session;
+  const done = busy(target, 'Ending...');
+  try {
+    const data = await api('/vendor/agents/' + enc(id) + '/override', { method: 'DELETE' });
+    if (session !== state.session) return;
+    mergeAgent(data.agent);
+    if (state.agents.detail && state.agents.detail.id === id) { renderAgentDetail(data.agent, { fillForm: false }); loadAgentActivity(1); }
+    else renderAgents();
+    toast('Emergency override ended. The normal limits apply again.', 'success');
+  } catch (e) {
+    if (session !== state.session || e.code === 'account_blocked') return;
+    if (e.code === 'no_active_override') { refreshAfterOverrideChange(); return toast('That override had already ended.', 'success'); }
+    toast('Could not end the override: ' + e.message, 'error');
+  } finally { if (target.isConnected) done(); }
+}
 async function loadAgentActivity(page = 1) {
   const a = state.agents.detail;
   if (!a || !state.user) return;
@@ -2902,9 +3300,10 @@ async function loadAgentActivity(page = 1) {
   const rows = Array.isArray(data.activity) ? data.activity : [];
   const total = Number(data.pagination && data.pagination.total) || 0;
   const s = data.summary || {};
-  $('ad-activity-summary').textContent = `${Number(s.payments) || 0} payment${Number(s.payments) === 1 ? '' : 's'} (${usd(s.paidUsd, 2)} in all) and ${Number(s.declines) || 0} decline${Number(s.declines) === 1 ? '' : 's'}, newest first.`;
+  const ovCount = Number(s.overrideEvents) || 0;
+  $('ad-activity-summary').textContent = `${Number(s.payments) || 0} payment${Number(s.payments) === 1 ? '' : 's'} (${usd(s.paidUsd, 2)} in all) and ${Number(s.declines) || 0} decline${Number(s.declines) === 1 ? '' : 's'}${ovCount ? `, ${ovCount} override event${ovCount === 1 ? '' : 's'}` : ''}, newest first.`;
   if (rows.length === 0 && total > 0 && page > 1) return loadAgentActivity(Math.ceil(total / AGENT_ACT_LIMIT));
-  if (!rows.length) return agentTableMessage('ad-activity-tbody', 5, kind === 'payment' ? 'No payments yet.' : kind === 'decline' ? 'No declined payments.' : 'No activity yet.');
+  if (!rows.length) return agentTableMessage('ad-activity-tbody', 5, kind === 'payment' ? 'No payments yet.' : kind === 'decline' ? 'No declined payments.' : kind === 'override' ? 'No emergency overrides yet.' : 'No activity yet.');
   $('ad-activity-tbody').innerHTML = rows.map((e) => agentActRowHtml(e, { showAgent: false })).join('');
   const pages = Math.max(1, Math.ceil(total / AGENT_ACT_LIMIT));
   $('ad-activity-info').textContent = `Page ${page} of ${pages} · ${total} entr${total === 1 ? 'y' : 'ies'}`;
@@ -3026,6 +3425,11 @@ const ACTIONS = {
   loadRefunds,
   loadAgents, showCreateAgent, cancelCreateAgent, getAgentChallenge, createAgent, dismissAgentToken,
   openAgent, closeAgent, saveAgentSettings, toggleAgentPause, rotateAgentToken, deleteAgent,
+  showOverrideForm, cancelOverrideForm, reviewOverride, backOverrideForm, grantOverride, endOverride,
+  showLedger, exportDevnetCSV,
+  devpayRefresh: () => loadDevnetPayments(1),
+  devpayPrev: () => loadDevnetPayments(state.devpay.page - 1),
+  devpayNext: () => loadDevnetPayments(state.devpay.page + 1),
   refreshAgentActivity: () => loadAgentActivity(state.agents.act.page),
   agentActPrev: () => loadAgentActivity(state.agents.act.page - 1),
   agentActNext: () => loadAgentActivity(state.agents.act.page + 1),
@@ -3048,6 +3452,8 @@ $('refund-filter').addEventListener('change', renderRefunds);
 $('ac-wallet').addEventListener('input', onAgentWalletChanged);
 $('agents-recent-kind').addEventListener('change', loadRecentAgentActivity);
 $('ad-kind').addEventListener('change', () => loadAgentActivity(1));
+$('devpay-filter-device').addEventListener('change', () => loadDevnetPayments(1));
+['ao-extra', 'ao-cap', 'ao-duration'].forEach((id) => $(id).addEventListener('input', () => { if (state.agents.overrideDraft) backOverrideForm(); }));
 fillTypeChecks('ac-types');
 fillTypeChecks('ad-types');
 ['mgr-deviceId', 'mgr-secret'].forEach((id) => $(id).addEventListener('input', onManagedInputChanged));
