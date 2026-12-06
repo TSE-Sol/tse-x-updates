@@ -411,7 +411,7 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.2.0</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.2.1</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -537,6 +537,7 @@ body.light-mode .nav-item.active .nav-icon{color:var(--blue);}
                 <option value="Vending Machine">Vending Machine</option>
                 <option value="EV Charger">EV Charger</option>
                 <option value="Power Outlet">Power Outlet</option>
+                <option value="Charging Pad">Charging Pad</option>
                 <option value="Smart Light">Smart Light</option>
                 <option value="IoT Device">Other IoT Device</option>
               </select>
@@ -936,7 +937,7 @@ const SOLANA_ADDRESS_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const BASE_ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
 const CONTROL_CHARS_RE = /[\u0000-\u001f\u007f]/;
 const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-const TIMED_DEVICE_TYPES = ['Bike Lock', 'Power Outlet', 'EV Charger']; // each tier needs a duration
+const TIMED_DEVICE_TYPES = ['Bike Lock', 'Power Outlet', 'EV Charger', 'Charging Pad']; // each tier needs a duration
 const BAD_SOLANA = 'Invalid Solana wallet address (expected 32 to 44 base58 characters)';
 const BAD_BASE = 'Invalid Base wallet address (expected 0x followed by 40 hex characters)';
 const BLOCKED_MESSAGE = 'This account has been blocked and cannot use the Device Registry. If you think this is a mistake, contact TSE-X support.';
