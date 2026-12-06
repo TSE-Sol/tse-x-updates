@@ -355,6 +355,11 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
 .request-strip.show{display:flex;}
 .request-strip .rs-text{flex:1;min-width:180px;overflow-wrap:anywhere;}
 .result-alert{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--orange);white-space:nowrap;}
+/* v1.3.4: the devnet demo tool (reset an agent's demo counters) and the request count line. */
+.result-reset{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--purple, #a78bfa);white-space:nowrap;}
+.demo-tag{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 8px;border-radius:999px;border:1px solid rgba(167,139,250,.5);background:rgba(167,139,250,.12);color:#a78bfa;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;}
+.requests-line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;}
+.requests-line[data-tone="full"] #ad-requests-used{color:var(--orange);font-weight:700;}
 /* One agent request on its own: opened from the link in a push, on a phone. Nothing else is on screen. */
 #approve-screen{display:none;position:fixed;inset:0;z-index:150;overflow-y:auto;background:var(--bg);padding:20px 16px 32px;}
 #approve-screen.show{display:block;}
@@ -570,7 +575,7 @@ body.light-mode .ap-approve{background:#16a34a;color:#fff;}
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.3</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.4</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -1131,6 +1136,10 @@ body.light-mode .ap-approve{background:#16a34a;color:#fff;}
               <div class="spend-bar"><div class="spend-fill ov" id="ad-ov-fill"></div></div>
             </div>
             <div class="fhint">A rolling window, not a calendar day: each payment counts for 24 hours after it is made.</div>
+
+            <div class="section-label">Override Requests</div>
+            <div class="requests-line" id="ad-requests-line"><span id="ad-requests-used"></span><span id="ad-requests-note" style="color:var(--text-muted);"></span></div>
+            <div class="fhint" id="ad-reset-note" style="display:none;"></div>
           </div>
 
           <div class="card card-accent" id="ad-override-card" style="display:none;border-color:rgba(234,179,8,.45);">
@@ -1189,7 +1198,10 @@ body.light-mode .ap-approve{background:#16a34a;color:#fff;}
               <div class="fg"><label for="ad-cap">Per-Payment Cap (USD) *</label><input type="number" id="ad-cap" min="0.01" max="10000" step="0.01"><div class="fhint">The most it may pay in one payment</div></div>
               <div class="fg"><label for="ad-budget">Budget for the Last 24 Hours (USD) *</label><input type="number" id="ad-budget" min="0.01" max="10000" step="0.01"><div class="fhint">The most it may pay in any 24 hours (rolling)</div></div>
             </div>
-            <div class="fg"><label for="ad-max-request">Largest Override Request (USD)</label><input type="number" id="ad-max-request" min="0" max="10000" step="0.01" placeholder="0"><div class="fhint">The most this agent may ask you for when its budget will not cover a charge. Asking grants nothing: it gets the extra only if you approve. 0 means it cannot ask.</div></div>
+            <div class="form-row">
+              <div class="fg"><label for="ad-max-request">Largest Override Request (USD)</label><input type="number" id="ad-max-request" min="0" max="10000" step="0.01" placeholder="0"><div class="fhint">The most this agent may ask you for when its budget will not cover a charge. Asking grants nothing: it gets the extra only if you approve. 0 means it cannot ask.</div></div>
+              <div class="fg"><label for="ad-max-requests">Override Requests per 24 Hours</label><input type="number" id="ad-max-requests" min="1" max="20" step="1" inputmode="numeric" placeholder="5"><div class="fhint">How many times it may ask you in any 24 hours (rolling). From 1 to 20; the default is 5.</div></div>
+            </div>
             <div class="secret-label" style="margin:4px 0 8px;">Allowed Device Types</div>
             <div class="type-checks" id="ad-types"></div>
             <div class="fg"><label for="ad-ids">Only These Device IDs</label><input type="text" id="ad-ids" maxlength="3000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Optional, e.g. TSE-PAD-001"><div class="fhint">Leave blank to allow every device of the ticked types. Up to 50, separated by commas.</div></div>
@@ -1199,6 +1211,14 @@ body.light-mode .ap-approve{background:#16a34a;color:#fff;}
             <div class="card-title" style="font-size:15px;">Agent Token</div>
             <div class="card-sub" style="margin-bottom:12px;" id="ad-token-note"></div>
             <button class="app-btn app-btn-outline" data-action="rotateAgentToken" id="ad-rotate-btn">Make a New Token</button>
+
+            <div id="ad-demo-section" style="display:none;">
+              <hr class="divider">
+              <div class="card-title" style="font-size:15px;">Reset Demo Counters<span class="demo-tag">Devnet demo tool</span></div>
+              <div class="card-sub" style="margin-bottom:12px;">For demos on Solana devnet (test funds) only. Starts this agent's 24-hour spend count and its override request count again from now, and ends any open request or active emergency override. Nothing is deleted: the full history stays in the activity below, and the reset is recorded there. Limits, the allowlist and the token do not change.</div>
+              <div class="alert" id="ad-demo-alert"></div>
+              <button class="app-btn app-btn-outline" data-action="resetAgentDemo" id="ad-demo-reset-btn">Reset Demo Counters</button>
+            </div>
 
             <hr class="divider">
             <div class="card-title" style="font-size:15px;color:var(--red);">Delete Agent</div>
@@ -1506,7 +1526,7 @@ const state = {
   pay: { page: 1, seq: 0 },
   devpay: { page: 1, seq: 0, ledger: 'live' }, // the devnet agent ledger; reset by resetSession()
   refunds: [],
-  agents: { list: [], summary: null, payment: null, loaded: false, seq: 0, recentSeq: 0, challenge: null, detail: null, act: { page: 1, seq: 0 } }, // reset by resetAgents()
+  agents: { list: [], summary: null, payment: null, demoTools: null, loaded: false, seq: 0, recentSeq: 0, challenge: null, detail: null, act: { page: 1, seq: 0 } }, // reset by resetAgents()
 };
 let overrideTimer = null; // re-reads agents when an emergency override's time is up
 let requestTimer = null;  // asks every 30 seconds whether an agent is waiting for an answer
@@ -2737,6 +2757,7 @@ function refundClick(target) {
 // signature. Names, device IDs, reasons and messages come from the backend, so they reach the
 // page through esc() or textContent only. Rows and cards carry the agent ID in data-agent-id.
 const AGENT_RULES = { name: 60, minUsd: 0.01, maxUsd: 10000, maxDeviceIds: 50 };
+const REQUESTS_PER_24H = { min: 1, max: 20, def: 5 }; // override requests an agent may send in any 24 hours
 const AGENT_DEVICE_TYPES = ['Charging Pad', 'Power Outlet', 'EV Charger', 'Bike Lock', 'Door Lock', 'Coffee Machine', 'Vending Machine', 'Smart Light', 'IoT Device'];
 const AGENT_ID_RE = /^agt_[0-9a-f]{20}$/;
 const AGENT_DEVICE_ID_RE = /^[A-Za-z0-9_-]{2,100}$/;
@@ -2837,6 +2858,14 @@ function readAgentForm(prefix) {
       if (most.error) return { error: most.error + ' (or 0 so the agent cannot ask)', field: 'ad-max-request' };
       value.maxOverrideRequestUsd = most.value;
     }
+    // How many override requests it may send in any 24 hours: a whole number, 1 to 20. Blank: the default.
+    const per = $('ad-max-requests');
+    const perRaw = String(per.value ?? '').trim();
+    const perNum = perRaw === '' ? REQUESTS_PER_24H.def : Number(perRaw);
+    if ((per.validity && per.validity.badInput) || !Number.isInteger(perNum) || perNum < REQUESTS_PER_24H.min || perNum > REQUESTS_PER_24H.max) {
+      return { error: `Override requests per 24 hours must be a whole number from ${REQUESTS_PER_24H.min} to ${REQUESTS_PER_24H.max}`, field: 'ad-max-requests' };
+    }
+    value.overrideRequestsPer24h = perNum;
   }
   return { value };
 }
@@ -2863,7 +2892,7 @@ const TOKEN_NOTE = "This is the only time it is shown: TSE-X keeps only a finger
 
 // ---- list view ----
 function resetAgents() {
-  state.agents = { list: [], summary: null, payment: null, loaded: false, seq: 0, recentSeq: 0, challenge: null, detail: null, act: { page: 1, seq: 0 }, overrideDraft: null };
+  state.agents = { list: [], summary: null, payment: null, demoTools: null, loaded: false, seq: 0, recentSeq: 0, challenge: null, detail: null, act: { page: 1, seq: 0 }, overrideDraft: null };
   clearTimeout(overrideTimer);
   clearTimeout(requestTimer);
   setOpenRequests([]);
@@ -2993,6 +3022,7 @@ async function loadAgents() {
     state.agents.list = (Array.isArray(data.agents) ? data.agents : []).filter((a) => a && AGENT_ID_RE.test(a.id));
     state.agents.summary = data.summary || {};
     state.agents.payment = data.payment || null;
+    state.agents.demoTools = data.demoTools || null; // { reset: true } only while the facilitator is on Solana devnet
     state.agents.max = Number(data.maxAgents) || 20;
     state.agents.loaded = true;
     setOpenRequests(state.agents.list.filter(openRequestOf).map((a) => ({ agentId: a.id, agentName: a.name, ...openRequestOf(a) })));
@@ -3025,7 +3055,18 @@ function overrideEventRowHtml(e, { showAgent }) {
     <td><div style="font-weight:600;">${esc(OVERRIDE_EVENTS[e.event] || 'Override')}</div><div class="act-detail">${esc(extra)}</div></td>
   </tr>`;
 }
-const ALERT_EVENTS = { budget_low: 'Budget low', override_request: 'Asked for an override', request_approved: 'Request approved', request_denied: 'Request denied', request_expired: 'Request expired' };
+const ALERT_EVENTS = { budget_low: 'Budget low', override_request: 'Asked for an override', request_approved: 'Request approved', request_denied: 'Request denied', request_expired: 'Request expired', request_cancelled: 'Request ended by a demo reset' };
+function resetEventRowHtml(e, { showAgent }) {
+  const when = payWhen(e.time);
+  return `<tr>
+    <td style="white-space:nowrap;"><div>${esc(when.date)}</div><div style="font-size:11px;color:var(--text-muted);">${esc(when.time)}</div></td>
+    ${showAgent ? `<td>${esc(e.agentName || '—')}</td>` : ''}
+    <td><span style="color:var(--text-muted);">—</span></td>
+    <td><span class="result-reset">Demo reset</span></td>
+    <td class="r mono" style="font-weight:700;color:var(--text-muted);">—</td>
+    <td><div style="font-weight:600;">Demo counters reset (devnet)</div>${e.message ? `<div class="act-detail">${esc(e.message)}</div>` : ''}</td>
+  </tr>`;
+}
 function alertEventRowHtml(e, { showAgent }) {
   const when = payWhen(e.time);
   const isRequest = e.event !== 'budget_low';
@@ -3041,6 +3082,7 @@ function alertEventRowHtml(e, { showAgent }) {
 function agentActRowHtml(e, { showAgent }) {
   if (e.kind === 'override') return overrideEventRowHtml(e, { showAgent });
   if (e.kind === 'alert') return alertEventRowHtml(e, { showAgent });
+  if (e.kind === 'reset') return resetEventRowHtml(e, { showAgent });
   const when = payWhen(e.time);
   const paid = e.kind === 'payment';
   const url = paid ? agentTxUrl(e.txSignature, e.network) : null;
@@ -3189,6 +3231,17 @@ async function createAgent(btn) {
 
 // ---- detail view ----
 const agentIdOf = (target) => { const el = target.closest('[data-agent-id]'); const id = el && el.dataset.agentId; return id && AGENT_ID_RE.test(id) ? id : null; };
+// "5 of 5 requests used in the last 24 hours": the agent's override requests against its own limit.
+function requestCountOf(a) {
+  const r = (a && a.requests) || {};
+  const max = Number.isInteger(r.maxPer24h) ? r.maxPer24h : Number.isInteger(a && a.overrideRequestsPer24h) ? a.overrideRequestsPer24h : REQUESTS_PER_24H.def;
+  const used = Number.isInteger(r.usedLast24h) && r.usedLast24h >= 0 ? r.usedLast24h : 0;
+  return { used, max };
+}
+function requestsUsedText(a) {
+  const { used, max } = requestCountOf(a);
+  return `${used} of ${max} request${max === 1 ? '' : 's'} used in the last 24 hours`;
+}
 function renderAgentDetail(a, { fillForm = true } = {}) {
   const paused = a.paused === true;
   $('ad-id').textContent = a.id;
@@ -3234,6 +3287,16 @@ function renderAgentDetail(a, { fillForm = true } = {}) {
     $('ad-ov-left').textContent = `${usdOrDash(a.override.extraRemainingUsd)} left · ends ${whenText(a.override.expiresAt)}`;
     $('ad-ov-fill').style.width = overridePercent(a.override) + '%';
   }
+  // Override requests: how many of its 24-hour allowance the agent has used.
+  const rq = requestCountOf(a);
+  $('ad-requests-used').textContent = requestsUsedText(a);
+  $('ad-requests-line').dataset.tone = rq.used >= rq.max ? 'full' : '';
+  $('ad-requests-note').textContent = !(Number(a.maxOverrideRequestUsd) > 0) ? 'Requests are off (largest request is $0)'
+    : rq.used >= rq.max ? 'It cannot ask again until one of these is 24 hours old' : `Up to ${usd(a.maxOverrideRequestUsd, 2)} per request`;
+  const resetNote = $('ad-reset-note');
+  if (a.demoReset && a.demoReset.at) { resetNote.textContent = `Devnet demo reset ${whenText(a.demoReset.at)}: the spend and request counts above start from then. Earlier payments are still in the activity below.`; resetNote.style.display = 'block'; }
+  else { resetNote.textContent = ''; resetNote.style.display = 'none'; }
+  $('ad-demo-section').style.display = state.agents.demoTools && state.agents.demoTools.reset === true ? 'block' : 'none';
   const tokenWhen = a.tokenCreatedAt ? new Date(a.tokenCreatedAt) : null;
   $('ad-token-note').textContent = (tokenWhen && !Number.isNaN(tokenWhen.getTime()) ? `The current token was made on ${tokenWhen.toLocaleString()}. ` : '')
     + 'A new token replaces it at once: the old one stops working, and the agent cannot read its limits until you give it the new one.';
@@ -3242,6 +3305,7 @@ function renderAgentDetail(a, { fillForm = true } = {}) {
     $('ad-cap').value = typeof a.perPaymentCapUsd === 'number' ? a.perPaymentCapUsd.toFixed(2) : '';
     $('ad-budget').value = typeof a.dailyBudgetUsd === 'number' ? a.dailyBudgetUsd.toFixed(2) : '';
     $('ad-max-request').value = typeof a.maxOverrideRequestUsd === 'number' ? a.maxOverrideRequestUsd.toFixed(2) : '0.00';
+    $('ad-max-requests').value = String(requestCountOf(a).max);
     setTypeChecks('ad-types', a.allowlist && a.allowlist.deviceTypes);
     $('ad-ids').value = (a.allowlist && Array.isArray(a.allowlist.deviceIds) ? a.allowlist.deviceIds : []).join(', ');
   }
@@ -3270,6 +3334,7 @@ async function openAgent(target, arg) {
     const data = await api('/vendor/agents/' + enc(id));
     if (session !== state.session || !state.agents.detail || state.agents.detail.id !== id) return;
     if (data.payment) state.agents.payment = data.payment;
+    if (data.demoTools) state.agents.demoTools = data.demoTools;
     mergeAgent(data.agent);
     state.agents.detail = data.agent;
     renderAgentDetail(data.agent);
@@ -3304,6 +3369,37 @@ async function saveAgentSettings(btn) {
     if (session !== state.session || e.code === 'account_blocked') return;
     fail('ad-settings-alert', e.message);
   } finally { done(); }
+}
+// Devnet demo tool: start this agent's 24-hour spend count and its request count again from now.
+// The button is offered only while the server says the tool is available (facilitator on devnet),
+// and the server checks again: it refuses off devnet, and it takes the owner's sign-in only.
+async function resetAgentDemo(btn) {
+  const a = state.agents.detail;
+  if (!a || !state.user) return;
+  hideAlert('ad-demo-alert');
+  const ends = [openRequestOf(a) ? 'its open override request' : null, a.override ? 'its active emergency override' : null].filter(Boolean);
+  if (!confirm(`Reset the demo counters of ${a.name}?\n\nDevnet demo tool. Its 24-hour spend count and its override request count start again from now${ends.length ? `, and ${ends.join(' and ')} will be ended` : ''}.\n\nThe activity history is kept, and the reset is recorded in it.`)) return;
+  const session = state.session;
+  const done = busy(btn, 'Resetting...');
+  try {
+    const data = await api('/vendor/agents/' + enc(a.id) + '/demo-reset', { method: 'POST' });
+    if (session !== state.session) return;
+    done();
+    mergeAgent(data.agent);
+    if (state.agents.detail && state.agents.detail.id === a.id) {
+      hideOverrideForm();
+      renderAgentDetail(data.agent, { fillForm: false });
+      loadAgentActivity(1);
+    }
+    showAlert('ad-demo-alert', 'success', data.message || 'Demo counters reset. The history is kept.');
+    toast(`Demo counters of ${a.name} reset`, 'success');
+    pollRequests();
+  } catch (e) {
+    done();
+    if (session !== state.session || e.code === 'account_blocked') return;
+    if (e.code === 'devnet_only') { state.agents.demoTools = { reset: false }; }
+    fail('ad-demo-alert', e.message);
+  }
 }
 async function toggleAgentPause(btn) {
   const a = state.agents.detail;
@@ -3500,7 +3596,7 @@ async function grantOverride(btn) {
   } catch (e) {
     done();
     if (session !== state.session || e.code === 'account_blocked') return;
-    const gone = ['request_not_found', 'request_expired', 'request_approved', 'request_denied'].includes(e.code);
+    const gone = ['request_not_found', 'request_expired', 'request_cancelled', 'request_approved', 'request_denied'].includes(e.code);
     if (e.code === 'override_active' || gone) { hideOverrideForm(); refreshAfterOverrideChange(); pollRequests(); }
     fail(e.code === 'override_active' || gone ? 'agent-detail-alert' : 'ad-override-alert', e.message);
   }
@@ -3552,7 +3648,7 @@ async function denyRequest(target, requestId) {
   } catch (e) {
     if (session !== state.session || e.code === 'account_blocked') return;
     refreshAfterOverrideChange();
-    toast((['request_not_found', 'request_expired', 'request_approved', 'request_denied'].includes(e.code) ? '' : 'Could not deny the request: ') + e.message, 'error');
+    toast((['request_not_found', 'request_expired', 'request_cancelled', 'request_approved', 'request_denied'].includes(e.code) ? '' : 'Could not deny the request: ') + e.message, 'error');
   } finally { if (target.isConnected) done(); pollRequests(); }
 }
 // The badge on the Agents item, the dot on the phone's menu button and the strip under the top bar.
@@ -3718,7 +3814,7 @@ function renderApproval() {
   battery.dataset.tone = typeof r.batteryPct === 'number' && r.batteryPct <= 25 ? 'bad' : '';
   const chip = $('ap-expiry');
   if (open) tickApproval();
-  else { chip.textContent = { approved: 'Approved', denied: 'Denied', expired: 'Expired' }[r.status] || String(r.status || ''); chip.dataset.tone = r.status === 'approved' ? 'good' : 'bad'; }
+  else { chip.textContent = { approved: 'Approved', denied: 'Denied', expired: 'Expired', cancelled: 'Ended' }[r.status] || String(r.status || ''); chip.dataset.tone = r.status === 'approved' ? 'good' : 'bad'; }
 
   // The device it wants to pay.
   const device = $('ap-device');
@@ -3965,7 +4061,7 @@ const ACTIONS = {
   exportCSV, exportPDF,
   loadRefunds,
   loadAgents, showCreateAgent, cancelCreateAgent, getAgentChallenge, createAgent, dismissAgentToken,
-  openAgent, closeAgent, saveAgentSettings, toggleAgentPause, rotateAgentToken, deleteAgent,
+  openAgent, closeAgent, saveAgentSettings, toggleAgentPause, resetAgentDemo, rotateAgentToken, deleteAgent,
   showOverrideForm, cancelOverrideForm, reviewOverride, backOverrideForm, grantOverride, endOverride,
   approveRequest, denyRequest, reviewRequests, toggleSidebar, closeSidebar,
   approvalApprove: (target) => answerApproval(target, 'approve'),
