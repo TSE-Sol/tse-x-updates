@@ -335,6 +335,39 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
 .override-summary p:last-child{margin:0;}
 .result-override{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--yellow);}
 .ov-tag{display:inline-block;margin-top:4px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--yellow);}
+/* v1.3.2: two spend lines. The agent's own 24-hour budget, and (only while one is active) the override's extra, in amber. */
+.spend-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-right:6px;}
+.spend-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--text-dim);}
+.spend-row.ov{margin-top:10px;}
+.spend-label.ov,.spend-row.ov .spend-label{color:var(--yellow);}
+.spend-fill.ov{background:var(--yellow);}
+/* An agent's override request (needs an answer) and its quieter "budget low" warning */
+.request-banner{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.45);border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.55;color:var(--text);}
+.request-banner strong{color:var(--orange);}
+.request-banner .rb-meta{font-size:12px;color:var(--text-dim);margin-top:4px;overflow-wrap:anywhere;}
+.request-banner .rb-actions{display:flex;gap:8px;margin-top:10px;}
+.request-banner .rb-actions .app-btn{flex:1;justify-content:center;min-height:42px;}
+.agent-card .request-banner{margin-top:12px;}
+.lowbudget-note{font-size:12px;line-height:1.5;color:var(--text-dim);border-left:3px solid var(--yellow);padding:2px 0 2px 10px;}
+.agent-card .lowbudget-note{margin-top:12px;}
+.nav-badge.ask{background:var(--orange);}
+.request-strip{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(249,115,22,.12);border-bottom:1px solid rgba(249,115,22,.4);padding:10px 28px;font-size:13px;line-height:1.5;}
+.request-strip.show{display:flex;}
+.request-strip .rs-text{flex:1;min-width:180px;overflow-wrap:anywhere;}
+.result-alert{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--orange);white-space:nowrap;}
+/* Phone: a menu button opens the sidebar (it is off-screen below 768px) */
+.menu-btn{display:none;position:relative;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;width:40px;height:40px;align-items:center;justify-content:center;cursor:pointer;color:var(--text);flex-shrink:0;padding:0;}
+.menu-btn svg{width:20px;height:20px;}
+.menu-dot{display:none;position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:100px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center;padding:0 4px;}
+.menu-dot.show{display:block;}
+.sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:45;}
+@media(max-width:768px){
+  .menu-btn{display:flex;}
+  .sidebar-backdrop.show{display:block;}
+  .topbar{padding:12px 16px;gap:12px;}
+  .topbar-who{display:none;}
+  .request-strip{padding:10px 16px;}
+}
 </style>
 </head>
 <body>
@@ -453,6 +486,7 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
       <div class="nav-item" data-panel="agents">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.5"/><circle cx="15" cy="14" r="1.5"/><path d="M2 13v3"/><path d="M22 13v3"/></svg>
         Agents
+        <span class="nav-badge ask" id="agents-request-count" style="display:none;" title="Agents asking for an emergency override">0</span>
       </div>
       <div class="nav-item" data-panel="refunds">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
@@ -470,7 +504,7 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.1</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.2</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -485,17 +519,26 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
 
   <!-- MAIN CONTENT -->
   <div class="main">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" data-action="closeSidebar"></div>
     <div class="topbar">
+      <button class="menu-btn" data-action="toggleSidebar" id="menu-btn" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        <span class="menu-dot" id="menu-request-dot"></span>
+      </button>
       <div class="topbar-title" id="topbar-title">Dashboard</div>
       <div style="margin-left:auto;display:flex;align-items:center;gap:12px;">
         <button class="hover-blue" data-goto="profile" style="display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:8px 14px;cursor:pointer;transition:all .2s;">
           <div id="topbar-avatar" style="width:30px;height:30px;border-radius:8px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:#fff;overflow:hidden;flex-shrink:0;">?</div>
-          <div style="text-align:left;">
+          <div style="text-align:left;" class="topbar-who">
             <div id="topbar-name" style="font-size:13px;font-weight:600;color:var(--text);line-height:1.2;"></div>
             <div id="topbar-email-short" style="font-size:11px;color:var(--text-muted);line-height:1.2;"></div>
           </div>
         </button>
       </div>
+    </div>
+    <div class="request-strip" id="request-strip" role="status">
+      <span class="rs-text" id="request-strip-text"></span>
+      <button class="app-btn app-btn-primary app-btn-sm" data-action="reviewRequests">Review</button>
     </div>
 
     <div class="content">
@@ -975,6 +1018,7 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
               <select id="agents-recent-kind" style="width:150px;padding:9px 12px;font-size:13px;" aria-label="Show">
                 <option value="payment">Payments</option>
                 <option value="decline">Declines</option>
+                <option value="alert">Alerts &amp; requests</option>
                 <option value="">All</option>
               </select>
             </div>
@@ -1006,14 +1050,20 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
             </div>
             <div class="fhint" id="ad-pause-note" style="margin:-8px 0 16px;"></div>
             <div class="override-banner" id="ad-override-banner" style="display:none;margin:0 0 16px;"></div>
+            <div class="request-banner" id="ad-request-banner" style="display:none;margin:0 0 16px;"></div>
+            <div class="lowbudget-note" id="ad-lowbudget" style="display:none;margin:0 0 16px;"></div>
 
             <div class="secret-label">Agent Wallet Address</div>
             <div class="secret-value"><span class="secret-text" id="ad-wallet"></span><button class="copy-btn" data-action="copyEl" data-arg="ad-wallet">Copy</button></div>
             <div class="fhint" id="ad-wallet-note" style="margin-top:6px;line-height:1.6;"></div>
 
             <div class="section-label">Spent in the Last 24 Hours</div>
-            <div class="spend-line"><span id="ad-spent"></span><span id="ad-remaining" style="color:var(--text-muted);"></span></div>
+            <div class="spend-line"><span><span class="spend-label">24-hour budget</span><span id="ad-spent"></span></span><span id="ad-remaining" style="color:var(--text-muted);"></span></div>
             <div class="spend-bar"><div class="spend-fill" id="ad-spend-fill"></div></div>
+            <div id="ad-ov-spend" style="display:none;margin-top:12px;">
+              <div class="spend-line"><span><span class="spend-label ov">Override extra</span><span id="ad-ov-used"></span></span><span id="ad-ov-left" style="color:var(--text-muted);"></span></div>
+              <div class="spend-bar"><div class="spend-fill ov" id="ad-ov-fill"></div></div>
+            </div>
             <div class="fhint">A rolling window, not a calendar day: each payment counts for 24 hours after it is made.</div>
           </div>
 
@@ -1044,10 +1094,22 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
               </div>
             </div>
             <div id="ad-override-confirm" style="display:none;">
+              <div class="fg" id="ao-request-duration-row" style="display:none;max-width:280px;"><label for="ao-request-duration">For How Long *</label>
+                <select id="ao-request-duration">
+                  <option value="15">15 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="60" selected>1 hour</option>
+                  <option value="120">2 hours</option>
+                  <option value="240">4 hours</option>
+                  <option value="480">8 hours</option>
+                  <option value="720">12 hours</option>
+                  <option value="1440">24 hours</option>
+                </select>
+              </div>
               <div class="override-summary" id="ao-summary"></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="app-btn app-btn-primary" data-action="grantOverride" id="ao-grant-btn">Grant Override</button>
-                <button class="app-btn app-btn-ghost" data-action="backOverrideForm">Back</button>
+                <button class="app-btn app-btn-primary" data-action="grantOverride" id="ao-grant-btn" style="min-height:42px;">Grant Override</button>
+                <button class="app-btn app-btn-ghost" data-action="backOverrideForm" id="ao-back-btn" style="min-height:42px;">Back</button>
               </div>
             </div>
           </div>
@@ -1061,6 +1123,7 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
               <div class="fg"><label for="ad-cap">Per-Payment Cap (USD) *</label><input type="number" id="ad-cap" min="0.01" max="10000" step="0.01"><div class="fhint">The most it may pay in one payment</div></div>
               <div class="fg"><label for="ad-budget">Budget for the Last 24 Hours (USD) *</label><input type="number" id="ad-budget" min="0.01" max="10000" step="0.01"><div class="fhint">The most it may pay in any 24 hours (rolling)</div></div>
             </div>
+            <div class="fg"><label for="ad-max-request">Largest Override Request (USD)</label><input type="number" id="ad-max-request" min="0" max="10000" step="0.01" placeholder="0"><div class="fhint">The most this agent may ask you for when its budget will not cover a charge. Asking grants nothing: it gets the extra only if you approve. 0 means it cannot ask.</div></div>
             <div class="secret-label" style="margin:4px 0 8px;">Allowed Device Types</div>
             <div class="type-checks" id="ad-types"></div>
             <div class="fg"><label for="ad-ids">Only These Device IDs</label><input type="text" id="ad-ids" maxlength="3000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Optional, e.g. TSE-PAD-001"><div class="fhint">Leave blank to allow every device of the ticked types. Up to 50, separated by commas.</div></div>
@@ -1089,6 +1152,7 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
                   <option value="payment">Payments</option>
                   <option value="decline">Declines</option>
                   <option value="override">Overrides</option>
+                  <option value="alert">Alerts &amp; requests</option>
                 </select>
                 <button class="app-btn app-btn-outline" data-action="refreshAgentActivity">Refresh</button>
               </div>
@@ -1379,6 +1443,8 @@ const state = {
   agents: { list: [], summary: null, payment: null, loaded: false, seq: 0, recentSeq: 0, challenge: null, detail: null, act: { page: 1, seq: 0 } }, // reset by resetAgents()
 };
 let overrideTimer = null; // re-reads agents when an emergency override's time is up
+let requestTimer = null;  // asks every 30 seconds whether an agent is waiting for an answer
+let openRequests = [];    // the open override requests across the signed-in owner's agents
 
 // ===== BACKEND CALLS =====
 class ApiError extends Error {
@@ -1538,12 +1604,16 @@ onAuthStateChanged(auth, (u) => {
   refreshDevices();
   loadProfile();
   checkNetworkStatus();
+  pollRequests();
+  // A push notification links here with #agents: go straight to the Agents panel.
+  if (location.hash === '#agents') switchPanel('agents');
 });
 
 // ===== NAVIGATION =====
 const PANEL_TITLES = { dashboard: 'Dashboard', mydevices: 'My Devices', register: 'Register Device', prices: 'Manage Prices', lookup: 'Device Lookup', payments: 'Payments Received', agents: 'Agents', refunds: 'Refunds', delete: 'Delete Device', profile: 'My Profile' };
 function switchPanel(panel, { load = true } = {}) {
   if (!PANEL_TITLES[panel]) return;
+  closeSidebar();
   $$('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.panel === panel));
   $$('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + panel));
   $('topbar-title').textContent = PANEL_TITLES[panel];
@@ -1554,6 +1624,19 @@ function switchPanel(panel, { load = true } = {}) {
   if (panel === 'refunds') loadRefunds();
   if (panel === 'profile') loadProfile();
   if (panel === 'dashboard') checkNetworkStatus();
+}
+
+// On a phone the sidebar is off-screen; the menu button in the top bar opens it.
+function toggleSidebar() {
+  const open = !$('sidebar').classList.contains('open');
+  $('sidebar').classList.toggle('open', open);
+  $('sidebar-backdrop').classList.toggle('show', open);
+  $('menu-btn').setAttribute('aria-expanded', String(open));
+}
+function closeSidebar() {
+  $('sidebar').classList.remove('open');
+  $('sidebar-backdrop').classList.remove('show');
+  $('menu-btn').setAttribute('aria-expanded', 'false');
 }
 
 // ===== MY DEVICES =====
@@ -2674,7 +2757,19 @@ function readAgentForm(prefix) {
   if (cap.value > budget.value) return { error: 'The per-payment cap cannot be more than the budget for the last 24 hours', field: prefix + '-cap' };
   const ids = parseDeviceIds($(prefix + '-ids').value);
   if (ids.error) return { error: ids.error, field: prefix + '-ids' };
-  return { value: { name, perPaymentCapUsd: cap.value, dailyBudgetUsd: budget.value, allowlist: { deviceTypes: checkedTypes(prefix + '-types'), deviceIds: ids.value } } };
+  const value = { name, perPaymentCapUsd: cap.value, dailyBudgetUsd: budget.value, allowlist: { deviceTypes: checkedTypes(prefix + '-types'), deviceIds: ids.value } };
+  if (prefix === 'ad') {
+    // The most the agent may ask for in one override request. Blank or 0: it cannot ask.
+    const raw = String($('ad-max-request').value ?? '').trim();
+    if ($('ad-max-request').validity && $('ad-max-request').validity.badInput) return { error: 'Largest override request must be a number (0 so the agent cannot ask)', field: 'ad-max-request' };
+    if (raw === '' || Number(raw) === 0) value.maxOverrideRequestUsd = 0;
+    else {
+      const most = usdField(raw, 'Largest override request');
+      if (most.error) return { error: most.error + ' (or 0 so the agent cannot ask)', field: 'ad-max-request' };
+      value.maxOverrideRequestUsd = most.value;
+    }
+  }
+  return { value };
 }
 function formFail(alertId, problem) {
   fail(alertId, problem.error);
@@ -2701,6 +2796,8 @@ const TOKEN_NOTE = "This is the only time it is shown: TSE-X keeps only a finger
 function resetAgents() {
   state.agents = { list: [], summary: null, payment: null, loaded: false, seq: 0, recentSeq: 0, challenge: null, detail: null, act: { page: 1, seq: 0 }, overrideDraft: null };
   clearTimeout(overrideTimer);
+  clearTimeout(requestTimer);
+  setOpenRequests([]);
   hideOverrideForm();
   dismissAgentToken();
   $('agent-create-card').style.display = 'none';
@@ -2728,32 +2825,70 @@ function agentTableMessage(tbodyId, cols, text, { error = false } = {}) {
   tr.appendChild(td);
   $(tbodyId).replaceChildren(tr);
 }
-// "spent of the budget", saying so when override payments push the total past the budget.
-function spentOfText(a) {
-  const spent = a.spend && typeof a.spend.spentUsd === 'number' ? a.spend.spentUsd : 0;
-  const base = `${usd(spent, 2)} spent of ${usdOrDash(a.dailyBudgetUsd)}`;
-  if (a.override) return `${base} + ${usdOrDash(a.override.extraUsd)} override extra`;
-  return spent > (Number(a.dailyBudgetUsd) || 0) + 0.005 ? `${base} (override payments included)` : base;
+// Two lines, each with its own bar. "24-hour budget" is what the agent spent against its own budget:
+// payments made from an emergency override's extra amount are not in it, so that bar never fills up
+// (or turns red) because of override spending. "Override extra" shows only while an override is active.
+function baseSpentOf(a) {
+  const s = a.spend || {};
+  const budget = Number(a.dailyBudgetUsd) || 0;
+  if (typeof s.baseSpentUsd === 'number') return s.baseSpentUsd;
+  if (typeof s.baseRemainingUsd === 'number') return Math.max(0, Math.round((budget - s.baseRemainingUsd) * 100) / 100);
+  return Math.min(Number(s.spentUsd) || 0, budget);
 }
+function baseLeftOf(a) {
+  const s = a.spend || {};
+  if (typeof s.baseRemainingUsd === 'number') return s.baseRemainingUsd;
+  return Math.max(0, Math.round(((Number(a.dailyBudgetUsd) || 0) - baseSpentOf(a)) * 100) / 100);
+}
+const spentOfText = (a) => `${usd(baseSpentOf(a), 2)} spent of ${usdOrDash(a.dailyBudgetUsd)}`;
 function spendPercent(a) {
   const budget = Number(a.dailyBudgetUsd) || 0;
-  const spent = Number(a.spend && a.spend.spentUsd) || 0;
-  return budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+  return budget > 0 ? Math.min(100, Math.round((baseSpentOf(a) / budget) * 100)) : 0;
 }
+function overridePercent(ov) {
+  const extra = Number(ov && ov.extraUsd) || 0;
+  const left = Number(ov && ov.extraRemainingUsd) || 0;
+  return extra > 0 ? Math.min(100, Math.max(0, Math.round(((extra - left) / extra) * 100))) : 0;
+}
+const overrideUsedText = (ov) => `${usd(Math.max(0, (Number(ov.extraUsd) || 0) - (Number(ov.extraRemainingUsd) || 0)), 2)} used of ${usdOrDash(ov.extraUsd)}`;
 const spendClass = (pct) => (pct >= 100 ? 'spend-fill full' : pct >= 80 ? 'spend-fill high' : 'spend-fill');
+const openRequestOf = (a) => (a && a.requests && a.requests.open && typeof a.requests.open.id === 'string' ? a.requests.open : null);
+const timeOnly = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '—' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+// The agent asks for extra budget. Approve opens the same confirmation as a manual override.
+function requestBannerInner(a, r) {
+  const battery = typeof r.batteryPct === 'number' ? `Battery ${r.batteryPct}%` : 'Battery level not given';
+  return `<div><strong>Asks for ${esc(usdOrDash(r.amountUsd))} extra.</strong> ${esc(battery)}${r.deviceId ? ` · to pay ${esc(r.deviceId)}` : ''}</div>
+    <div class="rb-meta">${r.reason ? `“${esc(r.reason)}” · ` : ''}answer by ${esc(timeOnly(r.expiresAt))}${a.paused === true ? ' · this agent is paused, so it pays nothing until you resume it' : ''}${a.override ? ' · end the active override before approving' : ''}</div>
+    <div class="rb-actions">
+      <button class="app-btn app-btn-primary" data-action="approveRequest" data-arg="${esc(r.id)}">Approve</button>
+      <button class="app-btn app-btn-outline" data-action="denyRequest" data-arg="${esc(r.id)}">Deny</button>
+    </div>`;
+}
+function lowBudgetText(b) {
+  const parts = [`Budget low: ${usdOrDash(b.remainingUsd)} left`];
+  if (typeof b.neededUsd === 'number') parts.push(`its next charge costs ${usd(b.neededUsd, 2)}`);
+  if (typeof b.batteryPct === 'number') parts.push(`battery ${b.batteryPct}%`);
+  return `${parts.join(', ')} (reported ${timeOnly(b.at)}).`;
+}
 function agentCardHtml(a) {
   const paused = a.paused === true;
   const pct = spendPercent(a);
+  const ov = a.override;
+  const req = openRequestOf(a);
   return `<div class="agent-card${paused ? ' paused' : ''}" data-agent-id="${esc(a.id)}">
     <div class="agent-card-head">
       <div class="agent-card-name">${esc(a.name)}</div>
       <span class="agent-status ${paused ? 'paused' : 'active'}">${paused ? 'Paused' : 'Active'}</span>
     </div>
     <div class="agent-wallet" title="${esc(a.walletAddress)}">${esc(shortWallet(a.walletAddress))}</div>
-    <div class="agent-card-spend">${esc(spentOfText(a))} in the last 24 hours</div>
+    <div class="spend-row"><span class="spend-label">24-hour budget</span><span>${esc(spentOfText(a))}</span></div>
     <div class="spend-bar"><div class="${spendClass(pct)}" style="width:${pct}%;"></div></div>
+    ${ov ? `<div class="spend-row ov"><span class="spend-label">Override extra</span><span>${esc(overrideUsedText(ov))} · ends ${esc(whenText(ov.expiresAt))}</span></div>
+    <div class="spend-bar"><div class="spend-fill ov" style="width:${overridePercent(ov)}%;"></div></div>` : ''}
     <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">Per-payment cap ${esc(usdOrDash(a.perPaymentCapUsd))}</div>
-    ${a.override ? `<div class="override-banner">${overrideBannerInner(a.override, { paused })}</div>` : ''}
+    ${req ? `<div class="request-banner">${requestBannerInner(a, req)}</div>` : ''}
+    ${!req && a.budgetLow ? `<div class="lowbudget-note">${esc(lowBudgetText(a.budgetLow))}</div>` : ''}
+    ${ov ? `<div class="override-banner">${overrideBannerInner(ov, { paused })}</div>` : ''}
     <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;">
       <button class="app-btn app-btn-outline app-btn-sm" style="flex:1;justify-content:center;" data-action="openAgent" data-arg="activity">Activity</button>
       <button class="app-btn app-btn-outline app-btn-sm" style="flex:1;justify-content:center;" data-action="openAgent" data-arg="settings">Settings</button>
@@ -2791,6 +2926,7 @@ async function loadAgents() {
     state.agents.payment = data.payment || null;
     state.agents.max = Number(data.maxAgents) || 20;
     state.agents.loaded = true;
+    setOpenRequests(state.agents.list.filter(openRequestOf).map((a) => ({ agentId: a.id, agentName: a.name, ...openRequestOf(a) })));
     note.replaceChildren();
     if (state.agents.list.length >= state.agents.max) note.textContent = `You have ${state.agents.list.length} agents, the most an account can have. Delete one to create another.`;
   } catch (e) {
@@ -2820,8 +2956,22 @@ function overrideEventRowHtml(e, { showAgent }) {
     <td><div style="font-weight:600;">${esc(OVERRIDE_EVENTS[e.event] || 'Override')}</div><div class="act-detail">${esc(extra)}</div></td>
   </tr>`;
 }
+const ALERT_EVENTS = { budget_low: 'Budget low', override_request: 'Asked for an override', request_approved: 'Request approved', request_denied: 'Request denied', request_expired: 'Request expired' };
+function alertEventRowHtml(e, { showAgent }) {
+  const when = payWhen(e.time);
+  const isRequest = e.event !== 'budget_low';
+  return `<tr>
+    <td style="white-space:nowrap;"><div>${esc(when.date)}</div><div style="font-size:11px;color:var(--text-muted);">${esc(when.time)}</div></td>
+    ${showAgent ? `<td>${esc(e.agentName || '—')}</td>` : ''}
+    <td>${e.deviceId ? `<div class="mono" style="color:var(--blue);">${esc(e.deviceId)}</div>` : '<span style="color:var(--text-muted);">—</span>'}</td>
+    <td><span class="result-alert">${isRequest ? 'Request' : 'Alert'}</span></td>
+    <td class="r mono" style="font-weight:700;color:var(--text-muted);">${esc(usdOrDash(e.amountUsd))}</td>
+    <td><div style="font-weight:600;">${esc(ALERT_EVENTS[e.event] || 'Alert')}</div>${e.message ? `<div class="act-detail">${esc(e.message)}</div>` : ''}</td>
+  </tr>`;
+}
 function agentActRowHtml(e, { showAgent }) {
   if (e.kind === 'override') return overrideEventRowHtml(e, { showAgent });
+  if (e.kind === 'alert') return alertEventRowHtml(e, { showAgent });
   const when = payWhen(e.time);
   const paid = e.kind === 'payment';
   const url = paid ? agentTxUrl(e.txSignature, e.network) : null;
@@ -2861,7 +3011,7 @@ async function loadRecentAgentActivity() {
     const data = await api('/vendor/agents/activity?' + params.toString());
     if (stale()) return;
     const rows = Array.isArray(data.activity) ? data.activity : [];
-    if (!rows.length) return agentTableMessage('agents-recent-tbody', 6, kind === 'payment' ? 'No agent payments yet.' : kind === 'decline' ? 'No declined payments.' : 'No agent activity yet.');
+    if (!rows.length) return agentTableMessage('agents-recent-tbody', 6, kind === 'payment' ? 'No agent payments yet.' : kind === 'decline' ? 'No declined payments.' : kind === 'alert' ? 'No alerts or requests from your agents.' : 'No agent activity yet.');
     $('agents-recent-tbody').innerHTML = rows.map((e) => agentActRowHtml(e, { showAgent: true })).join('');
   } catch (e) {
     if (stale() || e.code === 'account_blocked') return;
@@ -2985,7 +3135,16 @@ function renderAgentDetail(a, { fillForm = true } = {}) {
   else { banner.replaceChildren(); banner.style.display = 'none'; }
   $('ad-override-btn').disabled = !!a.override;
   $('ad-override-btn').title = a.override ? 'An emergency override is already active. End it to grant a new one.' : '';
-  if (a.override) hideOverrideForm();
+  if (a.override && !(state.agents.overrideDraft && state.agents.overrideDraft.requestId)) hideOverrideForm();
+  const req = openRequestOf(a);
+  const reqBanner = $('ad-request-banner');
+  if (req) { reqBanner.innerHTML = requestBannerInner(a, req); reqBanner.style.display = 'block'; }
+  else { reqBanner.replaceChildren(); reqBanner.style.display = 'none'; }
+  // A confirmation that was open for a request that is gone (answered elsewhere, or expired) closes.
+  if (state.agents.overrideDraft && state.agents.overrideDraft.requestId && (!req || req.id !== state.agents.overrideDraft.requestId)) hideOverrideForm();
+  const low = $('ad-lowbudget');
+  if (!req && a.budgetLow) { low.textContent = lowBudgetText(a.budgetLow); low.style.display = 'block'; }
+  else { low.textContent = ''; low.style.display = 'none'; }
   $('ad-pause-note').textContent = paused
     ? 'Paused: the network declines every payment this agent tries until you resume it.'
     : 'Pause is the network switch: while paused, the network declines every payment this agent tries.';
@@ -2995,12 +3154,17 @@ function renderAgentDetail(a, { fillForm = true } = {}) {
   const spend = a.spend || {};
   const pct = spendPercent(a);
   $('ad-spent').textContent = spentOfText(a);
-  $('ad-remaining').textContent = a.override
-    ? `${usd(spend.remainingUsd, 2)} left, override extra included`
-    : `${usd(spend.remainingUsd, 2)} left`;
+  $('ad-remaining').textContent = `${usd(baseLeftOf(a), 2)} left`;
   const fill = $('ad-spend-fill');
   fill.className = spendClass(pct);
   fill.style.width = pct + '%';
+  // The override's extra amount has its own line and bar, shown only while an override is active.
+  $('ad-ov-spend').style.display = a.override ? 'block' : 'none';
+  if (a.override) {
+    $('ad-ov-used').textContent = overrideUsedText(a.override);
+    $('ad-ov-left').textContent = `${usdOrDash(a.override.extraRemainingUsd)} left · ends ${whenText(a.override.expiresAt)}`;
+    $('ad-ov-fill').style.width = overridePercent(a.override) + '%';
+  }
   const tokenWhen = a.tokenCreatedAt ? new Date(a.tokenCreatedAt) : null;
   $('ad-token-note').textContent = (tokenWhen && !Number.isNaN(tokenWhen.getTime()) ? `The current token was made on ${tokenWhen.toLocaleString()}. ` : '')
     + 'A new token replaces it at once: the old one stops working, and the agent cannot read its limits until you give it the new one.';
@@ -3008,6 +3172,7 @@ function renderAgentDetail(a, { fillForm = true } = {}) {
     $('ad-edit-name').value = a.name || '';
     $('ad-cap').value = typeof a.perPaymentCapUsd === 'number' ? a.perPaymentCapUsd.toFixed(2) : '';
     $('ad-budget').value = typeof a.dailyBudgetUsd === 'number' ? a.dailyBudgetUsd.toFixed(2) : '';
+    $('ad-max-request').value = typeof a.maxOverrideRequestUsd === 'number' ? a.maxOverrideRequestUsd.toFixed(2) : '0.00';
     setTypeChecks('ad-types', a.allowlist && a.allowlist.deviceTypes);
     $('ad-ids').value = (a.allowlist && Array.isArray(a.allowlist.deviceIds) ? a.allowlist.deviceIds : []).join(', ');
   }
@@ -3145,7 +3310,9 @@ function overrideBannerInner(ov, { paused = false } = {}) {
 // When an override's time is up, read the agents again so the banner goes away on its own.
 function scheduleOverrideRefresh() {
   clearTimeout(overrideTimer);
-  const ends = [...state.agents.list, state.agents.detail].filter((a) => a && a.override).map((a) => Date.parse(a.override.expiresAt)).filter(Number.isFinite);
+  const ends = [...state.agents.list, state.agents.detail].filter(Boolean)
+    .flatMap((a) => [a.override && a.override.expiresAt, openRequestOf(a) && openRequestOf(a).expiresAt])
+    .filter(Boolean).map((t) => Date.parse(t)).filter(Number.isFinite);
   if (!ends.length) return;
   const wait = Math.min(Math.max(1000, Math.min(...ends) - Date.now() + 1500), 2 ** 31 - 1);
   overrideTimer = setTimeout(refreshAfterOverrideChange, wait);
@@ -3202,16 +3369,10 @@ function readOverrideForm(a) {
   return { value: { extraUsd: extra.value, perPaymentCapUsd: cap, durationMinutes: minutes } };
 }
 // The confirmation states exactly what the agent will be able to spend, and until when.
-function reviewOverride() {
-  const a = state.agents.detail;
-  if (!a || !state.user) return;
-  hideAlert('ad-override-alert');
-  const form = readOverrideForm(a);
-  if (form.error) return formFail('ad-override-alert', form);
-  const v = form.value;
+// It is the same for a manual override and for approving an agent's request.
+function overrideSummaryLines(a, v) {
   const until = new Date(Date.now() + v.durationMinutes * 60 * 1000);
-  const spend = a.spend || {};
-  const baseLeft = typeof spend.baseRemainingUsd === 'number' ? spend.baseRemainingUsd : (Number(spend.remainingUsd) || 0);
+  const baseLeft = baseLeftOf(a);
   const cap = v.perPaymentCapUsd ?? a.perPaymentCapUsd;
   const total = Math.round((baseLeft + v.extraUsd) * 100) / 100;
   const lines = [
@@ -3220,13 +3381,29 @@ function reviewOverride() {
     `The override ends by itself at that time or once the extra amount is used, whichever comes first. Then the normal limits apply again: ${usd(a.perPaymentCapUsd, 2)} per payment and ${usd(a.dailyBudgetUsd, 2)} in any 24 hours. You can end it sooner with End now.`,
   ];
   if (a.paused) lines.push('This agent is paused. It pays nothing while paused, override or not, until you resume it.');
-  const box = $('ao-summary');
-  box.replaceChildren(...lines.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
-  state.agents.overrideDraft = { agentId: a.id, value: v };
+  return lines;
+}
+function showOverrideConfirm(a, v, { request = null } = {}) {
+  const lines = overrideSummaryLines(a, v);
+  if (request) lines.unshift(`"${a.name}" asked for ${usd(request.amountUsd, 2)} extra${typeof request.batteryPct === 'number' ? ` at ${request.batteryPct}% battery` : ''}${request.deviceId ? `, to pay ${request.deviceId}` : ''}. Approving grants exactly that amount.`);
+  $('ao-summary').replaceChildren(...lines.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
+  state.agents.overrideDraft = { agentId: a.id, value: v, requestId: request ? request.id : null, request };
+  $('ao-request-duration-row').style.display = request ? 'block' : 'none';
+  $('ao-grant-btn').textContent = request ? 'Approve and Grant' : 'Grant Override';
+  $('ao-back-btn').textContent = request ? 'Cancel' : 'Back';
   $('ad-override-form').style.display = 'none';
   $('ad-override-confirm').style.display = 'block';
 }
+function reviewOverride() {
+  const a = state.agents.detail;
+  if (!a || !state.user) return;
+  hideAlert('ad-override-alert');
+  const form = readOverrideForm(a);
+  if (form.error) return formFail('ad-override-alert', form);
+  showOverrideConfirm(a, form.value);
+}
 function backOverrideForm() {
+  if (state.agents.overrideDraft && state.agents.overrideDraft.requestId) return hideOverrideForm(); // a request's amount is not editable
   state.agents.overrideDraft = null;
   $('ad-override-confirm').style.display = 'none';
   $('ad-override-form').style.display = 'block';
@@ -3236,23 +3413,126 @@ async function grantOverride(btn) {
   const draft = state.agents.overrideDraft;
   if (!a || !draft || draft.agentId !== a.id || !state.user) return;
   const session = state.session;
-  const done = busy(btn, 'Granting...');
+  const done = busy(btn, draft.requestId ? 'Approving...' : 'Granting...');
   try {
-    const data = await api('/vendor/agents/' + enc(a.id) + '/override', { method: 'POST', body: draft.value });
+    const data = draft.requestId
+      ? await api('/vendor/agents/' + enc(a.id) + '/requests/' + enc(draft.requestId) + '/approve', { method: 'POST', body: { durationMinutes: draft.value.durationMinutes } })
+      : await api('/vendor/agents/' + enc(a.id) + '/override', { method: 'POST', body: draft.value });
     if (session !== state.session) return;
     done();
     hideOverrideForm();
     mergeAgent(data.agent);
     if (state.agents.detail && state.agents.detail.id === a.id) renderAgentDetail(data.agent, { fillForm: false });
     const ov = data.override || {};
-    toast(`Emergency override granted until ${whenText(ov.expiresAt)}`, 'success');
+    toast(draft.requestId ? `Request approved: ${usdOrDash(ov.extraUsd)} extra until ${whenText(ov.expiresAt)}` : `Emergency override granted until ${whenText(ov.expiresAt)}`, 'success');
     loadAgentActivity(1);
+    if (draft.requestId) pollRequests();
   } catch (e) {
     done();
     if (session !== state.session || e.code === 'account_blocked') return;
-    if (e.code === 'override_active') { hideOverrideForm(); refreshAfterOverrideChange(); }
-    fail(e.code === 'override_active' ? 'agent-detail-alert' : 'ad-override-alert', e.message);
+    const gone = ['request_not_found', 'request_expired', 'request_approved', 'request_denied'].includes(e.code);
+    if (e.code === 'override_active' || gone) { hideOverrideForm(); refreshAfterOverrideChange(); pollRequests(); }
+    fail(e.code === 'override_active' || gone ? 'agent-detail-alert' : 'ad-override-alert', e.message);
   }
+}
+
+// ---- the agent's override requests ----
+// Approve: opens the agent (if it is not open already) and shows the override confirmation with
+// the requested amount filled in. Nothing is granted until Approve and Grant is pressed there.
+async function approveRequest(target, requestId) {
+  const id = agentIdOf(target) || (state.agents.detail && state.agents.detail.id);
+  if (!id || !state.user) return;
+  if (!state.agents.detail || state.agents.detail.id !== id) await openAgent(target, 'request');
+  const a = state.agents.detail;
+  if (!a || a.id !== id) return;
+  const req = openRequestOf(a);
+  if (!req || (requestId && req.id !== requestId)) { refreshAfterOverrideChange(); return toast('That request is no longer open.', 'error'); }
+  if (a.override) return fail('agent-detail-alert', 'This agent already has an emergency override. End it first (End now), then approve the request.');
+  hideAlert('agent-detail-alert');
+  hideAlert('ad-override-alert');
+  $('ao-request-duration').value = '60';
+  showOverrideConfirm(a, { extraUsd: req.amountUsd, perPaymentCapUsd: null, durationMinutes: 60 }, { request: req });
+  $('ad-override-card').style.display = 'block';
+  $('ad-override-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function requestDurationChanged() {
+  const a = state.agents.detail;
+  const draft = state.agents.overrideDraft;
+  if (!a || !draft || !draft.requestId) return;
+  const minutes = Number($('ao-request-duration').value);
+  if (!OVERRIDE_DURATIONS.includes(minutes)) return;
+  showOverrideConfirm(a, { ...draft.value, durationMinutes: minutes }, { request: draft.request });
+}
+async function denyRequest(target, requestId) {
+  const id = agentIdOf(target) || (state.agents.detail && state.agents.detail.id);
+  const a = state.agents.list.find((x) => x.id === id) || state.agents.detail;
+  const req = openRequestOf(a);
+  if (!id || !a || !req || !state.user) return;
+  if (!confirm(`Deny the request from "${a.name}" for ${usd(req.amountUsd, 2)} extra?\n\nNothing is granted. Its limits stay as they are.`)) return;
+  const session = state.session;
+  const done = busy(target, 'Denying...');
+  try {
+    const data = await api('/vendor/agents/' + enc(id) + '/requests/' + enc(requestId || req.id) + '/deny', { method: 'POST' });
+    if (session !== state.session) return;
+    mergeAgent(data.agent);
+    if (state.agents.detail && state.agents.detail.id === id) { renderAgentDetail(data.agent, { fillForm: false }); loadAgentActivity(1); }
+    else renderAgents();
+    hideAlert('agent-detail-alert');
+    toast('Request denied. Nothing was granted.', 'success');
+  } catch (e) {
+    if (session !== state.session || e.code === 'account_blocked') return;
+    refreshAfterOverrideChange();
+    toast((['request_not_found', 'request_expired', 'request_approved', 'request_denied'].includes(e.code) ? '' : 'Could not deny the request: ') + e.message, 'error');
+  } finally { if (target.isConnected) done(); pollRequests(); }
+}
+// The badge on the Agents item, the dot on the phone's menu button and the strip under the top bar.
+function setOpenRequests(list) {
+  openRequests = Array.isArray(list) ? list : [];
+  const n = openRequests.length;
+  const badge = $('agents-request-count');
+  badge.textContent = String(n);
+  badge.style.display = n ? '' : 'none';
+  const dot = $('menu-request-dot');
+  dot.textContent = n ? String(n) : '';
+  dot.classList.toggle('show', n > 0);
+  const strip = $('request-strip');
+  strip.classList.toggle('show', n > 0);
+  if (n === 1) {
+    const r = openRequests[0];
+    $('request-strip-text').textContent = `"${r.agentName || 'An agent'}" asks for ${usdOrDash(r.amountUsd)} extra${typeof r.batteryPct === 'number' ? ` (battery ${r.batteryPct}%)` : ''}. Answer by ${timeOnly(r.expiresAt)}.`;
+  } else $('request-strip-text').textContent = n ? `${n} agents are asking for extra budget.` : '';
+}
+// Every 30 seconds while signed in: is an agent waiting for an answer? Cheap (one small list).
+async function pollRequests() {
+  clearTimeout(requestTimer);
+  if (!state.user) return;
+  const session = state.session;
+  const before = openRequests.map((r) => r.id).join();
+  try {
+    const data = await api('/vendor/agents/requests');
+    if (session !== state.session) return;
+    setOpenRequests((Array.isArray(data.requests) ? data.requests : []).filter((r) => r && AGENT_ID_RE.test(r.agentId) && typeof r.id === 'string'));
+    // Something changed (a new request, or one answered or expired elsewhere): refresh what is on screen.
+    if (openRequests.map((r) => r.id).join() !== before && $('panel-agents').classList.contains('active')) {
+      if (state.agents.detail) refreshAfterOverrideChange(); else loadAgents();
+    }
+  } catch { /* the next poll tries again */ }
+  if (session === state.session && state.user) requestTimer = setTimeout(pollRequests, 30000);
+}
+// The strip's button: one request opens that agent's confirmation; several open the Agents list.
+async function reviewRequests() {
+  if (!state.user || !openRequests.length) return;
+  const only = openRequests.length === 1 ? openRequests[0] : null;
+  if (state.agents.detail && (!only || state.agents.detail.id !== only.agentId)) { state.agents.detail = null; showAgentView('list'); }
+  switchPanel('agents', { load: false });
+  if (!only) return loadAgents();
+  if (!state.agents.detail) {
+    await loadAgents();
+    const card = [...$$('#agents-grid .agent-card')].find((c) => c.dataset.agentId === only.agentId);
+    if (!card) return;
+    return approveRequest(card, only.id);
+  }
+  return approveRequest($('ad-request-banner'), only.id);
 }
 async function endOverride(target) {
   const id = agentIdOf(target) || (state.agents.detail && state.agents.detail.id);
@@ -3267,6 +3547,7 @@ async function endOverride(target) {
     mergeAgent(data.agent);
     if (state.agents.detail && state.agents.detail.id === id) { renderAgentDetail(data.agent, { fillForm: false }); loadAgentActivity(1); }
     else renderAgents();
+    hideAlert('agent-detail-alert');
     toast('Emergency override ended. The normal limits apply again.', 'success');
   } catch (e) {
     if (session !== state.session || e.code === 'account_blocked') return;
@@ -3426,6 +3707,7 @@ const ACTIONS = {
   loadAgents, showCreateAgent, cancelCreateAgent, getAgentChallenge, createAgent, dismissAgentToken,
   openAgent, closeAgent, saveAgentSettings, toggleAgentPause, rotateAgentToken, deleteAgent,
   showOverrideForm, cancelOverrideForm, reviewOverride, backOverrideForm, grantOverride, endOverride,
+  approveRequest, denyRequest, reviewRequests, toggleSidebar, closeSidebar,
   showLedger, exportDevnetCSV,
   devpayRefresh: () => loadDevnetPayments(1),
   devpayPrev: () => loadDevnetPayments(state.devpay.page - 1),
@@ -3454,6 +3736,7 @@ $('agents-recent-kind').addEventListener('change', loadRecentAgentActivity);
 $('ad-kind').addEventListener('change', () => loadAgentActivity(1));
 $('devpay-filter-device').addEventListener('change', () => loadDevnetPayments(1));
 ['ao-extra', 'ao-cap', 'ao-duration'].forEach((id) => $(id).addEventListener('input', () => { if (state.agents.overrideDraft) backOverrideForm(); }));
+$('ao-request-duration').addEventListener('change', requestDurationChanged);
 fillTypeChecks('ac-types');
 fillTypeChecks('ad-types');
 ['mgr-deviceId', 'mgr-secret'].forEach((id) => $(id).addEventListener('input', onManagedInputChanged));
