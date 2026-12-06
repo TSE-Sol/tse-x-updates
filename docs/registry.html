@@ -355,6 +355,44 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
 .request-strip.show{display:flex;}
 .request-strip .rs-text{flex:1;min-width:180px;overflow-wrap:anywhere;}
 .result-alert{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--orange);white-space:nowrap;}
+/* One agent request on its own: opened from the link in a push, on a phone. Nothing else is on screen. */
+#approve-screen{display:none;position:fixed;inset:0;z-index:150;overflow-y:auto;background:var(--bg);padding:20px 16px 32px;}
+#approve-screen.show{display:block;}
+#approve-screen [hidden]{display:none !important;}
+.ap-wrap{max-width:460px;margin:0 auto;}
+.ap-brand{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;letter-spacing:.04em;color:var(--text);display:flex;align-items:baseline;gap:10px;margin-bottom:14px;}
+.ap-brand b{font-weight:700;}
+.ap-brand span{color:var(--blue-bright);}
+.ap-brand small{font-family:'Barlow',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);}
+.ap-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:20px 18px;}
+.ap-loading{font-size:14px;color:var(--text-dim);padding:24px 0;text-align:center;}
+.ap-agent{font-size:22px;font-weight:700;line-height:1.25;color:var(--text);overflow-wrap:anywhere;}
+.ap-ask{margin-top:6px;font-size:15px;color:var(--text-dim);}
+.ap-ask strong{font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:700;line-height:1;color:var(--orange);margin-right:6px;}
+.ap-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.ap-chip{font-size:12px;font-weight:700;letter-spacing:.03em;border-radius:100px;padding:5px 12px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);}
+.ap-chip[data-tone="warn"]{border-color:rgba(249,115,22,.5);color:var(--orange);}
+.ap-chip[data-tone="bad"]{border-color:rgba(239,68,68,.5);color:var(--red);}
+.ap-chip[data-tone="good"]{border-color:rgba(34,197,94,.5);color:var(--green);}
+.ap-chip:empty{display:none;}
+.ap-facts{margin:16px 0 0;display:grid;gap:14px;}
+.ap-facts dt{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:3px;}
+.ap-facts dd{margin:0;font-size:14px;line-height:1.55;color:var(--text);overflow-wrap:anywhere;}
+.ap-facts dd small{display:block;font-size:12px;color:var(--text-dim);margin-top:2px;}
+.ap-status{margin-top:16px;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;border:1px solid var(--border2);background:var(--bg3);color:var(--text);overflow-wrap:anywhere;}
+.ap-status:empty{display:none;}
+.ap-status[data-tone="good"]{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.1);}
+.ap-status[data-tone="bad"]{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.1);}
+.ap-status[data-tone="warn"]{border-color:rgba(249,115,22,.45);background:rgba(249,115,22,.1);}
+.ap-actions{display:grid;gap:12px;margin-top:18px;}
+.ap-btn{font-family:'Barlow',sans-serif;font-size:18px;font-weight:700;letter-spacing:.02em;min-height:60px;width:100%;border-radius:12px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 18px;}
+.ap-btn:disabled{opacity:.55;cursor:not-allowed;}
+.ap-approve{background:var(--green);color:#06260f;}
+.ap-deny{background:transparent;border:2px solid rgba(239,68,68,.6);color:var(--red);}
+.ap-retry{background:var(--blue);color:#fff;margin-top:14px;}
+.ap-full{display:block;text-align:center;margin-top:20px;padding:12px;font-size:14px;font-weight:600;color:var(--blue-bright);text-decoration:underline;}
+.ap-who{text-align:center;font-size:12px;color:var(--text-muted);margin-top:4px;overflow-wrap:anywhere;}
+body.light-mode .ap-approve{background:#16a34a;color:#fff;}
 /* Phone: a menu button opens the sidebar (it is off-screen below 768px) */
 .menu-btn{display:none;position:relative;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;width:40px;height:40px;align-items:center;justify-content:center;cursor:pointer;color:var(--text);flex-shrink:0;padding:0;}
 .menu-btn svg{width:20px;height:20px;}
@@ -442,6 +480,34 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
   </div>
 </div>
 
+<!-- APPROVAL SCREEN: one agent's override request, opened from its link on a phone -->
+<div id="approve-screen">
+  <div class="ap-wrap">
+    <div class="ap-brand"><b>TSE<span>-X</span></b><small>Agent request</small></div>
+    <div class="ap-card">
+      <div class="ap-loading" id="ap-loading">Loading the request...</div>
+      <div id="ap-body" hidden>
+        <div class="ap-agent" id="ap-agent"></div>
+        <div class="ap-ask"><strong id="ap-amount"></strong>extra budget</div>
+        <div class="ap-chips"><span class="ap-chip" id="ap-battery"></span><span class="ap-chip" id="ap-expiry"></span></div>
+        <dl class="ap-facts">
+          <div><dt>Wants to pay</dt><dd id="ap-device"></dd></div>
+          <div><dt>Its reason</dt><dd id="ap-reason"></dd></div>
+          <div id="ap-if-row"><dt id="ap-if-label">If you approve</dt><dd id="ap-if"></dd></div>
+        </dl>
+      </div>
+      <div class="ap-status" id="ap-status" role="status" aria-live="polite"></div>
+      <div class="ap-actions" id="ap-actions" hidden>
+        <button class="ap-btn ap-approve" id="ap-approve" data-action="approvalApprove">Approve</button>
+        <button class="ap-btn ap-deny" id="ap-deny" data-action="approvalDeny">Deny</button>
+      </div>
+      <button class="ap-btn ap-retry" id="ap-retry" data-action="approvalRetry" hidden>Try again</button>
+    </div>
+    <a class="ap-full" id="ap-full" href="#agents">Open the full Agents page</a>
+    <div class="ap-who" id="ap-who"></div>
+  </div>
+</div>
+
 <!-- MAIN APP -->
 <div id="app-screen">
   <!-- SIDEBAR -->
@@ -504,7 +570,7 @@ code.cmd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.2</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.3</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -1572,6 +1638,7 @@ function resetSession() {
   ['pay-stat-total', 'pay-stat-volume', 'pay-stat-devices', 'prof-stat-referrals', 'prof-stat-credits', 'prof-stat-joined', 'profile-name-display', 'prof-referralCode', 'prof-referredBy'].forEach((id) => { $(id).textContent = '—'; });
   ['profile-email-display', 'user-email-display', 'topbar-name', 'topbar-email-short'].forEach((id) => { $(id).textContent = ''; });
   resetAgents();
+  hideApproval();
   renderDevices();
   switchPanel('dashboard', { load: false });
 }
@@ -1583,6 +1650,7 @@ onAuthStateChanged(auth, (u) => {
     $('auth-screen').style.display = 'flex';
     $('app-screen').style.display = 'none';
     if (state.authMessage) showAuthErr(state.authMessage);
+    else if (requestFromHash()) showAuthOk("Sign in to answer your agent's request.");
     return;
   }
   state.authMessage = '';
@@ -1605,9 +1673,10 @@ onAuthStateChanged(auth, (u) => {
   loadProfile();
   checkNetworkStatus();
   pollRequests();
-  // A push notification links here with #agents: go straight to the Agents panel.
-  if (location.hash === '#agents') switchPanel('agents');
+  // A push notification links here: #request/<agent>/<request> for one request, #agents for the panel.
+  routeFromHash();
 });
+window.addEventListener('hashchange', routeFromHash);
 
 // ===== NAVIGATION =====
 const PANEL_TITLES = { dashboard: 'Dashboard', mydevices: 'My Devices', register: 'Register Device', prices: 'Manage Prices', lookup: 'Device Lookup', payments: 'Payments Received', agents: 'Agents', refunds: 'Refunds', delete: 'Delete Device', profile: 'My Profile' };
@@ -3424,7 +3493,8 @@ async function grantOverride(btn) {
     mergeAgent(data.agent);
     if (state.agents.detail && state.agents.detail.id === a.id) renderAgentDetail(data.agent, { fillForm: false });
     const ov = data.override || {};
-    toast(draft.requestId ? `Request approved: ${usdOrDash(ov.extraUsd)} extra until ${whenText(ov.expiresAt)}` : `Emergency override granted until ${whenText(ov.expiresAt)}`, 'success');
+    if (data.already) toast('This request was already approved. Nothing changed.', 'info');
+    else toast(draft.requestId ? `Request approved: ${usdOrDash(ov.extraUsd)} extra until ${whenText(ov.expiresAt)}` : `Emergency override granted until ${whenText(ov.expiresAt)}`, 'success');
     loadAgentActivity(1);
     if (draft.requestId) pollRequests();
   } catch (e) {
@@ -3533,6 +3603,196 @@ async function reviewRequests() {
     return approveRequest(card, only.id);
   }
   return approveRequest($('ad-request-banner'), only.id);
+}
+
+// ===== ONE REQUEST ON ITS OWN (phone) =====
+// The push about an override request links to #request/<agentId>/<requestId>. On a phone that
+// link shows only that request: who asks, for how much, why, what approving would allow, and two
+// large buttons. Everything on it is written with textContent. Approve sends no duration, so the
+// override lasts the default 60 minutes; the full Agents page offers other durations.
+const REQUEST_ID_RE = /^req_[0-9a-f]{16}$/;
+const approval = { agentId: null, requestId: null, detail: null, loadedAt: 0, loading: false, error: null, notice: null, busy: false, timer: null, tick: null };
+function requestFromHash() {
+  const m = /^#request\/([^/]+)\/([^/]+)$/.exec(location.hash);
+  if (!m) return null;
+  let agentId, requestId;
+  try { agentId = decodeURIComponent(m[1]); requestId = decodeURIComponent(m[2]); } catch { return null; }
+  return AGENT_ID_RE.test(agentId) && REQUEST_ID_RE.test(requestId) ? { agentId, requestId } : null;
+}
+const onPhone = () => window.matchMedia('(max-width: 768px)').matches;
+// Called after sign-in and whenever the address changes.
+function routeFromHash() {
+  if (!state.user) return;
+  const link = requestFromHash();
+  if (link && onPhone()) return showApproval(link);
+  const wasOpen = $('approve-screen').classList.contains('show');
+  hideApproval();
+  $('app-screen').style.display = 'flex';
+  // A request link on a computer, or "Open the full Agents page": the Agents panel, where it can be answered too.
+  if (link || location.hash === '#agents' || wasOpen) switchPanel('agents');
+}
+function hideApproval() {
+  clearTimeout(approval.timer);
+  clearInterval(approval.tick);
+  Object.assign(approval, { agentId: null, requestId: null, detail: null, loading: false, error: null, notice: null, busy: false });
+  $('approve-screen').classList.remove('show');
+}
+function showApproval({ agentId, requestId }) {
+  if (approval.agentId === agentId && approval.requestId === requestId && $('approve-screen').classList.contains('show')) return;
+  hideApproval();
+  Object.assign(approval, { agentId, requestId });
+  $('app-screen').style.display = 'none';
+  $('approve-screen').classList.add('show');
+  $('approve-screen').scrollTop = 0;
+  $('ap-who').textContent = state.user && state.user.email ? `Signed in as ${state.user.email}` : '';
+  loadApproval();
+  approval.tick = setInterval(tickApproval, 1000);
+}
+async function loadApproval({ quiet = false } = {}) {
+  clearTimeout(approval.timer);
+  const { agentId, requestId } = approval;
+  if (!agentId || !state.user) return;
+  const session = state.session;
+  const stale = () => session !== state.session || approval.agentId !== agentId || approval.requestId !== requestId;
+  if (!quiet) { approval.loading = true; approval.error = null; renderApproval(); }
+  try {
+    const data = await api('/vendor/agents/' + enc(agentId) + '/requests/' + enc(requestId));
+    if (stale()) return;
+    approval.detail = data && data.request && typeof data.request === 'object' ? data : null;
+    approval.loadedAt = Date.now();
+    approval.error = approval.detail ? null : { message: 'The server sent no details for this request.', retry: true };
+  } catch (e) {
+    if (stale() || e.code === 'account_blocked') return;
+    const gone = e.status === 404;
+    // A quiet re-check that fails (a tunnel, a train) keeps what is on screen; the next one tries again.
+    if (!quiet || gone) {
+      approval.detail = null;
+      approval.error = {
+        message: e.code === 'agent_not_found' ? "This request's agent was not found on this account. Check that you are signed in as the agent's owner."
+          : e.code === 'request_not_found' ? 'This request is no longer here. It was answered or it expired a while ago.'
+          : e.message,
+        retry: !gone,
+      };
+    }
+  }
+  approval.loading = false;
+  renderApproval();
+  // While it is open, look again every 15 seconds: it may be answered elsewhere, or expire.
+  if (approval.requestId === requestId && (!approval.detail || approval.detail.request.status === 'open') && !(approval.error && !approval.error.retry)) {
+    approval.timer = setTimeout(() => loadApproval({ quiet: true }), 15000);
+  }
+}
+function approvalSecondsLeft() {
+  const d = approval.detail;
+  if (!d || d.request.status !== 'open') return 0;
+  return Math.max(0, Math.round((Number(d.request.secondsLeft) || 0) - (Date.now() - approval.loadedAt) / 1000));
+}
+function tickApproval() {
+  const d = approval.detail;
+  if (!d || d.request.status !== 'open') return;
+  const left = approvalSecondsLeft();
+  const chip = $('ap-expiry');
+  chip.textContent = left > 90 ? `Expires in ${Math.ceil(left / 60)} min` : left > 0 ? `Expires in ${left} s` : 'Expiring...';
+  chip.dataset.tone = left > 300 ? '' : 'warn';
+  if (left === 0 && !approval.busy && !approval.expiryCheck) { approval.expiryCheck = true; loadApproval({ quiet: true }).finally(() => { approval.expiryCheck = false; }); }
+}
+function renderApproval() {
+  const d = approval.detail;
+  const r = d ? d.request : null;
+  $('ap-loading').hidden = !(approval.loading && !d);
+  $('ap-body').hidden = !d;
+  $('ap-retry').hidden = !(approval.error && approval.error.retry && !d);
+  const status = $('ap-status');
+  status.textContent = '';
+  status.dataset.tone = '';
+  if (!d) {
+    $('ap-actions').hidden = true;
+    if (approval.error) { status.textContent = approval.error.message; status.dataset.tone = 'bad'; }
+    return;
+  }
+  const open = r.status === 'open';
+  $('ap-agent').textContent = r.agentName || (d.agent && d.agent.name) || 'An agent';
+  $('ap-amount').textContent = usdOrDash(r.amountUsd);
+  const battery = $('ap-battery');
+  battery.textContent = typeof r.batteryPct === 'number' ? `Battery ${r.batteryPct}%` : '';
+  battery.dataset.tone = typeof r.batteryPct === 'number' && r.batteryPct <= 25 ? 'bad' : '';
+  const chip = $('ap-expiry');
+  if (open) tickApproval();
+  else { chip.textContent = { approved: 'Approved', denied: 'Denied', expired: 'Expired' }[r.status] || String(r.status || ''); chip.dataset.tone = r.status === 'approved' ? 'good' : 'bad'; }
+
+  // The device it wants to pay.
+  const device = $('ap-device');
+  device.textContent = '';
+  if (d.device) {
+    device.append(d.device.name || d.device.id);
+    const small = document.createElement('small');
+    small.textContent = [d.device.name && d.device.name !== d.device.id ? d.device.id : '', d.device.type || ''].filter(Boolean).join(' · ');
+    if (small.textContent) device.append(small);
+  } else device.textContent = 'No device named';
+  $('ap-reason').textContent = r.reason || 'No reason given';
+
+  // What approving would allow, or what was granted.
+  const row = $('ap-if-row');
+  const cell = $('ap-if');
+  cell.textContent = '';
+  row.hidden = !(d.ifApproved || d.granted);
+  if (d.ifApproved) {
+    $('ap-if-label').textContent = 'If you approve';
+    // The server's sentence starts "If you approve, ..."; the label above already says that.
+    const summary = String(d.ifApproved.summary || `${usdOrDash(d.ifApproved.extraUsd)} extra for ${d.ifApproved.durationMinutes} minutes.`).replace(/^If you approve, /, '');
+    cell.append(summary.charAt(0).toUpperCase() + summary.slice(1));
+    const small = document.createElement('small');
+    small.textContent = `Approved now, it would end at ${timeOnly(d.ifApproved.until)}. Other durations are on the full Agents page.`;
+    cell.append(small);
+  } else if (d.granted) {
+    $('ap-if-label').textContent = 'What was granted';
+    cell.append(`${usdOrDash(d.granted.extraUsd)} extra for ${d.granted.durationMinutes || '?'} minutes, until ${timeOnly(d.granted.until)}.`);
+    const small = document.createElement('small');
+    small.textContent = d.granted.active ? `${usdOrDash(d.granted.extraRemainingUsd)} of it is left. To take it back, end the override on the full Agents page.` : 'That override has ended.';
+    cell.append(small);
+  }
+
+  // One line of status: the answer just given, an error, or how the request stands.
+  const notice = approval.notice;
+  if (notice) { status.textContent = notice.text; status.dataset.tone = notice.tone; }
+  else if (!open) { status.textContent = d.message || ''; status.dataset.tone = r.status === 'approved' ? 'good' : 'warn'; }
+  else if (d.blockedBy) {
+    const until = d.blockedUntil ? ` (it ends by itself at ${timeOnly(d.blockedUntil)})` : '';
+    status.textContent = `This agent already has an emergency override${until}. To approve this request, end that override on the full Agents page first. You can still deny it here.`;
+    status.dataset.tone = 'warn';
+  }
+  else if (d.agent && d.agent.paused) { status.textContent = 'This agent is paused. You can approve, but it pays nothing until you resume it.'; status.dataset.tone = 'warn'; }
+
+  $('ap-actions').hidden = !open;
+  if (!approval.busy) {
+    $('ap-approve').disabled = !d.canApprove;
+    $('ap-deny').disabled = !d.canDeny;
+  }
+}
+async function answerApproval(btn, how) {
+  const { agentId, requestId } = approval;
+  if (!agentId || !approval.detail || approval.busy || !state.user) return;
+  const session = state.session;
+  const stale = () => session !== state.session || approval.agentId !== agentId || approval.requestId !== requestId;
+  approval.busy = true; // both buttons stay off until the answer is in: a second tap does nothing
+  approval.notice = null;
+  $('ap-approve').disabled = true;
+  $('ap-deny').disabled = true;
+  const done = busy(btn, how === 'approve' ? 'Approving...' : 'Denying...');
+  try {
+    const data = await api('/vendor/agents/' + enc(agentId) + '/requests/' + enc(requestId) + '/' + how, { method: 'POST', body: how === 'approve' ? {} : undefined });
+    if (stale()) return;
+    mergeAgent(data.agent);
+    approval.notice = { tone: how === 'approve' ? 'good' : 'warn', text: (typeof data.message === 'string' && data.message) || (how === 'approve' ? 'Approved.' : 'Denied. Nothing was granted.') };
+  } catch (e) {
+    if (stale() || e.code === 'account_blocked') return;
+    approval.notice = { tone: 'bad', text: e.message };
+  } finally {
+    if (btn.isConnected) done();
+    if (!stale()) approval.busy = false;
+  }
+  await loadApproval({ quiet: true }); // show how the request stands now, whatever the answer was
+  pollRequests();
 }
 async function endOverride(target) {
   const id = agentIdOf(target) || (state.agents.detail && state.agents.detail.id);
@@ -3708,6 +3968,9 @@ const ACTIONS = {
   openAgent, closeAgent, saveAgentSettings, toggleAgentPause, rotateAgentToken, deleteAgent,
   showOverrideForm, cancelOverrideForm, reviewOverride, backOverrideForm, grantOverride, endOverride,
   approveRequest, denyRequest, reviewRequests, toggleSidebar, closeSidebar,
+  approvalApprove: (target) => answerApproval(target, 'approve'),
+  approvalDeny: (target) => answerApproval(target, 'deny'),
+  approvalRetry: () => loadApproval(),
   showLedger, exportDevnetCSV,
   devpayRefresh: () => loadDevnetPayments(1),
   devpayPrev: () => loadDevnetPayments(state.devpay.page - 1),
