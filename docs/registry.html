@@ -421,6 +421,19 @@ body.light-mode .field-err{color:#b91c1c;}
 #mgr-station-fields:disabled{opacity:.55;}
 #stn-chunk-lines{margin:-6px 0 12px;padding:0;list-style:none;font-size:12px;color:var(--text-muted);}
 #stn-chunk-lines li{padding:2px 0;overflow-wrap:anywhere;}
+/* v1.3.6: replace a device secret (owner only; the new secret is shown once, in a dialog). */
+#rs-dialog{margin:auto;background:var(--card);color:var(--text);border:1px solid var(--border2);border-radius:12px;padding:24px;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;}
+#rs-dialog::backdrop{background:rgba(0,0,0,.6);}
+#rs-dialog h2{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin-bottom:12px;outline:none;}
+#rs-dialog p{font-size:14px;color:var(--text-dim);margin-bottom:12px;overflow-wrap:anywhere;}
+#rs-dialog strong{color:var(--text);}
+#rs-points{margin:0 0 16px;padding-left:20px;font-size:14px;color:var(--text-dim);}
+#rs-points li{margin-bottom:6px;}
+.rs-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px;}
+.rs-methods{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+#rs-secret{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;letter-spacing:.04em;padding:12px 14px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text);overflow-wrap:anywhere;user-select:all;margin-bottom:12px;}
+#rs-dialog button:focus-visible,#rs-secret:focus-visible,#rs-open-btn:focus-visible{outline:2px solid var(--blue-bright);outline-offset:2px;}
+body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
 </style>
 </head>
 <body>
@@ -585,7 +598,7 @@ body.light-mode .field-err{color:#b91c1c;}
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.5</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.6</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -694,7 +707,7 @@ body.light-mode .field-err{color:#b91c1c;}
           <div class="card-sub">Move a device to a different email account. The secret key is required to authorize the transfer.</div>
           <div class="alert" id="transfer-alert"></div>
           <div class="fg"><label>Device ID *</label><input type="text" id="transfer-deviceId" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. TSE-BIKE-001"></div>
-          <div class="fg"><label>Device Secret Key *</label><input type="password" id="transfer-secret" autocomplete="off" placeholder="Your 16-character secret"><div class="fhint">Proves you own this device</div></div>
+          <div class="fg"><label>Device Secret Key *</label><input type="password" id="transfer-secret" autocomplete="off" placeholder="Your device secret"><div class="fhint">Proves you own this device</div></div>
           <div class="fg"><label>Transfer to Email *</label><input type="email" id="transfer-email" placeholder="newowner@example.com"><div class="fhint">The new owner must have a TSE-X account</div></div>
           <button class="app-btn app-btn-outline" style="border-color:rgba(249,115,22,.4);color:var(--orange);" data-action="transferDevice" id="transfer-btn">Transfer Device</button>
         </div>
@@ -901,6 +914,12 @@ body.light-mode .field-err{color:#b91c1c;}
             <button class="app-btn app-btn-outline" style="margin-bottom:20px;" data-action="addPriceItem" data-arg="mgr">+ Add Price Tier</button>
             <hr class="divider">
             <button class="app-btn app-btn-primary" data-action="updatePrices" id="update-btn">Save Changes</button>
+            <div id="mgr-secret-section" style="display:none" role="group" aria-labelledby="mgr-secret-title">
+              <hr class="divider">
+              <div class="card-title" id="mgr-secret-title">Device secret</div>
+              <div class="card-sub" id="mgr-secret-note" style="margin-bottom:14px;">If someone else may have seen this device's secret, replace it. The device stops working until the new secret is put into it.</div>
+              <button type="button" class="app-btn app-btn-danger" data-action="openReplaceSecret" id="rs-open-btn" aria-haspopup="dialog" aria-describedby="mgr-secret-note">Replace device secret</button>
+            </div>
           </div>
         </div>
 
@@ -960,7 +979,7 @@ body.light-mode .field-err{color:#b91c1c;}
           <div class="alert" id="claim-alert"></div>
           <div class="form-row">
             <div class="fg"><label>Device ID *</label><input type="text" id="claim-deviceId" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. TSE-BIKE-001"></div>
-            <div class="fg"><label>Device Secret Key *</label><input type="password" id="claim-secret" autocomplete="off" placeholder="Your 16-character secret"></div>
+            <div class="fg"><label>Device Secret Key *</label><input type="password" id="claim-secret" autocomplete="off" placeholder="Your device secret"></div>
           </div>
           <button class="app-btn app-btn-primary" data-action="claimDevice" id="claim-btn">Claim Device</button>
         </div>
@@ -977,7 +996,7 @@ body.light-mode .field-err{color:#b91c1c;}
           <div class="card-sub">All three fields are required. This action cannot be undone.</div>
           <div class="alert" id="del-alert"></div>
           <div class="fg"><label>Device ID *</label><input type="text" id="del-deviceId" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. TSE-COFFEE-001"></div>
-          <div class="fg"><label>Device Secret Key *</label><input type="password" id="del-secret" autocomplete="off" placeholder="Your 16-character secret key"><div class="fhint">The secret key you received when you registered this device</div></div>
+          <div class="fg"><label>Device Secret Key *</label><input type="password" id="del-secret" autocomplete="off" placeholder="Your device secret key"><div class="fhint">The secret key you received when you registered this device</div></div>
           <div class="fg"><label>Confirm Device ID *</label><input type="text" id="del-confirm" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the Device ID again to confirm"><div class="fhint">Must match exactly to prevent accidental deletion</div></div>
           <button class="app-btn app-btn-danger" style="margin-top:8px;padding:12px 24px;font-size:14px;" data-action="deleteDevice" id="del-btn">Permanently Delete Device</button>
         </div>
@@ -1432,12 +1451,65 @@ body.light-mode .field-err{color:#b91c1c;}
   </div><!-- /main -->
 </div><!-- /app-screen -->
 
+<!-- REPLACE DEVICE SECRET (v1.3.6). One step is shown at a time. -->
+<dialog id="rs-dialog" aria-labelledby="rs-title">
+  <h2 id="rs-title" tabindex="-1">Replace device secret</h2>
+  <div id="rs-step-confirm">
+    <p>You are about to replace the secret for <strong id="rs-device"></strong>.</p>
+    <ul id="rs-points">
+      <li>A new secret will be created.</li>
+      <li>The current secret stops working immediately.</li>
+      <li>The device will not work until the new secret is put into it.</li>
+      <li>The new secret is shown once and cannot be shown again.</li>
+    </ul>
+    <div class="rs-actions">
+      <button type="button" class="app-btn app-btn-outline" data-action="cancelReplaceSecret" id="rs-cancel-btn">Cancel</button>
+      <button type="button" class="app-btn app-btn-danger" data-action="confirmReplaceSecret" id="rs-confirm-btn">Replace the secret</button>
+    </div>
+  </div>
+  <div id="rs-step-signin" style="display:none">
+    <p id="rs-signin-note"></p>
+    <div id="rs-pw-box" style="display:none">
+      <div class="fg"><label for="rs-pw">Password for <span id="rs-email"></span></label><input type="password" id="rs-pw" autocomplete="current-password"></div>
+    </div>
+    <div class="rs-methods">
+      <button type="button" class="app-btn app-btn-primary" style="display:none" data-action="reauthPassword" id="rs-pw-btn">Sign in and replace</button>
+      <button type="button" class="app-btn app-btn-primary" style="display:none" data-action="reauthGoogle" id="rs-google-btn">Continue with Google</button>
+      <button type="button" class="app-btn app-btn-primary" style="display:none" data-action="reauthApple" id="rs-apple-btn">Continue with Apple</button>
+    </div>
+    <div class="alert" id="rs-alert" role="alert"></div>
+    <div class="rs-actions">
+      <button type="button" class="app-btn app-btn-outline" data-action="cancelReplaceSecret" id="rs-signin-cancel-btn">Cancel</button>
+    </div>
+  </div>
+  <div id="rs-step-working" style="display:none">
+    <p role="status">Replacing the secret...</p>
+  </div>
+  <div id="rs-step-done" style="display:none">
+    <p>The new secret for <strong id="rs-done-device"></strong>:</p>
+    <div id="rs-secret" tabindex="0" role="textbox" aria-readonly="true" aria-label="New device secret"></div>
+    <div class="alert show alert-warn" role="alert">Save this now. It will not be shown again.</div>
+    <p>Put it into the device in place of the old one. The old secret no longer works.</p>
+    <div class="alert" id="rs-copy-alert" role="status"></div>
+    <div class="rs-actions">
+      <button type="button" class="app-btn app-btn-outline" data-action="copyNewSecret" id="rs-copy-btn">Copy</button>
+      <button type="button" class="app-btn app-btn-primary" data-action="doneReplaceSecret" id="rs-done-btn">Done</button>
+    </div>
+  </div>
+  <div id="rs-step-refused" style="display:none">
+    <div class="alert show alert-error" role="alert"><span id="rs-refused-text"></span></div>
+    <div class="rs-actions">
+      <button type="button" class="app-btn app-btn-outline" data-action="cancelReplaceSecret" id="rs-close-btn">Close</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- TOAST CONTAINER -->
 <div id="toast-container"></div>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, OAuthProvider, sendPasswordResetEmail, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, OAuthProvider, sendPasswordResetEmail, onAuthStateChanged, signOut, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 // Everything on this page runs inside this one module: no globals, no inline event handlers.
@@ -1721,6 +1793,8 @@ function resetSession() {
   $$('#app-screen select').forEach((s) => { s.selectedIndex = 0; });
   $('mgr-pauseAllowed').checked = false;
   closeStationSettings();
+  closeReplaceSecret();
+  $('mgr-secret-section').style.display = 'none';
   $$('#app-screen .alert:not(.alert-warn)').forEach((a) => { a.className = 'alert'; });
   ['res-deviceId', 'res-secret', 'res-arduino', 'res-arduino-full', 'qr-json-preview', 'lkp-name', 'lkp-id-display'].forEach((id) => { $(id).textContent = ''; });
   ['reg-result', 'reg-arduino-section', 'reg-qr-box', 'reg-prices-card', 'mgr-prices-section', 'mgr-qr-box', 'lkp-qr-box'].forEach((id) => { $(id).style.display = 'none'; });
@@ -1845,6 +1919,7 @@ async function refreshDevices() {
     state.devicesLive = true;
     state.devicesError = '';
     state.emailVerified = data.emailVerified === true;
+    drawSecretSection();
     writeCache(uid, state.devices);
     // A device that is no longer the vendor's does not need to stay on the hidden list.
     const owned = new Set(state.devices.map((d) => d.deviceId));
@@ -1868,8 +1943,9 @@ function deviceCardHtml(d) {
       <span class="device-type-badge ${badgeClass(d.deviceType)}">${esc(d.deviceType || 'Device')}</span>
       <span class="device-card-date">${esc(date)}</span>
     </div>
-    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;">
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;">
       <button class="app-btn app-btn-outline app-btn-sm" style="flex:1;" data-action="manageDevice">Manage</button>
+      ${state.devicesLive ? `<button type="button" class="app-btn app-btn-danger app-btn-sm" data-action="replaceSecretFromList" aria-haspopup="dialog" aria-label="Replace the secret of ${esc(d.deviceId)}" title="Make a new secret for this device. The current one is not needed.">Replace secret</button>` : ''}
       <button class="app-btn app-btn-sm" style="border:1px solid rgba(239,68,68,.3);color:var(--red);background:transparent;" data-action="hideDevice" title="Hide from the list in this browser. The device stays registered to your account.">Hide</button>
     </div>
   </div>`;
@@ -2146,6 +2222,8 @@ function unloadManaged() {
   $('mgr-qr-canvas').replaceChildren();
   ['mgr-wallets-alert', 'mgr-outlet-alert'].forEach(hideAlert);
   closeStationSettings();
+  closeReplaceSecret();
+  drawSecretSection();
 }
 // The loaded device is tied to the ID and key it was loaded with. Changing either field closes
 // it, so a save can never go to a different device than the one on screen.
@@ -2193,6 +2271,7 @@ async function loadPrices() {
     state.mgr.tiers = prices;
     if (isStationDeviceType(state.mgr.deviceType)) { $('mgr-station-section').style.display = 'block'; loadStationSettings(); }
     drawManagedQR();
+    drawSecretSection();
     showAlert('mgr-alert', 'info', `Loaded ${state.mgr.deviceName} — ${prices.length} pricing tier(s).`);
     toast(`Loaded ${state.mgr.deviceName}`, 'success');
   } catch (e) {
@@ -2494,6 +2573,157 @@ function showStationSaveProblem(e) {
   }
   if (marked) { $(marked).focus(); return fail('mgr-station-alert', ['Nothing was saved. Fix the marked fields and save again.', ...elsewhere].join(' ')); }
   fail('mgr-station-alert', e.status === 403 ? 'You are signed in with an account that does not own this device. Nothing was saved.' : `${e.message} Nothing was saved.`);
+}
+
+// ===== REPLACE DEVICE SECRET (v1.3.6) =====
+// The owner of the loaded device asks the server for a new secret. The server makes it, keeps
+// only a hash, and sends the secret back once. Here it is put on screen as the text of #rs-secret
+// and nowhere else: no variable outlives the request, and nothing is written to storage, a
+// cookie, the address bar or the console. Done, unloading the device or signing out removes it.
+let replacing = null; // { deviceId, deviceName, retried } while the dialog is open
+const RS_STEPS = ['confirm', 'signin', 'working', 'done', 'refused'];
+const REAUTH_ERRORS = {
+  'auth/wrong-password': 'Incorrect password.',
+  'auth/invalid-credential': 'That did not match your account. Please try again.',
+  'auth/user-mismatch': 'That is a different account. Sign in with the account you are using on this page.',
+  'auth/popup-closed-by-user': 'The sign-in window was closed. Nothing was changed.',
+  'auth/cancelled-popup-request': 'The sign-in window was closed. Nothing was changed.',
+};
+function rsStep(name) {
+  RS_STEPS.forEach((s) => { $('rs-step-' + s).style.display = s === name ? 'block' : 'none'; });
+  ['rs-alert', 'rs-copy-alert'].forEach(hideAlert);
+}
+// The section is offered only for a loaded device that the server lists as this account's own.
+const ownsLoadedDevice = () => !!(state.mgr && state.devicesLive && state.devices.some((d) => d.deviceId === state.mgr.deviceId));
+function drawSecretSection() { $('mgr-secret-section').style.display = ownsLoadedDevice() ? 'block' : 'none'; }
+// Two ways in, one dialog: the manage view (a loaded device), and the My Devices list, where the
+// current secret is not needed, so an owner who has lost it can still replace it. Either way the
+// device must be on the list the server gave for this account (never the copy saved in the browser).
+function openReplaceSecret() {
+  if (ownsLoadedDevice()) showReplaceSecret(state.mgr.deviceId, state.mgr.deviceName, 'manage');
+}
+function replaceSecretFromList(target) {
+  const card = target.closest('[data-device-id]');
+  const device = card && state.devicesLive && state.devices.find((d) => d.deviceId === card.dataset.deviceId);
+  if (device) showReplaceSecret(device.deviceId, device.deviceName || device.deviceId, 'list');
+}
+function showReplaceSecret(deviceId, deviceName, from) {
+  replacing = { deviceId, deviceName, from, retried: false, opener: document.activeElement };
+  $('rs-device').textContent = `${replacing.deviceName} (${replacing.deviceId})`;
+  rsStep('confirm');
+  $('rs-dialog').showModal();
+  $('rs-cancel-btn').focus(); // the safe choice has the focus
+}
+// Closes the dialog and forgets everything in it, the new secret included.
+function closeReplaceSecret() {
+  const opener = replacing && replacing.opener;
+  replacing = null;
+  $('rs-pw').value = '';
+  ['rs-secret', 'rs-device', 'rs-done-device', 'rs-email', 'rs-refused-text', 'rs-signin-note'].forEach((id) => { $(id).textContent = ''; });
+  const dialog = $('rs-dialog');
+  if (dialog.open) dialog.close();
+  if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus(); // back to where the keyboard was
+}
+// Sign in again, with the method this account uses. Shown after the confirmation, and once more
+// if the server says the sign-in is still not recent enough.
+function rsSignIn(note) {
+  const user = auth.currentUser;
+  const methods = new Set(((user && user.providerData) || []).map((p) => p && p.providerId));
+  const offer = { 'rs-pw-btn': methods.has('password') && !!user.email, 'rs-google-btn': methods.has('google.com'), 'rs-apple-btn': methods.has('apple.com') };
+  rsStep('signin');
+  for (const [id, on] of Object.entries(offer)) $(id).style.display = on ? '' : 'none';
+  $('rs-pw-box').style.display = offer['rs-pw-btn'] ? 'block' : 'none';
+  $('rs-pw').value = '';
+  $('rs-email').textContent = (user && user.email) || '';
+  const first = Object.keys(offer).find((id) => offer[id]);
+  $('rs-signin-note').textContent = first ? note : 'This account cannot sign in again from here. Sign out, sign in again, and replace the secret within 5 minutes.';
+  (offer['rs-pw-btn'] ? $('rs-pw') : $(first || 'rs-signin-cancel-btn')).focus();
+}
+async function rsReauth(kind) {
+  const user = auth.currentUser;
+  const current = replacing;
+  if (!current || !user) return;
+  hideAlert('rs-alert');
+  let password = '';
+  if (kind === 'password') {
+    password = $('rs-pw').value;
+    $('rs-pw').value = '';
+    if (!password) { showAlert('rs-alert', 'error', 'Enter your password.'); $('rs-pw').focus(); return; }
+  }
+  const done = busy($({ password: 'rs-pw-btn', google: 'rs-google-btn', apple: 'rs-apple-btn' }[kind]), 'Signing in...');
+  let problem = null;
+  try {
+    if (kind === 'password') await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+    else await reauthenticateWithPopup(user, kind === 'google' ? googleProvider : appleProvider);
+    await user.getIdToken(true); // a token that carries the new sign-in time
+  } catch (e) { problem = e; }
+  password = '';
+  done();
+  if (replacing !== current) return;
+  if (problem) {
+    showAlert('rs-alert', 'error', REAUTH_ERRORS[problem.code] || authError(problem, 'Could not sign you in again. Nothing was changed.'));
+    if (kind === 'password') $('rs-pw').focus();
+    return;
+  }
+  await rsReplace();
+}
+function waitText(seconds) {
+  const s = Number(seconds);
+  if (!(s > 0)) return 'later';
+  return s >= 5400 ? `in about ${Math.round(s / 3600)} hours` : s >= 90 ? `in about ${Math.round(s / 60)} minutes` : 'in a minute';
+}
+function rsRefused(e) {
+  const text = {
+    not_owner: 'You are signed in with an account that is not the owner of this device. Only the owner can replace its secret.',
+    replace_limit_reached: `This device's secret has already been replaced 3 times in the last 24 hours. Try again ${waitText(e.data && e.data.retryAfterSeconds)}.`,
+    recent_sign_in_required: 'The server needs a newer sign-in. Sign out, sign in again, and replace the secret within 5 minutes.',
+    sign_in_required: 'You are signed out. Sign in and try again.',
+    not_claimed: 'This device has no secret to replace.',
+  }[e.code] || (e.status === 404 ? 'Replacing a secret is not available on the server yet.' : e.message);
+  rsStep('refused');
+  $('rs-refused-text').textContent = `${text} Nothing was changed.`;
+  $('rs-close-btn').focus();
+}
+async function rsReplace() {
+  const current = replacing;
+  if (!current) return;
+  rsStep('working');
+  $('rs-title').focus();
+  let data = null, problem = null;
+  try { data = await api(`/vendor/devices/${enc(current.deviceId)}/replace-secret`, { method: 'POST' }); }
+  catch (e) { problem = e; }
+  if (replacing !== current) return;
+  if (problem) {
+    if (problem.code === 'recent_sign_in_required' && !current.retried) {
+      current.retried = true; // asked again once, then the refusal is shown
+      return rsSignIn('The server needs a newer sign-in than the one it was given. Sign in again to continue.');
+    }
+    return rsRefused(problem);
+  }
+  if (typeof data.deviceSecret !== 'string' || !data.deviceSecret) return rsRefused(new ApiError('The server did not send a new secret.', 0, 'bad_answer'));
+  // The old secret no longer works: forget the copy Load Device was holding, and any typed one.
+  if (state.mgr && state.mgr.deviceId === current.deviceId) state.mgr.secret = '';
+  $('mgr-secret').value = '';
+  $('stn-secret').value = '';
+  $('rs-done-device').textContent = `${current.deviceName} (${current.deviceId})`;
+  $('rs-secret').textContent = data.deviceSecret;
+  data = null;
+  rsStep('done');
+  $('rs-secret').focus();
+}
+async function copyNewSecret(target) {
+  try { await navigator.clipboard.writeText($('rs-secret').textContent); flash(target, 'Copied!'); showAlert('rs-copy-alert', 'success', 'Copied. Paste it somewhere safe now.'); }
+  catch { showAlert('rs-copy-alert', 'error', 'Could not copy. Select the text above and copy it by hand.'); }
+}
+function doneReplaceSecret() {
+  const { deviceId, from } = replacing || {};
+  closeReplaceSecret();
+  // From the list, the list stays as it is. If that device is also loaded in the manage view, it
+  // was loaded with the old secret, which is gone, so it is closed there.
+  if (!state.mgr || state.mgr.deviceId !== deviceId) return;
+  unloadManaged();
+  showAlert('mgr-alert', 'info', 'The secret for this device was replaced. Enter the new secret and press Load Device to manage it.');
+  if (from === 'manage') $('mgr-secret').focus();
 }
 
 // ===== LOOKUP =====
@@ -4364,6 +4594,9 @@ const ACTIONS = {
   removeTier,
   loadPrices, updatePrices, saveWallets, saveOutletSettings,
   loadStationSettings, saveStationSettings, cancelStationSettings, stationUseMyLocation,
+  openReplaceSecret, replaceSecretFromList, cancelReplaceSecret: closeReplaceSecret, confirmReplaceSecret: () => rsSignIn('To continue, sign in again. This confirms it is really you.'),
+  reauthPassword: () => rsReauth('password'), reauthGoogle: () => rsReauth('google'), reauthApple: () => rsReauth('apple'),
+  copyNewSecret, doneReplaceSecret,
   downloadMgrQR: () => downloadCanvas('mgr-qr-canvas', `TSE-X-QR-${safeFile(state.mgr && state.mgr.deviceId)}.png`),
   downloadMgrArduinoFile,
   lookupDevice,
@@ -4415,6 +4648,14 @@ fillTypeChecks('ad-types');
 ['mgr-deviceId', 'mgr-secret'].forEach((id) => $(id).addEventListener('input', onManagedInputChanged));
 ['stn-controller', 'stn-reservations', 'stn-exact'].forEach((id) => $(id).addEventListener('change', drawStationNotes));
 $('stn-chunk').addEventListener('input', drawChunkLines);
+$('rs-pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); rsReauth('password'); } });
+// Escape cancels, except while the request is out or the new secret is on screen (only Done closes
+// that). Every way of closing goes through closeReplaceSecret itself; the dialog's own "close"
+// event is not used, because it arrives late and could wipe a secret shown in the meantime.
+$('rs-dialog').addEventListener('cancel', (e) => {
+  e.preventDefault();
+  if ($('rs-step-working').style.display === 'none' && $('rs-step-done').style.display === 'none') closeReplaceSecret();
+});
 applyThemeLabels();
 </script>
 </body>
