@@ -411,6 +411,16 @@ body.light-mode .ap-approve{background:#16a34a;color:#fff;}
   .topbar-who{display:none;}
   .request-strip{padding:10px 16px;}
 }
+/* v1.3.5: station settings for a Charging Pad (location, chunk length, controller, reservations). */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+.field-err{display:none;font-size:12px;color:var(--red);margin-top:4px;}
+.field-err.show{display:block;}
+body.light-mode .field-err{color:#b91c1c;}
+.field-hint{font-size:12px;color:var(--text-muted);margin:-6px 0 12px;}
+#mgr-station-fields{border:none;padding:0;margin:0;min-width:0;}
+#mgr-station-fields:disabled{opacity:.55;}
+#stn-chunk-lines{margin:-6px 0 12px;padding:0;list-style:none;font-size:12px;color:var(--text-muted);}
+#stn-chunk-lines li{padding:2px 0;overflow-wrap:anywhere;}
 </style>
 </head>
 <body>
@@ -575,7 +585,7 @@ body.light-mode .ap-approve{background:#16a34a;color:#fff;}
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.4</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.5</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -818,6 +828,69 @@ body.light-mode .ap-approve{background:#16a34a;color:#fff;}
               <div style="font-size:12px;color:var(--text-muted);margin:-6px 0 12px;">If the outlet loses power or Wi-Fi mid-session, the customer's time is frozen. After this long, the session ends and unused time is refunded.</div>
               <button class="app-btn app-btn-primary" style="margin-bottom:8px;" data-action="saveOutletSettings" id="mgr-outlet-btn">Save Outlet Settings</button>
               <div class="alert" id="mgr-outlet-alert" style="margin-bottom:16px;"></div>
+            </div>
+            <div id="mgr-station-section" style="display:none" role="group" aria-labelledby="mgr-station-title">
+              <hr class="divider">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+                <div class="card-title" style="margin:0;" id="mgr-station-title">Station settings</div>
+                <div style="font-size:12px;color:var(--text-muted);">Charging Pad</div>
+              </div>
+              <div class="alert" id="mgr-station-load-alert" role="alert"></div>
+              <button class="app-btn app-btn-outline" style="display:none;margin-bottom:16px;" data-action="loadStationSettings" id="stn-retry-btn">Try again</button>
+              <fieldset id="mgr-station-fields" disabled>
+                <legend class="sr-only">Station settings</legend>
+                <div class="form-row">
+                  <div class="fg">
+                    <label for="stn-lat">Latitude</label>
+                    <input type="text" inputmode="decimal" id="stn-lat" autocomplete="off" placeholder="-90 to 90" aria-describedby="stn-lat-err">
+                    <div class="field-err" id="stn-lat-err" role="alert"></div>
+                  </div>
+                  <div class="fg">
+                    <label for="stn-lng">Longitude</label>
+                    <input type="text" inputmode="decimal" id="stn-lng" autocomplete="off" placeholder="-180 to 180" aria-describedby="stn-lng-err">
+                    <div class="field-err" id="stn-lng-err" role="alert"></div>
+                  </div>
+                </div>
+                <button type="button" class="app-btn app-btn-outline" style="margin-bottom:8px;" data-action="stationUseMyLocation" id="stn-locate-btn">Use my current location</button>
+                <div class="field-hint" style="margin-top:0;" id="stn-locate-note" role="status">Fills the two fields above. Nothing is sent until you press Save.</div>
+                <label for="stn-exact" style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:6px;">
+                  <input type="checkbox" role="switch" id="stn-exact" aria-describedby="stn-exact-note stn-exact-err" style="width:18px;height:18px;accent-color:var(--accent,#3B82F6);cursor:pointer;">
+                  <span>Show exact location publicly</span>
+                </label>
+                <div class="field-hint" style="margin-top:0;" id="stn-exact-note">When off, the public sees the location rounded to about 100 metres, and only an agent with a confirmed reservation gets the exact spot.</div>
+                <div class="alert alert-warn" id="stn-exact-warning" role="status">When on, this station's exact location is visible to anyone on the network, including parties who never pay.</div>
+                <div class="field-err" id="stn-exact-err" role="alert" style="margin-bottom:12px;"></div>
+                <div class="fg">
+                  <label for="stn-chunk">Chunk length (minutes)</label>
+                  <input type="number" id="stn-chunk" min="1" step="1" inputmode="numeric" placeholder="Leave blank for none" aria-describedby="stn-chunk-note stn-chunk-err">
+                  <div class="field-err" id="stn-chunk-err" role="alert"></div>
+                </div>
+                <div class="field-hint" id="stn-chunk-note">A paid block is collected in payments of this length. A whole number of minutes, no longer than your shortest tier.</div>
+                <ul id="stn-chunk-lines" aria-live="polite" aria-label="What the chunk length means for each tier"></ul>
+                <div class="fg">
+                  <label for="stn-controller">Controller</label>
+                  <select id="stn-controller" aria-describedby="stn-controller-note stn-controller-err"></select>
+                  <div class="field-err" id="stn-controller-err" role="alert"></div>
+                </div>
+                <div class="field-hint" id="stn-controller-note" aria-live="polite"></div>
+                <div class="fg">
+                  <label for="stn-reservations">Reservations</label>
+                  <select id="stn-reservations" aria-describedby="stn-reservations-note stn-reservations-err"></select>
+                  <div class="field-err" id="stn-reservations-err" role="alert"></div>
+                </div>
+                <div class="field-hint" id="stn-reservations-note" aria-live="polite"></div>
+                <div class="fg">
+                  <label for="stn-secret">Device Secret Key *</label>
+                  <input type="password" id="stn-secret" autocomplete="off" placeholder="Required to save station settings" aria-describedby="stn-secret-note stn-secret-err">
+                  <div class="field-err" id="stn-secret-err" role="alert"></div>
+                </div>
+                <div class="field-hint" id="stn-secret-note">Asked for each save. It is sent with that save only and is not kept.</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                  <button type="button" class="app-btn app-btn-primary" data-action="saveStationSettings" id="stn-save-btn">Save Station Settings</button>
+                  <button type="button" class="app-btn app-btn-outline" data-action="cancelStationSettings" id="stn-cancel-btn">Cancel</button>
+                </div>
+              </fieldset>
+              <div class="alert" id="mgr-station-alert" role="status" style="margin-bottom:16px;"></div>
             </div>
             <hr class="divider">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
@@ -1522,6 +1595,7 @@ const state = {
   hidden: new Set(),   // device IDs hidden from the list in this browser
   reg: null,           // the device registered in this visit, with its secret
   mgr: null,           // the device loaded in Manage Prices, with its secret
+  station: null,       // the loaded device's station settings as last read from the server (Charging Pad only)
   qr: { reg: null },
   pay: { page: 1, seq: 0 },
   devpay: { page: 1, seq: 0, ledger: 'live' }, // the devnet agent ledger; reset by resetSession()
@@ -1646,6 +1720,7 @@ function resetSession() {
   $$('#app-screen input:not([type=checkbox])').forEach((i) => { i.value = i.defaultValue; });
   $$('#app-screen select').forEach((s) => { s.selectedIndex = 0; });
   $('mgr-pauseAllowed').checked = false;
+  closeStationSettings();
   $$('#app-screen .alert:not(.alert-warn)').forEach((a) => { a.className = 'alert'; });
   ['res-deviceId', 'res-secret', 'res-arduino', 'res-arduino-full', 'qr-json-preview', 'lkp-name', 'lkp-id-display'].forEach((id) => { $(id).textContent = ''; });
   ['reg-result', 'reg-arduino-section', 'reg-qr-box', 'reg-prices-card', 'mgr-prices-section', 'mgr-qr-box', 'lkp-qr-box'].forEach((id) => { $(id).style.display = 'none'; });
@@ -2070,6 +2145,7 @@ function unloadManaged() {
   $('mgr-price-items').replaceChildren();
   $('mgr-qr-canvas').replaceChildren();
   ['mgr-wallets-alert', 'mgr-outlet-alert'].forEach(hideAlert);
+  closeStationSettings();
 }
 // The loaded device is tied to the ID and key it was loaded with. Changing either field closes
 // it, so a save can never go to a different device than the one on screen.
@@ -2114,6 +2190,8 @@ async function loadPrices() {
     const isOutlet = state.mgr.deviceType.toLowerCase() === 'power outlet';
     $('mgr-outlet-section').style.display = isOutlet ? 'block' : 'none';
     if (isOutlet) showOutletSettings(data.config);
+    state.mgr.tiers = prices;
+    if (isStationDeviceType(state.mgr.deviceType)) { $('mgr-station-section').style.display = 'block'; loadStationSettings(); }
     drawManagedQR();
     showAlert('mgr-alert', 'info', `Loaded ${state.mgr.deviceName} — ${prices.length} pricing tier(s).`);
     toast(`Loaded ${state.mgr.deviceName}`, 'success');
@@ -2128,6 +2206,8 @@ async function updatePrices() {
   const done = busy($('update-btn'), 'Saving...');
   try {
     const data = await api(`/api/device-prices/${enc(state.mgr.deviceId)}`, { method: 'PUT', body: { deviceSecret: state.mgr.secret, prices } });
+    state.mgr.tiers = Array.isArray(data.prices) ? data.prices : prices;
+    if (state.station) drawChunkLines();
     toast(`${data.count} pricing tier(s) updated!`, 'success');
     showAlert('mgr-alert', 'success', `${data.count} pricing tier(s) updated successfully.`);
     refreshDevices();
@@ -2181,6 +2261,239 @@ async function saveOutletSettings() {
     showAlert('mgr-outlet-alert', 'success', message + ' Users will see this in the app on their next session.');
   } catch (e) { fail('mgr-outlet-alert', e.message); }
   finally { done(); }
+}
+
+// ===== STATION SETTINGS (Charging Pad) =====
+// Read with the owner's sign-in from GET /api/device-prices/:id/settings; saved with
+// PUT on the same path. Only the fields the owner changed are sent.
+const isStationDeviceType = (t) => String(t || '').trim().toLowerCase() === 'charging pad';
+const STATION_CONTROLLERS = {
+  direct: ['Direct', 'The pad has its own internet connection and switches its own power.'],
+  'shelly-mqtt': ['Shelly plug', 'A Shelly smart plug switches the power and the TSE-X server controls the plug. For test stations.'],
+  uncontrolled: ['Uncontrolled', 'Power cannot be switched off remotely. Agents cannot start a paid session at this station yet.'],
+};
+const STATION_RESERVATIONS = {
+  off: ['Off', 'Agents pay when they arrive. The station is not held for anyone.'],
+  optional: ['Optional', 'An agent may reserve the station before it arrives, or simply arrive and pay.'],
+  required: ['Required', 'Only an agent holding a reservation can charge here.'],
+};
+// Where each field's error is shown, by the name the backend gives the field.
+const STATION_FIELD_ERRORS = {
+  'location': ['stn-lat', 'Location'], 'location.lat': ['stn-lat', 'Latitude'], 'location.lng': ['stn-lng', 'Longitude'],
+  'config.locationPrecision': ['stn-exact', 'Exact location'], 'config.chunkMinutes': ['stn-chunk', 'Chunk length'],
+  'config.controller': ['stn-controller', 'Controller'], 'config.reservations': ['stn-reservations', 'Reservations'],
+};
+const STATION_INPUTS = ['stn-lat', 'stn-lng', 'stn-exact', 'stn-chunk', 'stn-controller', 'stn-reservations', 'stn-secret'];
+
+function setStationFieldError(inputId, message) {
+  const box = $(inputId + '-err');
+  box.textContent = message || '';
+  box.classList.toggle('show', Boolean(message));
+  if (message) $(inputId).setAttribute('aria-invalid', 'true'); else $(inputId).removeAttribute('aria-invalid');
+}
+function clearStationErrors() {
+  STATION_INPUTS.forEach((id) => setStationFieldError(id, ''));
+  hideAlert('mgr-station-alert');
+}
+function fillStationSelect(id, labels, offered, current) {
+  const select = $(id);
+  const values = [...new Set([...(Array.isArray(offered) ? offered : Object.keys(labels)), current])].filter((v) => typeof v === 'string' && v);
+  select.replaceChildren(...values.map((value) => {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = labels[value] ? labels[value][0] : value;
+    return option;
+  }));
+  select.value = current;
+}
+function drawStationNotes() {
+  const controller = STATION_CONTROLLERS[$('stn-controller').value];
+  $('stn-controller-note').textContent = controller ? controller[1] : '';
+  const mode = STATION_RESERVATIONS[$('stn-reservations').value];
+  $('stn-reservations-note').textContent = mode ? mode[1] : '';
+  $('stn-exact-warning').classList.toggle('show', $('stn-exact').checked);
+}
+// One line per saved tier: how many chunks it is, and about what each costs.
+function drawChunkLines() {
+  const list = $('stn-chunk-lines');
+  const raw = val('stn-chunk');
+  const chunk = Number(raw);
+  const tiers = ((state.mgr && state.mgr.tiers) || []).filter((t) => t && Number(t.duration) > 0 && Number(t.priceUsd) > 0);
+  const line = (text) => { const li = document.createElement('li'); li.textContent = text; return li; };
+  if (raw === '') return list.replaceChildren(line('No chunk length set.'));
+  if (!Number.isInteger(chunk) || chunk < 1) return list.replaceChildren();
+  if (tiers.length === 0) return list.replaceChildren(line('This station has no timed pricing tiers yet.'));
+  list.replaceChildren(...tiers.map((t) => {
+    const minutes = Number(t.duration), price = Number(t.priceUsd);
+    const chunks = Math.max(1, Math.ceil(minutes / chunk));
+    const each = price / chunks;
+    const digits = Math.abs(each * 100 - Math.round(each * 100)) < 1e-9 ? 2 : 3;
+    return line(`${t.name || minutes + ' min'} (${minutes} min, ${usd(price, 2)}): ${chunks} chunk${chunks === 1 ? '' : 's'}, about ${usd(each, digits)} each`);
+  }));
+}
+// Puts the last loaded values back in the fields.
+function showStationSettings() {
+  const st = state.station;
+  if (!st) return;
+  clearStationErrors();
+  $('stn-lat').value = st.lat;
+  $('stn-lng').value = st.lng;
+  $('stn-exact').checked = st.exact;
+  $('stn-chunk').value = st.chunk;
+  fillStationSelect('stn-controller', STATION_CONTROLLERS, st.options.controllers, st.controller);
+  fillStationSelect('stn-reservations', STATION_RESERVATIONS, st.options.reservations, st.reservations);
+  $('stn-secret').value = '';
+  $('stn-locate-note').textContent = 'Fills the two fields above. Nothing is sent until you press Save.';
+  drawStationNotes();
+  drawChunkLines();
+}
+function closeStationSettings() {
+  state.station = null;
+  $('mgr-station-section').style.display = 'none';
+  $('mgr-station-fields').disabled = true;
+  $('stn-retry-btn').style.display = 'none';
+  ['stn-lat', 'stn-lng', 'stn-chunk', 'stn-secret'].forEach((id) => { $(id).value = ''; });
+  $('stn-exact').checked = false;
+  $('stn-exact-warning').classList.remove('show');
+  $('stn-chunk-lines').replaceChildren();
+  clearStationErrors();
+  hideAlert('mgr-station-load-alert');
+}
+// Returns true when the section now shows what the server has.
+async function loadStationSettings() {
+  if (!state.mgr) return false;
+  const deviceId = state.mgr.deviceId;
+  const stillHere = () => state.mgr && state.mgr.deviceId === deviceId;
+  state.station = null;
+  $('mgr-station-fields').disabled = true;
+  $('stn-retry-btn').style.display = 'none';
+  showAlert('mgr-station-load-alert', 'info', 'Loading station settings...');
+  try {
+    const data = await api(`/api/device-prices/${enc(deviceId)}/settings`);
+    if (!stillHere()) return false;
+    const st = data.station;
+    if (!st || typeof st !== 'object') {
+      showAlert('mgr-station-load-alert', 'error', 'Station settings are not available for this device on the server yet. Nothing can be saved here.');
+      return false;
+    }
+    const at = st.location && typeof st.location === 'object' ? st.location : null;
+    const options = data.options && typeof data.options === 'object' ? data.options : {};
+    state.station = {
+      lat: at && Number.isFinite(at.lat) ? String(at.lat) : '', lng: at && Number.isFinite(at.lng) ? String(at.lng) : '',
+      exact: st.locationPrecision === 'exact',
+      chunk: Number.isInteger(st.chunkMinutes) ? String(st.chunkMinutes) : '',
+      controller: typeof st.controller === 'string' ? st.controller : 'direct',
+      reservations: typeof st.reservations === 'string' ? st.reservations : 'off',
+      options: { controllers: options.controllers, reservations: options.reservations },
+    };
+    showStationSettings();
+    hideAlert('mgr-station-load-alert');
+    $('mgr-station-fields').disabled = false;
+    return true;
+  } catch (e) {
+    if (!stillHere()) return false;
+    const reason = e.status === 403 ? 'You are signed in with an account that does not own this device.' : e.message;
+    showAlert('mgr-station-load-alert', 'error', `Could not load the station settings: ${reason} Saving is off until they load.`);
+    $('stn-retry-btn').style.display = '';
+    return false;
+  }
+}
+function cancelStationSettings() {
+  if (!state.station) return;
+  showStationSettings();
+  showAlert('mgr-station-alert', 'info', 'Changes discarded. The fields show the saved settings.');
+}
+function stationUseMyLocation() {
+  const note = $('stn-locate-note');
+  if (!navigator.geolocation) { note.textContent = 'This browser cannot give a location. Type the latitude and longitude instead.'; return; }
+  const done = busy($('stn-locate-btn'), 'Finding you...');
+  note.textContent = 'Asking the browser for your location...';
+  navigator.geolocation.getCurrentPosition((position) => {
+    done();
+    if (!state.station) return;
+    $('stn-lat').value = position.coords.latitude.toFixed(6);
+    $('stn-lng').value = position.coords.longitude.toFixed(6);
+    setStationFieldError('stn-lat', '');
+    setStationFieldError('stn-lng', '');
+    const within = Number.isFinite(position.coords.accuracy) ? ` (accurate to about ${Math.round(position.coords.accuracy)} m)` : '';
+    note.textContent = `Location filled in${within}. Nothing is sent until you press Save.`;
+  }, (error) => {
+    done();
+    note.textContent = error && error.code === 1 ? 'Location permission was refused. Allow it in the browser, or type the latitude and longitude.'
+      : 'The browser could not find your location. Try again, or type the latitude and longitude.';
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+}
+// Reads the fields. Returns { changes } with only what differs from the loaded settings, or
+// null after marking the fields that are wrong.
+function readStationChanges() {
+  const st = state.station;
+  let ok = true;
+  const wrong = (id, message) => { setStationFieldError(id, message); ok = false; };
+  const coordinate = (id, limit, label) => {
+    const raw = val(id);
+    if (raw === '') return null;
+    const n = Number(raw);
+    if (!/^-?\d+(\.\d+)?$/.test(raw) || !Number.isFinite(n) || n < -limit || n > limit) { wrong(id, `${label} must be a number from -${limit} to ${limit}.`); return undefined; }
+    return n;
+  };
+  const lat = coordinate('stn-lat', 90, 'Latitude'), lng = coordinate('stn-lng', 180, 'Longitude');
+  if (lat === null && lng !== null) wrong('stn-lat', 'Enter a latitude, or clear both fields to remove the location.');
+  if (lng === null && lat !== null) wrong('stn-lng', 'Enter a longitude, or clear both fields to remove the location.');
+  const chunkRaw = val('stn-chunk');
+  const chunk = chunkRaw === '' ? null : Number(chunkRaw);
+  if (chunk !== null && (!/^\d+$/.test(chunkRaw) || chunk < 1)) wrong('stn-chunk', 'Chunk length must be a whole number of minutes, 1 or more, or blank.');
+  if (!ok) return null;
+  const changes = {}, config = {};
+  if (val('stn-lat') !== st.lat || val('stn-lng') !== st.lng) changes.location = lat === null ? null : { lat, lng };
+  if ($('stn-exact').checked !== st.exact) config.locationPrecision = $('stn-exact').checked ? 'exact' : 'coarse';
+  if (chunkRaw !== st.chunk) config.chunkMinutes = chunk;
+  if ($('stn-controller').value !== st.controller) config.controller = $('stn-controller').value;
+  if ($('stn-reservations').value !== st.reservations) config.reservations = $('stn-reservations').value;
+  if (Object.keys(config).length) changes.config = config;
+  return { changes };
+}
+async function saveStationSettings() {
+  if (!state.mgr || !state.station) return;
+  clearStationErrors();
+  const secretInput = $('stn-secret');
+  let deviceSecret = secretInput.value.trim();
+  secretInput.value = ''; // the key is used for this one save and not kept
+  const read = readStationChanges();
+  if (!read) { deviceSecret = ''; return showAlert('mgr-station-alert', 'error', 'Fix the marked fields, then enter the key and save again.'); }
+  if (Object.keys(read.changes).length === 0) { deviceSecret = ''; return showAlert('mgr-station-alert', 'info', 'Nothing has changed, so there is nothing to save.'); }
+  if (!deviceSecret) { setStationFieldError('stn-secret', 'Enter your Device Secret Key to save.'); secretInput.focus(); return; }
+  const deviceId = state.mgr.deviceId;
+  const done = busy($('stn-save-btn'), 'Saving...');
+  let saved = null, problem = null;
+  try { saved = await api(`/api/device-prices/${enc(deviceId)}/settings`, { method: 'PUT', body: { deviceSecret, ...read.changes } }); }
+  catch (e) { problem = e; }
+  deviceSecret = '';
+  done();
+  if (!state.mgr || state.mgr.deviceId !== deviceId) return;
+  if (problem) return showStationSaveProblem(problem);
+  const reloaded = await loadStationSettings();
+  const notices = (Array.isArray(saved.notices) ? saved.notices : []).map((n) => n && n.message).filter((m) => typeof m === 'string');
+  toast('Station settings saved!', 'success');
+  showAlert('mgr-station-alert', notices.length ? 'warn' : 'success', ['Station settings saved.', ...notices, reloaded ? '' : 'They could not be read back from the server.'].filter(Boolean).join(' '));
+  refreshDevices();
+}
+function showStationSaveProblem(e) {
+  const fields = e.data && e.data.fields && typeof e.data.fields === 'object' ? e.data.fields : (e.data && typeof e.data.field === 'string' ? { [e.data.field]: e.message } : {});
+  const elsewhere = [];
+  for (const [name, text] of Object.entries(fields)) {
+    const where = STATION_FIELD_ERRORS[name];
+    const message = String(text ?? '');
+    if (where) setStationFieldError(where[0], message.replace(/^(config\.\w+|location)\b/, where[1]));
+    else elsewhere.push(message);
+  }
+  const marked = STATION_INPUTS.find((id) => $(id).hasAttribute('aria-invalid'));
+  if (e.status === 401 && /secret/i.test(e.message)) {
+    setStationFieldError('stn-secret', 'Invalid Device Secret Key. Nothing was saved.');
+    $('stn-secret').focus();
+    return fail('mgr-station-alert', 'Invalid Device Secret Key. Nothing was saved.');
+  }
+  if (marked) { $(marked).focus(); return fail('mgr-station-alert', ['Nothing was saved. Fix the marked fields and save again.', ...elsewhere].join(' ')); }
+  fail('mgr-station-alert', e.status === 403 ? 'You are signed in with an account that does not own this device. Nothing was saved.' : `${e.message} Nothing was saved.`);
 }
 
 // ===== LOOKUP =====
@@ -4050,6 +4363,7 @@ const ACTIONS = {
   addPriceItem: (target, arg) => addPriceItem(arg === 'reg' ? 'reg' : 'mgr'),
   removeTier,
   loadPrices, updatePrices, saveWallets, saveOutletSettings,
+  loadStationSettings, saveStationSettings, cancelStationSettings, stationUseMyLocation,
   downloadMgrQR: () => downloadCanvas('mgr-qr-canvas', `TSE-X-QR-${safeFile(state.mgr && state.mgr.deviceId)}.png`),
   downloadMgrArduinoFile,
   lookupDevice,
@@ -4099,6 +4413,8 @@ $('ao-request-duration').addEventListener('change', requestDurationChanged);
 fillTypeChecks('ac-types');
 fillTypeChecks('ad-types');
 ['mgr-deviceId', 'mgr-secret'].forEach((id) => $(id).addEventListener('input', onManagedInputChanged));
+['stn-controller', 'stn-reservations', 'stn-exact'].forEach((id) => $(id).addEventListener('change', drawStationNotes));
+$('stn-chunk').addEventListener('input', drawChunkLines);
 applyThemeLabels();
 </script>
 </body>
