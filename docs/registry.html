@@ -421,6 +421,13 @@ body.light-mode .field-err{color:#b91c1c;}
 #mgr-station-fields:disabled{opacity:.55;}
 #stn-chunk-lines{margin:-6px 0 12px;padding:0;list-style:none;font-size:12px;color:var(--text-muted);}
 #stn-chunk-lines li{padding:2px 0;overflow-wrap:anywhere;}
+/* v1.3.7: a bike lock or a power outlet is set up in the TSE-X app, not with a sketch. */
+.setup-next{margin-top:14px;padding:14px 16px;border:1px solid rgba(36,81,209,.3);border-radius:8px;background:var(--blue-glow);font-size:13px;line-height:1.5;color:var(--text);}
+.setup-next h3{font-size:14px;font-weight:700;margin:0 0 8px;color:var(--text);}
+.setup-next p{margin:0 0 8px;}
+.setup-next ol{margin:0 0 8px;padding-left:20px;}
+.setup-next li{margin-bottom:4px;}
+.setup-next :last-child{margin-bottom:0;}
 /* v1.3.6: replace a device secret (owner only; the new secret is shown once, in a dialog). */
 #rs-dialog{margin:auto;background:var(--card);color:var(--text);border:1px solid var(--border2);border-radius:12px;padding:24px;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;}
 #rs-dialog::backdrop{background:rgba(0,0,0,.6);}
@@ -598,7 +605,7 @@ body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.6</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.7</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -753,12 +760,15 @@ body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
 
           <!-- RESULT -->
           <div class="secret-box" id="reg-result" style="display:none">
-            <div class="secret-box-title">✓ Device Registered</div>
-            <div class="secret-box-sub">Save your Device Secret — it cannot be retrieved later. You will need it to update prices or delete the device.</div>
+            <div class="secret-box-title" id="res-title">✓ Device Registered</div>
+            <div class="secret-box-sub" id="res-sub">Save your Device Secret — it cannot be retrieved later. You will need it to update prices or delete the device.</div>
             <div class="secret-row"><div class="secret-label">Device ID</div><div class="secret-value"><span class="secret-text" id="res-deviceId"></span><button class="copy-btn" data-action="copyEl" data-arg="res-deviceId">Copy</button></div></div>
             <div class="secret-row"><div class="secret-label">Device Secret</div><div class="secret-value"><span class="secret-text" id="res-secret"></span><button class="copy-btn" data-action="copyEl" data-arg="res-secret">Copy</button></div></div>
-            <div class="secret-label" style="margin-top:12px;margin-bottom:6px;">Arduino Code Snippet</div>
-            <div class="arduino-code" id="res-arduino"></div>
+            <div id="res-arduino-wrap">
+              <div class="secret-label" style="margin-top:12px;margin-bottom:6px;">Arduino Code Snippet</div>
+              <div class="arduino-code" id="res-arduino"></div>
+            </div>
+            <div class="setup-next" id="res-next" style="display:none"></div>
           </div>
 
           <!-- ARDUINO DOWNLOAD -->
@@ -932,7 +942,7 @@ body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
           </div>
           <div class="qr-actions">
             <button class="app-btn app-btn-primary" data-action="downloadMgrQR">⬇ Download QR Code</button>
-            <button class="app-btn app-btn-outline" data-action="downloadMgrArduinoFile">⬇ Download Arduino File</button>
+            <button class="app-btn app-btn-outline" data-action="downloadMgrArduinoFile" id="mgr-arduino-btn">⬇ Download Arduino File</button>
           </div>
         </div>
       </div>
@@ -1489,7 +1499,7 @@ body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
     <p>The new secret for <strong id="rs-done-device"></strong>:</p>
     <div id="rs-secret" tabindex="0" role="textbox" aria-readonly="true" aria-label="New device secret"></div>
     <div class="alert show alert-warn" role="alert">Save this now. It will not be shown again.</div>
-    <p>Put it into the device in place of the old one. The old secret no longer works.</p>
+    <p id="rs-done-note">Put it into the device in place of the old one. The old secret no longer works.</p>
     <div class="alert" id="rs-copy-alert" role="status"></div>
     <div class="rs-actions">
       <button type="button" class="app-btn app-btn-outline" data-action="copyNewSecret" id="rs-copy-btn">Copy</button>
@@ -1797,7 +1807,8 @@ function resetSession() {
   $('mgr-secret-section').style.display = 'none';
   $$('#app-screen .alert:not(.alert-warn)').forEach((a) => { a.className = 'alert'; });
   ['res-deviceId', 'res-secret', 'res-arduino', 'res-arduino-full', 'qr-json-preview', 'lkp-name', 'lkp-id-display'].forEach((id) => { $(id).textContent = ''; });
-  ['reg-result', 'reg-arduino-section', 'reg-qr-box', 'reg-prices-card', 'mgr-prices-section', 'mgr-qr-box', 'lkp-qr-box'].forEach((id) => { $(id).style.display = 'none'; });
+  $('res-next').replaceChildren();
+  ['reg-result', 'reg-arduino-section', 'res-next', 'reg-qr-box', 'reg-prices-card', 'mgr-prices-section', 'mgr-qr-box', 'lkp-qr-box'].forEach((id) => { $(id).style.display = 'none'; });
   ['qr-canvas', 'mgr-qr-canvas', 'lkp-qr-canvas', 'reg-price-items', 'mgr-price-items', 'lkp-wallet-info', 'lkp-prices-list', 'refund-list', 'profile-badges'].forEach((id) => { $(id).replaceChildren(); });
   $('lkp-result').classList.remove('show');
   payMessage('Sign in to see payments.');
@@ -2067,19 +2078,20 @@ async function downloadSketch(d) {
   downloadBlob(`BikeLock-${safeFile(d.deviceId)}.ino`, new Blob([content], { type: 'text/plain' }));
 }
 async function downloadFullArduinoFile(btn) {
-  if (!state.reg) return;
+  if (!state.reg || appSetupKind(state.reg.deviceType)) return;
   const done = busy(btn, 'Fetching...');
   try { await downloadSketch(state.reg); done('✓ Downloaded!'); toast('Arduino file downloaded', 'success'); }
   catch (e) { done(); showAlert('reg-alert', 'error', 'Could not fetch Arduino file: ' + e.message); }
 }
 async function downloadMgrArduinoFile(btn) {
   if (!state.mgr) return toast('Load a device first', 'error');
+  if (appSetupKind(state.mgr.deviceType)) return toast('This device is set up in the TSE-X app. It has no Arduino file.', 'info');
   const done = busy(btn);
   try { await downloadSketch(state.mgr); done('✓'); toast('Arduino file downloaded', 'success'); }
   catch (e) { done(); toast('Could not fetch Arduino file: ' + e.message, 'error'); }
 }
 function downloadArduinoConfig() {
-  if (!state.reg) return;
+  if (!state.reg || appSetupKind(state.reg.deviceType)) return;
   downloadBlob(`TSE-X-Config-${safeFile(state.reg.deviceId)}.ino`, new Blob([$('res-arduino-full').textContent], { type: 'text/plain' }));
 }
 
@@ -2160,6 +2172,60 @@ function collectPrices(pfx, alertId) {
   return prices;
 }
 
+// ===== SET UP IN THE APP (v1.3.7) =====
+// A Bike Lock is claimed in the TSE-X app over Bluetooth, and a Power Outlet's plug is set up
+// there too. Neither gets an Arduino sketch, and its Device Secret is never put into it: the
+// secret is only this page's key for prices, settings, transfer and delete. Every other device
+// type is shown exactly as before.
+const APP_SETUP_KINDS = { 'bike lock': 'lock', 'power outlet': 'outlet' };
+const appSetupKind = (deviceType) => APP_SETUP_KINDS[String(deviceType || '').trim().toLowerCase()] || null;
+const NFC_LINE = 'You can also write an NFC tag for it from the TSE-X app (iPhone only).';
+const APP_SETUP_TEXT = {
+  lock: {
+    title: '✓ Bike lock registered',
+    sub: 'Save your Device Secret. You need it to change prices, transfer or delete this lock on this page. It is never put into the lock.',
+    heading: 'Next: claim the lock in the TSE-X app.',
+    lines: ['Power the lock on near your phone. In the TSE-X app, signed in with this same account, open the Creator Tool, tap "Claim a lock" and choose this lock. When it is claimed, the lock\'s screen shows its registered name.'],
+    steps: [],
+    after: [NFC_LINE, 'Print the QR code below and fix it to the lock. Riders scan the QR code or tap the NFC tag with the TSE-X app to pay and unlock.'],
+  },
+  outlet: {
+    title: '✓ Power outlet registered',
+    sub: 'Save your Device Secret. You need it to change prices, settings, transfer or delete this outlet on this page. It is never put into the plug.',
+    heading: 'Next: set up the plug in the TSE-X app.',
+    lines: [],
+    steps: [
+      'Plug the Shelly plug into the wall near your phone, with nothing connected to it.',
+      'In the TSE-X app, signed in with this same account, open the Creator Tool and tap "Set up a plug".',
+      'Choose this outlet, then the plug, then your Wi-Fi, and type the Wi-Fi password.',
+      'Tap "Set up" and wait until the app says the plug is online. It takes up to two minutes.',
+    ],
+    after: [NFC_LINE, 'Print the QR code below and put it next to the outlet. Guests scan it with the TSE-X app to pay for power.'],
+  },
+};
+const REPLACE_NOTE = {
+  device: 'Put it into the device in place of the old one. The old secret no longer works.',
+  app: 'Use the new secret on this page from now on. The device itself does not change. The old secret no longer works.',
+};
+// The register result for the device type just registered. Text only, never markup.
+function drawRegisterResult(deviceType) {
+  const kind = appSetupKind(deviceType);
+  const next = $('res-next');
+  next.replaceChildren();
+  $('res-title').textContent = kind ? APP_SETUP_TEXT[kind].title : '✓ Device Registered';
+  $('res-sub').textContent = kind ? APP_SETUP_TEXT[kind].sub : 'Save your Device Secret — it cannot be retrieved later. You will need it to update prices or delete the device.';
+  $('res-arduino-wrap').style.display = kind ? 'none' : 'block';
+  $('reg-arduino-section').style.display = kind ? 'none' : 'block';
+  next.style.display = kind ? 'block' : 'none';
+  if (!kind) return;
+  const t = APP_SETUP_TEXT[kind];
+  const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+  next.append(el('h3', t.heading));
+  t.lines.forEach((line) => next.append(el('p', line)));
+  if (t.steps.length) { const ol = document.createElement('ol'); t.steps.forEach((step) => ol.append(el('li', step))); next.append(ol); }
+  t.after.forEach((line) => next.append(el('p', line)));
+}
+
 // ===== REGISTER DEVICE =====
 async function registerDevice() {
   // New IDs are saved in capitals. Every other form on this page sends the ID as typed.
@@ -2182,10 +2248,11 @@ async function registerDevice() {
     state.reg = { deviceId: data.deviceId, secret: data.deviceSecret, deviceName, deviceType, model, firmwareVersion: firmwareVersion || '1.0.0', solanaWallet, baseWallet };
     $('res-deviceId').textContent = data.deviceId;
     $('res-secret').textContent = data.deviceSecret;
-    $('res-arduino').textContent = data.arduinoCode || '';
+    const setUpInApp = Boolean(appSetupKind(deviceType));
+    $('res-arduino').textContent = setUpInApp ? '' : (data.arduinoCode || ''); // no sketch with the secret for a lock or an outlet
+    $('res-arduino-full').textContent = setUpInApp ? '' : generateArduinoConfig(state.reg);
+    drawRegisterResult(deviceType);
     $('reg-result').style.display = 'block';
-    $('res-arduino-full').textContent = generateArduinoConfig(state.reg);
-    $('reg-arduino-section').style.display = 'block';
     setTiers('reg', []);
     hideAlert('reg-prices-alert');
     $('reg-prices-card').style.display = 'block';
@@ -2268,6 +2335,7 @@ async function loadPrices() {
     const isOutlet = state.mgr.deviceType.toLowerCase() === 'power outlet';
     $('mgr-outlet-section').style.display = isOutlet ? 'block' : 'none';
     if (isOutlet) showOutletSettings(data.config);
+    $('mgr-arduino-btn').style.display = appSetupKind(state.mgr.deviceType) ? 'none' : ''; // set up in the app, no sketch
     state.mgr.tiers = prices;
     if (isStationDeviceType(state.mgr.deviceType)) { $('mgr-station-section').style.display = 'block'; loadStationSettings(); }
     drawManagedQR();
@@ -2600,15 +2668,16 @@ function drawSecretSection() { $('mgr-secret-section').style.display = ownsLoade
 // current secret is not needed, so an owner who has lost it can still replace it. Either way the
 // device must be on the list the server gave for this account (never the copy saved in the browser).
 function openReplaceSecret() {
-  if (ownsLoadedDevice()) showReplaceSecret(state.mgr.deviceId, state.mgr.deviceName, 'manage');
+  if (ownsLoadedDevice()) showReplaceSecret(state.mgr.deviceId, state.mgr.deviceName, 'manage', state.mgr.deviceType);
 }
 function replaceSecretFromList(target) {
   const card = target.closest('[data-device-id]');
   const device = card && state.devicesLive && state.devices.find((d) => d.deviceId === card.dataset.deviceId);
-  if (device) showReplaceSecret(device.deviceId, device.deviceName || device.deviceId, 'list');
+  if (device) showReplaceSecret(device.deviceId, device.deviceName || device.deviceId, 'list', device.deviceType);
 }
-function showReplaceSecret(deviceId, deviceName, from) {
+function showReplaceSecret(deviceId, deviceName, from, deviceType) {
   replacing = { deviceId, deviceName, from, retried: false, opener: document.activeElement };
+  $('rs-done-note').textContent = appSetupKind(deviceType) ? REPLACE_NOTE.app : REPLACE_NOTE.device;
   $('rs-device').textContent = `${replacing.deviceName} (${replacing.deviceId})`;
   rsStep('confirm');
   $('rs-dialog').showModal();
