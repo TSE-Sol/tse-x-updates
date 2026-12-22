@@ -13,8 +13,9 @@ This repository tracks updates to:
 | Component | Version | Updated |
 |-----------|---------|---------|
 | Mobile App | 1.2.7 | 2026-05-17 |
+| Device Registry | 1.3.7 | 2026-12-20 |
 | Backend API | 1.3.0 | 2026-05-17 |
-| Arduino Library | 1.5.0 | 2026-03-20 |
+| Arduino Library | 1.6.0 | 2026-12-21 |
 
 ## Quick Links
 

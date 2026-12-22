@@ -4,6 +4,15 @@ All notable changes to the TSE-X mobile application.
 
 ---
 
+## [Device Registry 1.3.7] - 2026-12-20
+
+### Changed
+- **Bike locks and power plugs are set up in the app** — After you register one, the registry shows the steps to follow in the TSE-X app. There is no device code to download.
+- **NFC tags** — The registry now tells owners they can write an NFC tag from the TSE-X app on iPhone.
+- Other device types work as before.
+
+---
+
 ## [1.2.7] - 2026-05-17
 
 ### Added
