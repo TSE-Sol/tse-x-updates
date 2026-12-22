@@ -605,7 +605,7 @@ body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.7</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.8</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -653,7 +653,7 @@ body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
         </div>
         <div class="card card-accent">
           <div class="card-title">Welcome to TSE-X Device Registry</div>
-          <div class="card-sub">Manage your IoT devices on the TSE-X DePIN network. Register devices, configure pricing tiers, generate QR codes, and download pre-configured Arduino firmware.</div>
+          <div class="card-sub">Manage your IoT devices on the TSE-X DePIN network. Register devices, configure pricing tiers, generate QR codes, and get your device's setup details.</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:8px;">
             <div class="hover-blue" data-goto="register" style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;">
               <div style="font-size:24px;margin-bottom:8px;">📡</div>
@@ -774,6 +774,7 @@ body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
           <!-- ARDUINO DOWNLOAD -->
           <div id="reg-arduino-section" style="display:none;margin-top:12px;">
             <div class="secret-label" style="margin-bottom:8px;">Full Arduino Configuration</div>
+            <div class="fhint" id="reg-sketch-note" style="margin-bottom:8px;"></div>
             <div class="arduino-code" id="res-arduino-full" style="font-size:11px;max-height:200px;overflow-y:auto;"></div>
             <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
               <button class="app-btn app-btn-primary" data-action="downloadFullArduinoFile" id="dl-arduino-btn">⬇ Download Full Arduino File</button>
@@ -1540,7 +1541,7 @@ const googleProvider = new GoogleAuthProvider();
 const appleProvider = new OAuthProvider('apple.com');
 
 const API = 'https://tse-x-backend.onrender.com';
-const ARDUINO_SKETCH_URL = 'https://raw.githubusercontent.com/TSE-Sol/tse-x-arduino-library/main/examples/BikeLock/BikeLock.ino';
+const COFFEE_SKETCH_URL = 'https://raw.githubusercontent.com/TSE-Sol/tse-x-arduino-library/main/examples/CoffeeMachine/CoffeeMachine.ino';
 
 // ===== RULES =====
 // The same checks the backend runs (vendorSecurity.js). The backend is the authority; these
@@ -2064,21 +2065,28 @@ function generateArduinoConfig(d) {
 #define SOLANA_WALLET    "${cString(d.solanaWallet)}"
 #define BASE_WALLET      "${cString(d.baseWallet)}"`;
 }
-// Fetches the example sketch and fills in this device's values.
-async function downloadSketch(d) {
-  const res = await fetch(ARDUINO_SKETCH_URL);
-  if (!res.ok) throw new Error('Could not fetch from GitHub');
-  let content = await res.text();
-  const values = {
-    YOUR_DEVICE_ID: d.deviceId, YOUR_DEVICE_SECRET: d.secret, YOUR_DEVICE_NAME: d.deviceName || d.deviceId,
-    YOUR_SOLANA_WALLET_ADDRESS: d.solanaWallet, YOUR_BASE_WALLET_ADDRESS: d.baseWallet,
-    YOUR_DEVICE_MODEL: d.model, YOUR_FIRMWARE_VERSION: d.firmwareVersion,
+// Only a coffee machine has a ready example sketch. Every other type gets its settings only.
+const hasSketch = (deviceType) => ['coffee machine', 'coffee maker'].includes(String(deviceType || '').trim().toLowerCase());
+// Fills this device's values into the CoffeeMachine example. Each setting must be found exactly
+// once; if the example ever changes, this stops instead of handing out a half-filled file.
+function fillCoffeeSketch(content, d) {
+  const swap = (pattern, text) => {
+    if ((content.match(new RegExp(pattern.source, 'gm')) || []).length !== 1) throw new Error('the example file has changed. Please contact support.');
+    content = content.replace(pattern, () => text);
   };
-  for (const [placeholder, value] of Object.entries(values)) content = content.replaceAll(`"${placeholder}"`, () => `"${cString(value)}"`);
-  downloadBlob(`BikeLock-${safeFile(d.deviceId)}.ino`, new Blob([content], { type: 'text/plain' }));
+  const chains = [['solana', d.solanaWallet], ['base', d.baseWallet]].filter(([, wallet]) => wallet).map(([chain, wallet]) => ({ chain, wallet }));
+  swap(/^const char\* DEVICE_ID = "[^"\n]*";/m, `const char* DEVICE_ID = "${cString(d.deviceId)}";`);
+  swap(/^const char\* DEVICE_SECRET = "[^"\n]*";.*$/m, `const char* DEVICE_SECRET = "${cString(d.secret)}";`);
+  swap(/"\\"chains\\":\["[\s\S]*?"\]\}";/m, `"${cString('"chains":' + JSON.stringify(chains) + '}')}";`);
+  return content;
+}
+async function downloadSketch(d) {
+  const res = await fetch(COFFEE_SKETCH_URL);
+  if (!res.ok) throw new Error('Could not fetch from GitHub');
+  downloadBlob(`CoffeeMachine-${safeFile(d.deviceId)}.ino`, new Blob([fillCoffeeSketch(await res.text(), d)], { type: 'text/plain' }));
 }
 async function downloadFullArduinoFile(btn) {
-  if (!state.reg || appSetupKind(state.reg.deviceType)) return;
+  if (!state.reg || !hasSketch(state.reg.deviceType)) return;
   const done = busy(btn, 'Fetching...');
   try { await downloadSketch(state.reg); done('✓ Downloaded!'); toast('Arduino file downloaded', 'success'); }
   catch (e) { done(); showAlert('reg-alert', 'error', 'Could not fetch Arduino file: ' + e.message); }
@@ -2086,6 +2094,7 @@ async function downloadFullArduinoFile(btn) {
 async function downloadMgrArduinoFile(btn) {
   if (!state.mgr) return toast('Load a device first', 'error');
   if (appSetupKind(state.mgr.deviceType)) return toast('This device is set up in the TSE-X app. It has no Arduino file.', 'info');
+  if (!hasSketch(state.mgr.deviceType)) return toast('There is no ready-made Arduino file for this device type yet.', 'info');
   const done = busy(btn);
   try { await downloadSketch(state.mgr); done('✓'); toast('Arduino file downloaded', 'success'); }
   catch (e) { done(); toast('Could not fetch Arduino file: ' + e.message, 'error'); }
@@ -2203,6 +2212,10 @@ const APP_SETUP_TEXT = {
     after: [NFC_LINE, 'Print the QR code below and put it next to the outlet. Guests scan it with the TSE-X app to pay for power.'],
   },
 };
+const SKETCH_NOTE = {
+  coffee: 'The full file is the TSE-X coffee machine example for the Arduino Giga R1 WiFi, with this device\'s details filled in. Add your Wi-Fi name and password before you upload it.',
+  other: 'There is no ready-made Arduino file for this device type yet. Use these settings in your own code.',
+};
 const REPLACE_NOTE = {
   device: 'Put it into the device in place of the old one. The old secret no longer works.',
   app: 'Use the new secret on this page from now on. The device itself does not change. The old secret no longer works.',
@@ -2216,6 +2229,8 @@ function drawRegisterResult(deviceType) {
   $('res-sub').textContent = kind ? APP_SETUP_TEXT[kind].sub : 'Save your Device Secret — it cannot be retrieved later. You will need it to update prices or delete the device.';
   $('res-arduino-wrap').style.display = kind ? 'none' : 'block';
   $('reg-arduino-section').style.display = kind ? 'none' : 'block';
+  $('dl-arduino-btn').style.display = hasSketch(deviceType) ? '' : 'none';
+  $('reg-sketch-note').textContent = hasSketch(deviceType) ? SKETCH_NOTE.coffee : SKETCH_NOTE.other;
   next.style.display = kind ? 'block' : 'none';
   if (!kind) return;
   const t = APP_SETUP_TEXT[kind];
@@ -2335,7 +2350,7 @@ async function loadPrices() {
     const isOutlet = state.mgr.deviceType.toLowerCase() === 'power outlet';
     $('mgr-outlet-section').style.display = isOutlet ? 'block' : 'none';
     if (isOutlet) showOutletSettings(data.config);
-    $('mgr-arduino-btn').style.display = appSetupKind(state.mgr.deviceType) ? 'none' : ''; // set up in the app, no sketch
+    $('mgr-arduino-btn').style.display = hasSketch(state.mgr.deviceType) ? '' : 'none';
     state.mgr.tiers = prices;
     if (isStationDeviceType(state.mgr.deviceType)) { $('mgr-station-section').style.display = 'block'; loadStationSettings(); }
     drawManagedQR();

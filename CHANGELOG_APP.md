@@ -4,6 +4,14 @@ All notable changes to the TSE-X mobile application.
 
 ---
 
+## [Device Registry 1.3.8] - 2026-12-21
+
+### Fixed
+- **Right file for coffee machines** — Coffee machine owners now download the coffee machine example with their device details filled in.
+- **Other device types** — Where there is no ready-made file yet, the registry now says so and shows the device settings only.
+
+---
+
 ## [Device Registry 1.3.7] - 2026-12-20
 
 ### Changed
