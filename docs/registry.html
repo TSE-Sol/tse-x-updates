@@ -605,7 +605,7 @@ body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.8</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.9</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -930,6 +930,13 @@ body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
               <div class="card-title" id="mgr-secret-title">Device secret</div>
               <div class="card-sub" id="mgr-secret-note" style="margin-bottom:14px;">If someone else may have seen this device's secret, replace it. The device stops working until the new secret is put into it.</div>
               <button type="button" class="app-btn app-btn-danger" data-action="openReplaceSecret" id="rs-open-btn" aria-haspopup="dialog" aria-describedby="mgr-secret-note">Replace device secret</button>
+            </div>
+            <div id="mgr-plug-section" style="display:none" role="group" aria-labelledby="mgr-plug-title">
+              <hr class="divider">
+              <div class="card-title" id="mgr-plug-title">Plug</div>
+              <div class="card-sub" id="mgr-plug-note" style="margin-bottom:14px;"></div>
+              <div class="alert" id="mgr-plug-alert" role="status" style="margin-bottom:12px;"></div>
+              <button type="button" class="app-btn app-btn-danger" data-action="releasePlug" id="mgr-plug-release" style="display:none" aria-describedby="mgr-plug-note">Release plug</button>
             </div>
           </div>
         </div>
@@ -1806,6 +1813,7 @@ function resetSession() {
   closeStationSettings();
   closeReplaceSecret();
   $('mgr-secret-section').style.display = 'none';
+  $('mgr-plug-section').style.display = 'none';
   $$('#app-screen .alert:not(.alert-warn)').forEach((a) => { a.className = 'alert'; });
   ['res-deviceId', 'res-secret', 'res-arduino', 'res-arduino-full', 'qr-json-preview', 'lkp-name', 'lkp-id-display'].forEach((id) => { $(id).textContent = ''; });
   $('res-next').replaceChildren();
@@ -2678,7 +2686,46 @@ function rsStep(name) {
 }
 // The section is offered only for a loaded device that the server lists as this account's own.
 const ownsLoadedDevice = () => !!(state.mgr && state.devicesLive && state.devices.some((d) => d.deviceId === state.mgr.deviceId));
-function drawSecretSection() { $('mgr-secret-section').style.display = ownsLoadedDevice() ? 'block' : 'none'; }
+function drawSecretSection() { $('mgr-secret-section').style.display = ownsLoadedDevice() ? 'block' : 'none'; drawPlugSection(); }
+
+// ===== THE OUTLET'S PLUG (v1.3.9) =====
+// A plug belongs to the account that set it up. The owner sees which plug the outlet has, and
+// can release it, so that it can be set up by someone else.
+const plugEnding = (hardwareId) => String(hardwareId || '').slice(-6).toUpperCase();
+async function drawPlugSection() {
+  const box = $('mgr-plug-section');
+  const m = state.mgr;
+  const show = Boolean(m) && ownsLoadedDevice() && String(m.deviceType || '').trim().toLowerCase() === 'power outlet';
+  box.style.display = show ? 'block' : 'none';
+  hideAlert('mgr-plug-alert');
+  $('mgr-plug-release').style.display = 'none';
+  if (!show) return;
+  const id = m.deviceId;
+  $('mgr-plug-note').textContent = 'Checking this outlet\'s plug…';
+  let st = null;
+  try { st = await api(`/devices/${encodeURIComponent(id)}/plug-setup/status`); } catch { st = null; }
+  if (!state.mgr || state.mgr.deviceId !== id) return;   // another device was loaded meanwhile
+  if (!st) { $('mgr-plug-note').textContent = 'The plug\'s status could not be loaded. Reload the device to try again.'; return; }
+  if (!st.hardwareId) { $('mgr-plug-note').textContent = 'No plug is set up for this outlet. Set one up in the TSE-X app: Creator Tool, "Set up a plug".'; return; }
+  $('mgr-plug-note').textContent = st.claimed
+    ? `This outlet's plug (ending ${plugEnding(st.hardwareId)}) is locked to your account. No other account can set it up until you release it.`
+    : `A plug (ending ${plugEnding(st.hardwareId)}) is set up for this outlet. It is locked to your account as soon as it comes online.`;
+  $('mgr-plug-release').style.display = '';
+}
+async function releasePlug() {
+  const m = state.mgr;
+  if (!m || !ownsLoadedDevice()) return;
+  if (!confirm('Release this outlet\'s plug?\n\nThe plug will no longer belong to your account, and this outlet will take no payments until a plug is set up for it again. If the plug is online, it is reset.')) return;
+  const btn = $('mgr-plug-release');
+  btn.disabled = true;
+  try {
+    const out = await api(`/devices/${encodeURIComponent(m.deviceId)}/plug-setup/release`, { method: 'POST', body: {} });
+    await drawPlugSection();
+    showAlert('mgr-plug-alert', 'success', out.message || 'The plug is released.');
+  } catch (e) {
+    showAlert('mgr-plug-alert', 'error', e.message || 'The plug could not be released.');
+  } finally { btn.disabled = false; }
+}
 // Two ways in, one dialog: the manage view (a loaded device), and the My Devices list, where the
 // current secret is not needed, so an owner who has lost it can still replace it. Either way the
 // device must be on the list the server gave for this account (never the copy saved in the browser).
@@ -4678,6 +4725,7 @@ const ACTIONS = {
   removeTier,
   loadPrices, updatePrices, saveWallets, saveOutletSettings,
   loadStationSettings, saveStationSettings, cancelStationSettings, stationUseMyLocation,
+  releasePlug,
   openReplaceSecret, replaceSecretFromList, cancelReplaceSecret: closeReplaceSecret, confirmReplaceSecret: () => rsSignIn('To continue, sign in again. This confirms it is really you.'),
   reauthPassword: () => rsReauth('password'), reauthGoogle: () => rsReauth('google'), reauthApple: () => rsReauth('apple'),
   copyNewSecret, doneReplaceSecret,
