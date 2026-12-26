@@ -429,18 +429,18 @@ body.light-mode .field-err{color:#b91c1c;}
 .setup-next li{margin-bottom:4px;}
 .setup-next :last-child{margin-bottom:0;}
 /* v1.3.6: replace a device secret (owner only; the new secret is shown once, in a dialog). */
-#rs-dialog{margin:auto;background:var(--card);color:var(--text);border:1px solid var(--border2);border-radius:12px;padding:24px;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;}
-#rs-dialog::backdrop{background:rgba(0,0,0,.6);}
-#rs-dialog h2{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin-bottom:12px;outline:none;}
-#rs-dialog p{font-size:14px;color:var(--text-dim);margin-bottom:12px;overflow-wrap:anywhere;}
-#rs-dialog strong{color:var(--text);}
+#rs-dialog,#dd-dialog{margin:auto;background:var(--card);color:var(--text);border:1px solid var(--border2);border-radius:12px;padding:24px;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;}
+#rs-dialog::backdrop,#dd-dialog::backdrop{background:rgba(0,0,0,.6);}
+#rs-dialog h2,#dd-dialog h2{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin-bottom:12px;outline:none;}
+#rs-dialog p,#dd-dialog p{font-size:14px;color:var(--text-dim);margin-bottom:12px;overflow-wrap:anywhere;}
+#rs-dialog strong,#dd-dialog strong{color:var(--text);}
 #rs-points{margin:0 0 16px;padding-left:20px;font-size:14px;color:var(--text-dim);}
 #rs-points li{margin-bottom:6px;}
 .rs-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px;}
 .rs-methods{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
 #rs-secret{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;letter-spacing:.04em;padding:12px 14px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text);overflow-wrap:anywhere;user-select:all;margin-bottom:12px;}
-#rs-dialog button:focus-visible,#rs-secret:focus-visible,#rs-open-btn:focus-visible{outline:2px solid var(--blue-bright);outline-offset:2px;}
-body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
+#rs-dialog button:focus-visible,#dd-dialog button:focus-visible,#rs-secret:focus-visible,#rs-open-btn:focus-visible{outline:2px solid var(--blue-bright);outline-offset:2px;}
+body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{color:#1e3a8a;}
 </style>
 </head>
 <body>
@@ -605,7 +605,7 @@ body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.3.9</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.4.0</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -756,6 +756,18 @@ body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
           <div class="fg"><label>Solana Wallet Address</label><input type="text" id="reg-solanaWallet" placeholder="For TSE token and USDC on Solana"><div class="fhint">Enables TSE token and Solana USDC payments</div></div>
           <div class="fg"><label>Base Wallet Address (0x...)</label><input type="text" id="reg-baseWallet" placeholder="0x... for USDC on Base"><div class="fhint">Enables USDC payments on the Base network</div></div>
 
+          <div id="reg-outlet-section" style="display:none" role="group" aria-labelledby="reg-outlet-title">
+            <div class="section-label" id="reg-outlet-title">Power Outlet Settings</div>
+            <div class="fhint" style="margin:-4px 0 14px;">You can change these later in Manage Prices.</div>
+            <label for="reg-pauseAllowed" style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:6px;">
+              <input type="checkbox" id="reg-pauseAllowed" aria-describedby="reg-pause-hint" style="width:18px;height:18px;accent-color:var(--accent,#3B82F6);cursor:pointer;">
+              <span>Allow users to <strong>pause</strong> power during a session (time is banked, not lost)</span>
+            </label>
+            <div class="fhint" id="reg-pause-hint" style="margin-bottom:14px;">A pause can last up to 1 hour. After that the session ends and the unused time is lost.</div>
+            <div class="fg"><label for="reg-maxCap">Max session length (minutes, optional)</label><input type="number" id="reg-maxCap" min="1" step="1" placeholder="Leave blank for no limit"><div class="fhint">Caps how much time a user can stack by adding tiers.</div></div>
+            <div class="fg"><label for="reg-maxInterruption">Max power interruption before auto-refund (minutes)</label><input type="number" id="reg-maxInterruption" min="1" max="60" step="1" value="10"><div class="fhint">If the outlet loses power or Wi-Fi mid-session, the customer's time is frozen. After this long, the session ends and unused time is refunded.</div></div>
+          </div>
+
           <button class="app-btn app-btn-primary" style="margin-top:8px;padding:12px 24px;font-size:14px;" data-action="registerDevice" id="reg-btn">Register Device</button>
 
           <!-- RESULT -->
@@ -768,6 +780,7 @@ body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
               <div class="secret-label" style="margin-top:12px;margin-bottom:6px;">Arduino Code Snippet</div>
               <div class="arduino-code" id="res-arduino"></div>
             </div>
+            <div class="alert" id="res-settings" role="status" style="margin-top:12px;"></div>
             <div class="setup-next" id="res-next" style="display:none"></div>
           </div>
 
@@ -1522,6 +1535,45 @@ body.light-mode #rs-dialog .alert-info{color:#1e3a8a;}
   </div>
 </dialog>
 
+<!-- DELETE A DEVICE (v1.4.0). One step is shown at a time. -->
+<dialog id="dd-dialog" aria-labelledby="dd-title">
+  <h2 id="dd-title" tabindex="-1">Delete this device?</h2>
+  <p>You are about to delete <strong id="dd-device"></strong>. It is removed from the TSE-X network and stops taking payments. This cannot be undone.</p>
+  <p id="dd-outlet-note" style="display:none">Any time guests have saved on this outlet is lost.</p>
+  <div class="alert" id="dd-alert" role="alert"></div>
+  <div id="dd-step-working" style="display:none">
+    <p role="status" id="dd-working-text"></p>
+  </div>
+  <div id="dd-step-release" style="display:none">
+    <p id="dd-release-note"></p>
+    <div id="dd-release-list" class="rs-methods"></div>
+    <div class="rs-actions"><button type="button" class="app-btn app-btn-outline" data-action="cancelDelete" id="dd-release-cancel">Cancel</button></div>
+  </div>
+  <div id="dd-step-signin" style="display:none">
+    <p id="dd-signin-note"></p>
+    <div id="dd-pw-box" style="display:none">
+      <div class="fg"><label for="dd-pw">Password for <span id="dd-email"></span></label><input type="password" id="dd-pw" autocomplete="current-password"></div>
+    </div>
+    <div class="rs-methods">
+      <button type="button" class="app-btn app-btn-primary" style="display:none" data-action="ddReauthPassword" id="dd-pw-btn">Sign in and release</button>
+      <button type="button" class="app-btn app-btn-primary" style="display:none" data-action="ddReauthGoogle" id="dd-google-btn">Continue with Google</button>
+      <button type="button" class="app-btn app-btn-primary" style="display:none" data-action="ddReauthApple" id="dd-apple-btn">Continue with Apple</button>
+    </div>
+    <div class="rs-actions"><button type="button" class="app-btn app-btn-outline" data-action="cancelDelete" id="dd-signin-cancel">Cancel</button></div>
+  </div>
+  <div id="dd-step-form" style="display:none">
+    <div class="fg"><label for="dd-secret">Device Secret Key</label><input type="password" id="dd-secret" autocomplete="off" placeholder="Your device secret key"><div class="fhint">Lost the secret? Close this and use Replace secret first.</div></div>
+    <div class="fg"><label for="dd-confirm">Type the Device ID to confirm</label><input type="text" id="dd-confirm" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="rs-actions">
+      <button type="button" class="app-btn app-btn-outline" data-action="cancelDelete" id="dd-cancel-btn">Cancel</button>
+      <button type="button" class="app-btn app-btn-danger" data-action="confirmDelete" id="dd-delete-btn">Delete permanently</button>
+    </div>
+  </div>
+  <div id="dd-step-stopped" style="display:none">
+    <div class="rs-actions"><button type="button" class="app-btn app-btn-outline" data-action="cancelDelete" id="dd-close-btn">Close</button></div>
+  </div>
+</dialog>
+
 <!-- TOAST CONTAINER -->
 <div id="toast-container"></div>
 
@@ -1810,6 +1862,9 @@ function resetSession() {
   $$('#app-screen input:not([type=checkbox])').forEach((i) => { i.value = i.defaultValue; });
   $$('#app-screen select').forEach((s) => { s.selectedIndex = 0; });
   $('mgr-pauseAllowed').checked = false;
+  $('reg-pauseAllowed').checked = false;
+  drawRegOutletSettings();
+  closeDelete();
   closeStationSettings();
   closeReplaceSecret();
   $('mgr-secret-section').style.display = 'none';
@@ -1967,6 +2022,7 @@ function deviceCardHtml(d) {
       <button class="app-btn app-btn-outline app-btn-sm" style="flex:1;" data-action="manageDevice">Manage</button>
       ${state.devicesLive ? `<button type="button" class="app-btn app-btn-danger app-btn-sm" data-action="replaceSecretFromList" aria-haspopup="dialog" aria-label="Replace the secret of ${esc(d.deviceId)}" title="Make a new secret for this device. The current one is not needed.">Replace secret</button>` : ''}
       <button class="app-btn app-btn-sm" style="border:1px solid rgba(239,68,68,.3);color:var(--red);background:transparent;" data-action="hideDevice" title="Hide from the list in this browser. The device stays registered to your account.">Hide</button>
+      ${state.devicesLive ? `<button type="button" class="app-btn app-btn-danger app-btn-sm" data-action="deleteFromList" aria-haspopup="dialog" aria-label="Delete ${esc(d.deviceId)}" title="Remove this device from the TSE-X network for good.">Delete</button>` : ''}
     </div>
   </div>`;
 }
@@ -2029,7 +2085,7 @@ function hideDevice(target) {
   const deviceId = card.dataset.deviceId;
   const device = state.devices.find((d) => d.deviceId === deviceId);
   const name = (device && device.deviceName) || deviceId;
-  if (!confirm(`Hide "${name}" from this list?\n\nThis only hides it in this browser. The device stays registered to your account and keeps taking payments. You can bring it back with "Show hidden".\n\nTo remove a device for good, use Delete Device. To give it to someone else, use Transfer Device.`)) return;
+  if (!confirm(`Hide "${name}" from this list?\n\nThis only hides it in this browser. The device stays registered to your account and keeps taking payments. You can bring it back with "Show hidden".\n\nTo remove a device for good, use Delete. To give it to someone else, use Transfer Device.`)) return;
   state.hidden.add(deviceId);
   writeHidden();
   renderDevices();
@@ -2265,9 +2321,11 @@ async function registerDevice() {
   if (!NEW_DEVICE_ID_RE.test(deviceId)) return stop(NEW_DEVICE_ID_RULE);
   const problem = textError(deviceName, 'Device name', LIMITS.deviceName, true) || textError(model, 'Model', LIMITS.model) || textError(firmwareVersion, 'Firmware version', LIMITS.firmwareVersion) || walletError(solanaWallet, baseWallet);
   if (problem) return stop(problem);
+  const config = isOutletType(deviceType) ? readOutletSettings('reg', stop) : undefined;
+  if (config === null) return;
   const done = busy($('reg-btn'), 'Registering...');
   try {
-    const data = await api('/devices/register', { method: 'POST', body: { deviceId, deviceName, deviceType, model, firmwareVersion, solanaWalletAddress: solanaWallet, baseWalletAddress: baseWallet } });
+    const data = await api('/devices/register', { method: 'POST', body: { deviceId, deviceName, deviceType, model, firmwareVersion, solanaWalletAddress: solanaWallet, baseWalletAddress: baseWallet, ...(config ? { config } : {}) } });
     state.reg = { deviceId: data.deviceId, secret: data.deviceSecret, deviceName, deviceType, model, firmwareVersion: firmwareVersion || '1.0.0', solanaWallet, baseWallet };
     $('res-deviceId').textContent = data.deviceId;
     $('res-secret').textContent = data.deviceSecret;
@@ -2286,9 +2344,26 @@ async function registerDevice() {
     toast('Device registered successfully!', 'success');
     showAlert('reg-alert', 'success', 'Device registered! Save your secret key — it cannot be retrieved later.');
     refreshDevices();
+    hideAlert('res-settings');
+    if (config) confirmRegSettings(state.reg, config);
   } catch (e) { fail('reg-alert', e.message); }
   finally { done(); }
 }
+// The outlet settings went in with the registration. They are read back from the server before
+// the page says that they were saved.
+async function confirmRegSettings(reg, config) {
+  let saved = null;
+  try { saved = (await api(`/devices/${enc(reg.deviceId)}/verify-secret`, { method: 'POST', body: { deviceSecret: reg.secret } })).config; } catch { saved = null; }
+  if (state.reg !== reg) return;
+  const same = Boolean(saved && typeof saved === 'object' && saved.pause && saved.pause.allowed === config.pause.allowed
+    && saved.maxInterruptionSeconds === config.maxInterruptionSeconds && (saved.operatorMaxCapSeconds || null) === (config.operatorMaxCapSeconds || null));
+  if (!same) return showAlert('res-settings', 'error', 'The outlet is registered, but its settings could not be confirmed. Check them in Manage Prices.');
+  const cap = config.operatorMaxCapSeconds ? `max session ${config.operatorMaxCapSeconds / 60} min` : 'no session limit';
+  showAlert('res-settings', 'success', `Outlet settings saved: pause ${config.pause.allowed ? 'on' : 'off'}, ${cap}, power interruption window ${config.maxInterruptionSeconds / 60} min.`);
+}
+const isOutletType = (deviceType) => appSetupKind(deviceType) === 'outlet';
+// The outlet settings are part of the form only while the type is Power Outlet.
+function drawRegOutletSettings() { $('reg-outlet-section').style.display = isOutletType($('reg-deviceType').value) ? 'block' : 'none'; }
 async function saveRegPrices() {
   if (!state.reg) return showAlert('reg-prices-alert', 'error', 'Register a device first.');
   const prices = collectPrices('reg', 'reg-prices-alert'); if (prices === null) return;
@@ -2404,28 +2479,35 @@ async function saveWallets() {
   } catch (e) { fail('mgr-wallets-alert', e.message); }
   finally { done(); }
 }
-// Power Outlet settings: PUT /api/device-prices/:id/settings { config }.
+// Power Outlet settings, as typed in the Register form ('reg') or the Manage section ('mgr'):
 // pause.allowed (boolean), operatorMaxCapSeconds (whole seconds), maxInterruptionSeconds (60 to 3600).
+// Null when something is wrong; `stop` has then said what.
+function readOutletSettings(pfx, stop) {
+  const allowed = $(pfx + '-pauseAllowed').checked;
+  const capRaw = val(pfx + '-maxCap');
+  const interruptionMin = Number(val(pfx + '-maxInterruption'));
+  const refuse = (m) => { stop(m); return null; };
+  if (!Number.isInteger(interruptionMin) || interruptionMin < 1 || interruptionMin > 60) return refuse('Max power interruption must be a whole number of minutes from 1 to 60.');
+  const config = { pause: { allowed }, maxInterruptionSeconds: interruptionMin * 60 };
+  if (capRaw !== '') {
+    const capMin = Number(capRaw);
+    if (!Number.isInteger(capMin) || capMin < 1) return refuse('Max session length must be a whole number of minutes (1 or more), or blank.');
+    config.operatorMaxCapSeconds = capMin * 60;
+  }
+  return config;
+}
+// PUT /api/device-prices/:id/settings { config }.
 async function saveOutletSettings() {
   hideAlert('mgr-outlet-alert');
   const stop = (m) => showAlert('mgr-outlet-alert', 'error', m);
   if (!state.mgr) return stop('Load a device first.');
-  const allowed = $('mgr-pauseAllowed').checked;
-  const capRaw = val('mgr-maxCap');
-  const interruptionMin = Number(val('mgr-maxInterruption'));
-  if (!Number.isInteger(interruptionMin) || interruptionMin < 1 || interruptionMin > 60) return stop('Max power interruption must be a whole number of minutes from 1 to 60.');
-  const config = { pause: { allowed }, maxInterruptionSeconds: interruptionMin * 60 };
-  if (capRaw !== '') {
-    const capMin = Number(capRaw);
-    if (!Number.isInteger(capMin) || capMin < 1) return stop('Max session length must be a whole number of minutes (1 or more), or blank.');
-    config.operatorMaxCapSeconds = capMin * 60;
-  }
+  const config = readOutletSettings('mgr', stop); if (config === null) return;
   const done = busy($('mgr-outlet-btn'), 'Saving...');
   try {
     const data = await api(`/api/device-prices/${enc(state.mgr.deviceId)}/settings`, { method: 'PUT', body: { deviceSecret: state.mgr.secret, config } });
     const saved = (data.config && typeof data.config === 'object') ? data.config : config;
     const cap = showOutletSettings(saved);
-    const interruption = Math.round((Number(saved.maxInterruptionSeconds) || interruptionMin * 60) / 60);
+    const interruption = Math.round((Number(saved.maxInterruptionSeconds) || config.maxInterruptionSeconds) / 60);
     const message = `Pause ${saved.pause && saved.pause.allowed ? 'enabled' : 'disabled'}${cap > 0 ? `, max session ${Math.round(cap / 60)} min` : ''}, power interruption window ${interruption} min.`;
     toast('Outlet settings saved!', 'success');
     showAlert('mgr-outlet-alert', 'success', message + ' Users will see this in the app on their next session.');
@@ -2770,6 +2852,15 @@ function rsSignIn(note) {
   $('rs-signin-note').textContent = first ? note : 'This account cannot sign in again from here. Sign out, sign in again, and replace the secret within 5 minutes.';
   (offer['rs-pw-btn'] ? $('rs-pw') : $(first || 'rs-signin-cancel-btn')).focus();
 }
+// Null when it worked, otherwise the error.
+async function signInAgain(user, kind, password) {
+  try {
+    if (kind === 'password') await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+    else await reauthenticateWithPopup(user, kind === 'google' ? googleProvider : appleProvider);
+    await user.getIdToken(true); // a token that carries the new sign-in time
+    return null;
+  } catch (e) { return e; }
+}
 async function rsReauth(kind) {
   const user = auth.currentUser;
   const current = replacing;
@@ -2782,12 +2873,7 @@ async function rsReauth(kind) {
     if (!password) { showAlert('rs-alert', 'error', 'Enter your password.'); $('rs-pw').focus(); return; }
   }
   const done = busy($({ password: 'rs-pw-btn', google: 'rs-google-btn', apple: 'rs-apple-btn' }[kind]), 'Signing in...');
-  let problem = null;
-  try {
-    if (kind === 'password') await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
-    else await reauthenticateWithPopup(user, kind === 'google' ? googleProvider : appleProvider);
-    await user.getIdToken(true); // a token that carries the new sign-in time
-  } catch (e) { problem = e; }
+  const problem = await signInAgain(user, kind, password);
   password = '';
   done();
   if (replacing !== current) return;
@@ -2945,6 +3031,182 @@ async function transferDevice() {
   } catch (e) { fail('transfer-alert', e.message); }
   finally { done(); }
 }
+// ===== DELETE A DEVICE =====
+// Two ways in: Delete on a card in My Devices (the dialog), and the Delete Device page. Both ask
+// first whether a plug or a lock is still claimed for the device. If one is, it is released
+// before the device is deleted: once the device is gone, its owner could no longer release it.
+const CLAIM_UNKNOWN = 'Could not check whether this device is still claimed. Nothing was deleted. Try again.';
+const PLUG_FIRST = 'This outlet still has a plug locked to your account. Release the plug first, then delete the outlet.';
+const PLUG_RELEASE_NOTE = 'Releasing takes effect at once, even if you do not delete the outlet: it takes no payments without a plug. If the plug is online, it is reset.';
+const LOCK_FIRST = 'This lock is still claimed. Release it first, then delete it. The lock itself must be reset before it can be claimed again.';
+// { plugs: [{ hardwareId, own }], lock }. Throws when the server does not say.
+async function claimsOn(deviceId, deviceType) {
+  const kind = appSetupKind(deviceType);
+  if (kind === 'outlet') {
+    const st = await api(`/devices/${enc(deviceId)}/plug-setup/status`);
+    const earlier = Array.isArray(st.replacedPlugs) ? st.replacedPlugs : [];
+    return { lock: false, plugs: [...(st.hardwareId ? [{ hardwareId: st.hardwareId, own: true }] : []), ...earlier.map((hardwareId) => ({ hardwareId, own: false }))] };
+  }
+  if (kind === 'lock') {
+    try { return { lock: (await api(`/ble/${enc(deviceId)}/info`)).protocol === 2, plugs: [] }; }
+    // No lock on this server, or none under an ID like this one, can be claimed.
+    catch (e) { if (e.code === 'ble_not_enabled' || e.code === 'bad_device_id') return { lock: false, plugs: [] }; throw e; }
+  }
+  return { lock: false, plugs: [] };
+}
+const isClaimed = (claims) => claims.lock || claims.plugs.length > 0;
+async function deleteOnServer(deviceId, deviceSecret) {
+  const data = await api(`/api/device-prices/${enc(deviceId)}/device`, { method: 'DELETE', body: { deviceSecret } });
+  if (state.mgr && state.mgr.deviceId === data.deviceId) unloadManaged();
+  refreshDevices();
+  return data;
+}
+
+let deleting = null; // { deviceId, deviceName, deviceType, opener, retried } while the dialog is open
+const DD_STEPS = ['working', 'release', 'signin', 'form', 'stopped'];
+function ddStep(name) { DD_STEPS.forEach((s) => { $('dd-step-' + s).style.display = s === name ? 'block' : 'none'; }); }
+function ddWorking(text) { hideAlert('dd-alert'); $('dd-working-text').textContent = text; ddStep('working'); $('dd-title').focus(); }
+function ddStopped(message) { showAlert('dd-alert', 'error', message); ddStep('stopped'); $('dd-close-btn').focus(); }
+function deleteFromList(target) {
+  const card = target.closest('[data-device-id]');
+  const device = card && state.devicesLive && state.devices.find((d) => d.deviceId === card.dataset.deviceId);
+  if (device) openDelete(device);
+}
+function openDelete(device) {
+  deleting = { deviceId: device.deviceId, deviceName: device.deviceName || device.deviceId, deviceType: device.deviceType, retried: false, opener: document.activeElement };
+  $('dd-device').textContent = `${deleting.deviceName} (${deleting.deviceId})`;
+  $('dd-outlet-note').style.display = isOutletType(device.deviceType) ? 'block' : 'none';
+  $('dd-secret').value = ''; $('dd-confirm').value = '';
+  $('dd-dialog').showModal();
+  ddCheck();
+}
+// Closes the dialog and forgets everything typed into it.
+function closeDelete() {
+  const opener = deleting && deleting.opener;
+  deleting = null;
+  ['dd-pw', 'dd-secret', 'dd-confirm'].forEach((id) => { $(id).value = ''; });
+  ['dd-device', 'dd-email', 'dd-release-note', 'dd-signin-note'].forEach((id) => { $(id).textContent = ''; });
+  $('dd-release-list').replaceChildren();
+  hideAlert('dd-alert');
+  const dialog = $('dd-dialog');
+  if (dialog.open) dialog.close();
+  if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
+}
+// Still claimed: the release step. Free: the form. `said` is what the last release answered.
+async function ddCheck(said = '') {
+  const current = deleting;
+  ddWorking('Checking this device...');
+  let claims = null;
+  try { claims = await claimsOn(current.deviceId, current.deviceType); } catch { claims = null; }
+  if (deleting !== current) return;
+  if (!claims) return ddStopped([said, CLAIM_UNKNOWN].filter(Boolean).join(' '));
+  if (said) showAlert('dd-alert', 'success', said);
+  if (!isClaimed(claims)) { ddStep('form'); $('dd-secret').focus(); return; }
+  drawRelease(claims);
+}
+function drawRelease(claims) {
+  $('dd-release-note').textContent = claims.lock ? LOCK_FIRST : `${PLUG_FIRST} ${PLUG_RELEASE_NOTE}`;
+  const list = $('dd-release-list');
+  list.replaceChildren();
+  const button = (label, arg) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'app-btn app-btn-danger'; b.dataset.action = 'ddRelease'; b.dataset.arg = arg; b.textContent = label;
+    list.append(b);
+  };
+  if (claims.lock) button('Release lock', 'lock');
+  claims.plugs.forEach((p) => button(p.own ? 'Release plug' : `Release earlier plug (ending ${plugEnding(p.hardwareId)})`, p.own ? 'plug' : p.hardwareId));
+  ddStep('release');
+  $('dd-release-cancel').focus(); // the safe choice has the focus
+}
+function ddRelease(target, arg) { return arg === 'lock' ? releaseLock() : releaseOnePlug(arg); }
+async function releaseOnePlug(which) {
+  const current = deleting;
+  if (!current) return;
+  ddWorking('Releasing the plug...');
+  let out = null, problem = null;
+  try { out = await api(`/devices/${enc(current.deviceId)}/plug-setup/release`, { method: 'POST', body: which === 'plug' ? {} : { hardwareId: which } }); }
+  catch (e) { problem = e; }
+  if (state.mgr && state.mgr.deviceId === current.deviceId) drawPlugSection();
+  if (deleting !== current) return;
+  if (problem) return ddStopped(`${problem.message} The outlet was not deleted.`);
+  await ddCheck(out.message || 'The plug is released.');
+}
+async function releaseLock() {
+  const current = deleting;
+  if (!current) return;
+  ddWorking('Releasing the lock...');
+  let problem = null;
+  try { await api(`/ble/${enc(current.deviceId)}/release`, { method: 'POST', body: { confirmDeviceId: current.deviceId } }); }
+  catch (e) { problem = e; }
+  if (deleting !== current) return;
+  if (!problem) return ddCheck('The lock is released.');
+  if (problem.code === 'recent_sign_in_required') {
+    if (current.retried) return ddStopped('The server needs a newer sign-in. Sign out, sign in again, and release the lock within 5 minutes. Nothing was changed.');
+    return ddSignIn();
+  }
+  ddStopped(problem.code === 'riders_have_waiting_time' ? 'Riders still have paid time waiting on this lock, so it cannot be released now. Nothing was changed.' : `${problem.message} The lock was not deleted.`);
+}
+// Releasing a lock needs a recent sign-in: sign in again, with the method this account uses.
+function ddSignIn() {
+  const user = auth.currentUser;
+  const methods = new Set(((user && user.providerData) || []).map((p) => p && p.providerId));
+  const offer = { 'dd-pw-btn': methods.has('password') && !!user.email, 'dd-google-btn': methods.has('google.com'), 'dd-apple-btn': methods.has('apple.com') };
+  for (const [id, on] of Object.entries(offer)) $(id).style.display = on ? '' : 'none';
+  $('dd-pw-box').style.display = offer['dd-pw-btn'] ? 'block' : 'none';
+  $('dd-pw').value = '';
+  $('dd-email').textContent = (user && user.email) || '';
+  const first = Object.keys(offer).find((id) => offer[id]);
+  $('dd-signin-note').textContent = first ? 'To release the lock, sign in again. This confirms it is really you.' : 'This account cannot sign in again from here. Sign out, sign in again, and release the lock within 5 minutes.';
+  ddStep('signin');
+  (offer['dd-pw-btn'] ? $('dd-pw') : $(first || 'dd-signin-cancel')).focus();
+}
+async function ddReauth(kind) {
+  const user = auth.currentUser;
+  const current = deleting;
+  if (!current || !user) return;
+  hideAlert('dd-alert');
+  let password = '';
+  if (kind === 'password') {
+    password = $('dd-pw').value;
+    $('dd-pw').value = '';
+    if (!password) { showAlert('dd-alert', 'error', 'Enter your password.'); $('dd-pw').focus(); return; }
+  }
+  const done = busy($({ password: 'dd-pw-btn', google: 'dd-google-btn', apple: 'dd-apple-btn' }[kind]), 'Signing in...');
+  const problem = await signInAgain(user, kind, password);
+  password = '';
+  done();
+  if (deleting !== current) return;
+  if (problem) {
+    showAlert('dd-alert', 'error', REAUTH_ERRORS[problem.code] || authError(problem, 'Could not sign you in again. Nothing was changed.'));
+    if (kind === 'password') $('dd-pw').focus();
+    return;
+  }
+  current.retried = true;
+  await releaseLock();
+}
+async function confirmDelete() {
+  const current = deleting;
+  if (!current) return;
+  const deviceSecret = val('dd-secret');
+  hideAlert('dd-alert');
+  if (!deviceSecret) { showAlert('dd-alert', 'error', 'Enter the Device Secret Key.'); $('dd-secret').focus(); return; }
+  if (val('dd-confirm') !== current.deviceId) { showAlert('dd-alert', 'error', 'Device ID confirmation does not match. Check for typos.'); $('dd-confirm').focus(); return; }
+  ddWorking('Deleting...');
+  // Asked again: a plug or lock may have been claimed since the dialog opened.
+  let claims = null, problem = null;
+  try { claims = await claimsOn(current.deviceId, current.deviceType); } catch { claims = null; }
+  if (deleting !== current) return;
+  if (!claims) return ddStopped(CLAIM_UNKNOWN);
+  if (isClaimed(claims)) return drawRelease(claims);
+  try { await deleteOnServer(current.deviceId, deviceSecret); } catch (e) { problem = e; }
+  if (!problem) toast(`${current.deviceName} was deleted.`, 'success');
+  if (deleting !== current) return;
+  if (!problem) return closeDelete();
+  showAlert('dd-alert', 'error', problem.code === 'invalid_secret' || problem.status === 401 ? 'Invalid Device Secret Key. Nothing was deleted.' : problem.message);
+  ddStep('form');
+  $('dd-secret').focus();
+}
+// The Delete Device page.
 async function deleteDevice() {
   const deviceId = val('del-deviceId');
   const deviceSecret = val('del-secret');
@@ -2954,12 +3216,21 @@ async function deleteDevice() {
   if (deviceId !== confirmation) return showAlert('del-alert', 'error', 'Device ID confirmation does not match. Check for typos.');
   const done = busy($('del-btn'), 'Deleting...');
   try {
-    const data = await api(`/api/device-prices/${enc(deviceId)}/device`, { method: 'DELETE', body: { deviceSecret } });
+    const { deviceType } = await api(`/api/device-prices/${enc(deviceId)}`); // the server's own word on what it is
+    let claims;
+    try { claims = await claimsOn(deviceId, deviceType); } catch (e) {
+      return fail('del-alert', e.code === 'not_owner' ? 'This device is not on your account. Nothing was deleted.' : CLAIM_UNKNOWN);
+    }
+    if (isClaimed(claims)) {
+      showAlert('del-alert', 'error', claims.lock ? LOCK_FIRST : PLUG_FIRST);
+      const own = state.devicesLive && (state.devices.find((d) => d.deviceId === deviceId) || state.devices.find((d) => d.deviceId === deviceId.toUpperCase()));
+      if (own) openDelete(own); // the release is offered there
+      return;
+    }
+    const data = await deleteOnServer(deviceId, deviceSecret);
     showAlert('del-alert', 'success', data.message || 'Device deleted.');
     $('del-deviceId').value = ''; $('del-secret').value = ''; $('del-confirm').value = '';
     toast('Device deleted from network', 'success');
-    if (state.mgr && state.mgr.deviceId === data.deviceId) unloadManaged();
-    refreshDevices();
   } catch (e) { fail('del-alert', e.message); }
   finally { done(); }
 }
@@ -4734,6 +5005,8 @@ const ACTIONS = {
   lookupDevice,
   downloadLkpQR: () => downloadCanvas('lkp-qr-canvas', `TSE-X-QR-${safeFile(lookedUpId)}.png`),
   claimDevice, transferDevice, deleteDevice,
+  deleteFromList, cancelDelete: closeDelete, confirmDelete, ddRelease,
+  ddReauthPassword: () => ddReauth('password'), ddReauthGoogle: () => ddReauth('google'), ddReauthApple: () => ddReauth('apple'),
   payRefresh: () => loadPayments(1),
   payPrev: () => loadPayments(state.pay.page - 1),
   payNext: () => loadPayments(state.pay.page + 1),
@@ -4780,6 +5053,8 @@ fillTypeChecks('ad-types');
 ['mgr-deviceId', 'mgr-secret'].forEach((id) => $(id).addEventListener('input', onManagedInputChanged));
 ['stn-controller', 'stn-reservations', 'stn-exact'].forEach((id) => $(id).addEventListener('change', drawStationNotes));
 $('stn-chunk').addEventListener('input', drawChunkLines);
+$('reg-deviceType').addEventListener('change', drawRegOutletSettings);
+drawRegOutletSettings(); // a browser may bring back the type chosen before a reload
 $('rs-pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); rsReauth('password'); } });
 // Escape cancels, except while the request is out or the new secret is on screen (only Done closes
 // that). Every way of closing goes through closeReplaceSecret itself; the dialog's own "close"
@@ -4788,6 +5063,9 @@ $('rs-dialog').addEventListener('cancel', (e) => {
   e.preventDefault();
   if ($('rs-step-working').style.display === 'none' && $('rs-step-done').style.display === 'none') closeReplaceSecret();
 });
+$('dd-pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ddReauth('password'); } });
+// Escape cancels, except while a request is out.
+$('dd-dialog').addEventListener('cancel', (e) => { e.preventDefault(); if ($('dd-step-working').style.display === 'none') closeDelete(); });
 applyThemeLabels();
 </script>
 </body>
