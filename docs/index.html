@@ -36,7 +36,7 @@
     .logo-mark::before { content: '◆'; font-size: 0.6rem; }
     .header h1 { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 0.5rem; background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .header p { color: var(--text-dim); font-size: 1.05rem; font-weight: 300; max-width: 500px; margin: 0 auto; }
-    .versions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 3rem; }
+    .versions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 3rem; }
     .version-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; text-align: center; transition: border-color 0.3s, transform 0.2s; }
     .version-card:hover { border-color: var(--border-accent); transform: translateY(-2px); }
     .version-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 0.4rem; }
@@ -44,6 +44,7 @@
     .version-card:nth-child(1) .version-number { color: var(--teal); }
     .version-card:nth-child(2) .version-number { color: var(--purple); }
     .version-card:nth-child(3) .version-number { color: var(--orange); }
+    .version-card:nth-child(4) .version-number { color: var(--blue); }
     .version-date { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; }
     .filters { display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
     .filter-btn { font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 500; padding: 0.5rem 1.1rem; border-radius: 100px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; transition: all 0.2s; }
@@ -95,8 +96,8 @@
     <div class="versions">
       <div class="version-card">
         <div class="version-label">Mobile App</div>
-        <div class="version-number">1.2.7</div>
-        <div class="version-date">May 17, 2026</div>
+        <div class="version-number">1.3.0</div>
+        <div class="version-date">Oct 21, 2026</div>
       </div>
       <div class="version-card">
         <div class="version-label">Backend API</div>
@@ -108,6 +109,11 @@
         <div class="version-number">1.6.0</div>
         <div class="version-date">Dec 21, 2026</div>
       </div>
+      <div class="version-card">
+        <div class="version-label">Device Registry</div>
+        <div class="version-number">1.4.0</div>
+        <div class="version-date">Dec 25, 2026</div>
+      </div>
     </div>
     <div class="filters">
       <button class="filter-btn active" onclick="filterReleases('all')">All</button>
@@ -117,6 +123,39 @@
       <button class="filter-btn" onclick="filterReleases('payment')">💳 Payments</button>
     </div>
     <div class="timeline" id="timeline">
+
+      <!-- REGISTRY 1.4.0 -->
+      <div class="release" data-category="app">
+        <div class="release-dot app"></div>
+        <div class="release-header">
+          <span class="release-version">v1.4.0</span>
+          <span class="release-tag app">Device Registry</span>
+          <span class="release-date">Dec 25, 2026</span>
+        </div>
+        <div class="release-body">
+          <div class="change-group">
+            <div class="change-group-label added">Added</div>
+            <div class="change-item"><strong>Outlet settings at registration</strong> — Choose pause, session length and power interruption settings while registering a power outlet</div>
+            <div class="change-item"><strong>Delete from My Devices</strong> — Delete a device from its card. If a plug or lock is still connected to it, the registry helps you release that first</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTRY 1.3.9 -->
+      <div class="release" data-category="app">
+        <div class="release-dot app"></div>
+        <div class="release-header">
+          <span class="release-version">v1.3.9</span>
+          <span class="release-tag app">Device Registry</span>
+          <span class="release-date">Dec 25, 2026</span>
+        </div>
+        <div class="release-body">
+          <div class="change-group">
+            <div class="change-group-label added">Added</div>
+            <div class="change-item"><strong>See and release an outlet's plug</strong> — Check whether a plug is set up for your outlet, and release it from the registry</div>
+          </div>
+        </div>
+      </div>
 
       <!-- REGISTRY 1.3.8 -->
       <div class="release" data-category="app">
@@ -211,15 +250,8 @@
         <div class="release-body">
           <div class="change-group">
             <div class="change-group-label added">Added</div>
-            <div class="change-item"><strong>Prize Draw Entry Safety Net</strong> — New Cloud Function recordPrizeDrawEntryOnPaymentConfirm fires on pendingPayments confirmed for TSE-PRIZE-DRAW. Idempotently creates missing entries or patches null txHash — entries are now app-independent and self-healing</div>
             <div class="change-item"><strong>Webhook Confirm Integration</strong> — /x402/verify endpoint now calls webhook.confirmPendingPayment() after issuing access token, flipping pendingPayments docs to status: 'confirmed' for ALL devices</div>
             <div class="change-item"><strong>Wallet Address Case Preservation</strong> — webhook.js stores walletAddressOriginal alongside the lowercased walletAddress so original case is preserved while internal matching stays case-insensitive</div>
-            <div class="change-item"><strong>Backfill Scripts</strong> — backfill_prize_draw_entries.js and fix_historical_null_txhash.js for one-time historical data repair</div>
-          </div>
-          <div class="change-group">
-            <div class="change-group-label fixed">Fixed</div>
-            <div class="change-item"><strong>Null txHash on Prize Draw Entries</strong> — Server-side safety net now patches null txHash values on existing entries when payment confirms, in addition to creating missing entries</div>
-            <div class="change-item"><strong>Coexistence with FlutterFlow /enter</strong> — Safety net is fully idempotent and coexists with the FlutterFlow call. No double-credit possible — whichever writes first wins, the other is a no-op</div>
           </div>
         </div>
       </div>
@@ -235,16 +267,14 @@
         <div class="release-body">
           <div class="change-group">
             <div class="change-group-label added">Added</div>
-            <div class="change-item"><strong>Notification Broadcast Endpoint</strong> — POST /api/prize-draw/broadcast sends push notifications to all opted-in users (requires ADMIN_NOTIFICATION_SECRET)</div>
-            <div class="change-item"><strong>Scheduled Notifications</strong> — Cron-based system firing every 10 minutes with deduplication for prize pool updates and draw reminders</div>
-            <div class="change-item"><strong>getPotBalance() Helper</strong> — Pulls real-time TSE balance from the pot wallet so notification messages always reflect the current pot value</div>
+            <div class="change-item"><strong>Push Notifications</strong> — Updates can now be sent to all opted-in users</div>
+            <div class="change-item"><strong>Scheduled Notifications</strong> — Notifications can be sent on a schedule, without duplicates</div>
             <div class="change-item"><strong>Global Notifications Collection</strong> — Every notification sent is saved to the notifications Firestore collection for the in-app Notification Center</div>
             <div class="change-item"><strong>FCM Token Subcollection</strong> — FCM tokens now stored in users/{uid}/fcm_tokens (one doc per device) for multi-device push delivery</div>
           </div>
           <div class="change-group">
             <div class="change-group-label fixed">Fixed</div>
             <div class="change-item"><strong>Deprecated FCM API</strong> — Replaced sendMulticast with sendEachForMulticast (new Firebase Admin SDK API)</div>
-            <div class="change-item"><strong>Multi-Wallet Draw Abuse</strong> — Prize draw status and enter endpoints now check BOTH walletAddress AND userId to prevent the same user from entering multiple times with different wallets</div>
           </div>
         </div>
       </div>
@@ -269,7 +299,7 @@
           </div>
           <div class="change-group">
             <div class="change-group-label fixed">Fixed</div>
-            <div class="change-item"><strong>Light Mode Coverage</strong> — Light theme colors fixed across most pages; Device Dashboard and parts of the TSE-X Drawing page remain dark by design due to custom widget limitations</div>
+            <div class="change-item"><strong>Light Mode Coverage</strong> — Light theme colors fixed across most pages; Device Dashboard and some other screens remain dark by design due to custom widget limitations</div>
             <div class="change-item"><strong>Scammer Ban Operation</strong> — 56 confirmed dumpers banned: Firebase Auth deleted, Firestore docs removed, emails and wallets added to blocklists</div>
           </div>
           <div class="change-group">
@@ -314,7 +344,7 @@
           <div class="change-group">
             <div class="change-group-label added">Added</div>
             <div class="change-item"><strong>Receipt History Page</strong> — New page showing all past payment receipts from Firestore with tap-to-expand detail view, PDF download, and email options</div>
-            <div class="change-item"><strong>Firestore Receipt Storage</strong> — Every payment receipt (bike lock, coffee maker, prize draw) automatically saved to users/{uid}/receipts subcollection</div>
+            <div class="change-item"><strong>Firestore Receipt Storage</strong> — Every payment receipt (bike lock, coffee maker) automatically saved to users/{uid}/receipts subcollection</div>
             <div class="change-item"><strong>Payment Timeout Countdown</strong> — 10-second circular countdown when returning to app while wallet approval is pending; auto-cancels and shows Try Again button</div>
             <div class="change-item"><strong>Try Again Button</strong> — After timeout, shows hint: "If hanging persists, please reconnect your wallet to refresh session"</div>
           </div>
@@ -322,7 +352,6 @@
             <div class="change-group-label fixed">Fixed</div>
             <div class="change-item"><strong>End Session Confirmation</strong> — Restored confirmation dialog for bike lock and coffee maker with Keep/End Now options</div>
             <div class="change-item"><strong>Bike Lock Receipt</strong> — Receipt now correctly displays after ending a bike lock session (demo and real BLE)</div>
-            <div class="change-item"><strong>Previous Winners Display</strong> — W15 winner was missing due to backend query issue; fixed in prizedraw.js</div>
           </div>
           <div class="change-group">
             <div class="change-group-label changed">Changed</div>
@@ -343,7 +372,6 @@
         <div class="release-body">
           <div class="change-group">
             <div class="change-group-label fixed">Fixed</div>
-            <div class="change-item"><strong>Previous Winners Query</strong> — Removed limitToLast(5) from Firestore winners query which was cutting off recent winners alphabetically by wallet address</div>
             <div class="change-item"><strong>Google Sheet Row Overwrite</strong> — Added insertDataOption: INSERT_ROWS to Cloud Function append calls; concurrent signups were overwriting the same row</div>
           </div>
           <div class="change-group">
@@ -390,7 +418,7 @@
           <div class="change-group">
             <div class="change-group-label added">Added</div>
             <div class="change-item"><strong>Device Pricing Module</strong> — New deviceprices.js module with full REST API for managing multiple prices per device (GET, POST, PUT, DELETE)</div>
-            <div class="change-item"><strong>TSE-X Device Registry</strong> — Web-based operator dashboard at tse-sol.github.io/tse-x-updates/registry.html with Firebase Auth, QR code generation, and Arduino file download</div>
+            <div class="change-item"><strong>TSE-X Device Registry</strong> — Web-based operator dashboard at <a href="https://tse-sol.github.io/tse-x-updates/registry.html" target="_blank" style="color: var(--teal);">tse-sol.github.io/tse-x-updates/registry.html</a> with Firebase Auth, QR code generation, and Arduino file download</div>
             <div class="change-item"><strong>Multi-Price Support</strong> — Each price item supports name, description, USD price, duration (minutes), and image URL</div>
             <div class="change-item"><strong>BLE Device ID Storage</strong> — App reports BLE MAC address after first connection; backend stores it for direct reconnect</div>
           </div>
@@ -398,7 +426,7 @@
             <div class="change-group-label fixed">Fixed</div>
             <div class="change-item"><strong>Device Registration</strong> — /devices/register now saves all fields: deviceName, deviceType, model, firmwareVersion, solanaWalletAddress, baseWalletAddress</div>
             <div class="change-item"><strong>Payment Routing</strong> — All 3 challenge endpoints (TSE, USDC Base, USDC Solana) now route to device operator's registered wallet, falling back to platform wallet if none set</div>
-            <div class="change-item"><strong>BLE Heartbeat for BLE-Only Devices</strong> — App-sourced heartbeats (source: 'app') bypass secret requirement, allowing claimed BLE-only devices to be verified without WiFi</div>
+            <div class="change-item"><strong>Bluetooth-Only Devices</strong> — Devices without WiFi can now be verified through the app</div>
           </div>
         </div>
       </div>
@@ -414,11 +442,7 @@
         <div class="release-body">
           <div class="change-group">
             <div class="change-group-label fixed">Fixed</div>
-            <div class="change-item"><strong>USDC/MetaMask Unlock</strong> — BikeLock no longer shows "Payment Error / No TX" for USDC payments. Unlock now accepted for any valid duration regardless of txHash format, since payment is already verified by the backend before the BLE command is sent</div>
-          </div>
-          <div class="change-group">
-            <div class="change-group-label changed">Changed</div>
-            <div class="change-item">Unlock action uses "verified" as fallback txHash when payment method doesn't return a transaction hash (e.g. MetaMask USDC)</div>
+            <div class="change-item"><strong>USDC/MetaMask Unlock</strong> — BikeLock no longer shows a payment error after a successful USDC payment</div>
           </div>
         </div>
       </div>
@@ -432,8 +456,6 @@
         <div class="release-body">
           <div class="change-group">
             <div class="change-group-label added">Added</div>
-            <div class="change-item"><strong>Weekly Prize Draw</strong> — Automatic Saturday draw with winner announced via push notification</div>
-            <div class="change-item"><strong>Live Prize Pool Widget</strong> — Displays current pot value with stored winner amount from Firestore (unaffected by pot refills)</div>
             <div class="change-item"><strong>Device Photo Upload</strong> — Operators can upload photos for their listed devices</div>
             <div class="change-item"><strong>Privacy Policy</strong> — Published at tse-sol.github.io/tse-x-updates/privacy-policy.html</div>
           </div>
@@ -448,31 +470,6 @@
           <div class="change-group">
             <div class="change-group-label changed">Changed</div>
             <div class="change-item">Build system fully automated via restore script — handles all patches, signing, and platform configs in a single run</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- BACKEND 1.1.2 -->
-      <div class="release" data-category="backend">
-        <div class="release-dot backend"></div>
-        <div class="release-header">
-          <span class="release-version">v1.1.2</span>
-          <span class="release-tag backend">Backend API</span>
-          <span class="release-date">Mar 14, 2026</span>
-        </div>
-        <div class="release-body">
-          <div class="change-group">
-            <div class="change-group-label added">Added</div>
-            <div class="change-item"><strong>Prize Draw System</strong> — Automatic weekly draw every Saturday midnight UTC</div>
-            <div class="change-item"><strong>Winner Logging</strong> — Winners recorded to Google Sheets with wallet, amount, and timestamp</div>
-            <div class="change-item"><strong>Public Winners Ledger</strong> — Separate tab auto-published via Google Sheets publish-to-web</div>
-            <div class="change-item"><strong>Catch-up Draw</strong> — Server detects and runs any overdue weekly draws on startup</div>
-            <div class="change-item"><strong>Manual Draw Endpoint</strong> — POST /api/prize-draw/draw for admin-triggered draws</div>
-            <div class="change-item"><strong>Stored Winner Amount</strong> — /pot endpoint returns winnerAmount from Firestore so pot refills don't affect displayed prize</div>
-          </div>
-          <div class="change-group">
-            <div class="change-group-label changed">Changed</div>
-            <div class="change-item">/pot endpoint now returns stored winnerAmount from Firestore instead of calculating from live balance</div>
           </div>
         </div>
       </div>
@@ -744,11 +741,21 @@
     </div>
     <div class="footer">
       <p>Built by <a href="https://github.com/TSE-Sol" target="_blank">TSE-Sol</a> · Pay anything, anywhere, with crypto.</p>
-      <p style="margin-top:0.4rem;">📧 <a href="mailto:thesocialexperimentsol@gmail.com">thesocialexperimentsol@gmail.com</a></p>
+      <p style="margin-top:0.4rem;">📧 <a href="mailto:info@tse-sol.com">info@tse-sol.com</a></p>
     </div>
   </div>
   <script>
     function filterReleases(category) {
       document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
       event.target.classList.add('active');
-      document.querySelectorAll
+      document.querySelectorAll('.release').forEach(release => {
+        if (category === 'all' || release.dataset.category === category) {
+          release.classList.remove('hidden');
+        } else {
+          release.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+</body>
+</html>
