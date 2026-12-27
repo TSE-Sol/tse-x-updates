@@ -53,12 +53,12 @@ All notable changes to the TSE-X mobile application.
 - **End Session Confirmation Dialogs** — Bike lock ("End your session early?") and coffee maker ("Stop brewing early?") now show Keep / End Now confirmation before ending paid sessions
 
 ### Fixed
-- **Light Mode Coverage** — Light theme colors fixed across most pages; Device Dashboard and parts of the TSE-X Drawing page remain dark by design due to custom widget limitations
+- **Light Mode Coverage** — Light theme colors fixed across most pages; Device Dashboard and some other screens remain dark by design due to custom widget limitations
 - **Scammer Ban Operation** — 56 confirmed dumpers banned from the platform: Firebase Auth accounts deleted, Firestore docs removed, emails and wallets added to blocklists, preventing re-registration
 
 ### Changed
 - Phone numbers stored without `+` prefix (digits only) via TextField filter to prevent formatting issues with the Vonage Verify API
-- Hardcoded dark pages: BLEPage, QRPage, TSELottery, NFCPage, DeviceEntryPage, WalletConnectionPage (custom widget limitations)
+- Hardcoded dark pages: BLEPage, QRPage, NFCPage, DeviceEntryPage, WalletConnectionPage (custom widget limitations)
 
 ---
 
@@ -66,14 +66,13 @@ All notable changes to the TSE-X mobile application.
 
 ### Added
 - **Receipt History Page** — New page showing all past payment receipts pulled from Firestore, with tap-to-expand detail view, PDF download, and email options
-- **Firestore Receipt Storage** — Every payment receipt (bike lock, coffee maker, prize draw) automatically saved to `users/{uid}/receipts` subcollection for permanent history
+- **Firestore Receipt Storage** — Every payment receipt (bike lock, coffee maker) automatically saved to `users/{uid}/receipts` subcollection for permanent history
 - **Payment Timeout Countdown** — 10-second circular countdown appears when returning to app while wallet approval is pending; auto-cancels and shows Try Again button when timer ends
 - **Try Again Button** — After payment timeout, shows reconnect hint: "If hanging persists, please reconnect your wallet to refresh session"
 
 ### Fixed
 - **End Session Confirmation** — Restored confirmation dialog for bike lock ("End your session early?") and coffee maker ("Stop brewing early?") with Keep/End Now options
 - **Bike Lock Receipt** — Receipt now correctly displays after ending a bike lock session (both demo and real BLE devices)
-- **Previous Winners Display** — W15 winner was missing due to `limitToLast` query cutting off by wallet address alphabetically; fixed in backend
 
 ### Changed
 - Payment countdown now starts when user **returns to app** (on resume), not when Phantom is launched
@@ -98,8 +97,6 @@ All notable changes to the TSE-X mobile application.
 ## [1.2.3] - 2026-03-14
 
 ### Added
-- **Weekly Prize Draw** — Automatic Saturday draw with winner announced via push notification
-- **Live Prize Pool Widget** — Displays current pot value with stored winner amount from Firestore (unaffected by pot refills)
 - **Device Photo Upload** — Operators can upload photos for their listed devices
 - **Privacy Policy** — Published at https://tse-sol.github.io/tse-x-updates/privacy-policy.html
 

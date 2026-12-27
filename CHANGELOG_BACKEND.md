@@ -3,36 +3,28 @@
 ## [1.3.0] - 2026-05-17
 
 ### Added
-- **Prize Draw Entry Safety Net** — New Cloud Function `recordPrizeDrawEntryOnPaymentConfirm` fires on `pendingPayments` status `confirmed` for `TSE-PRIZE-DRAW`. Idempotently creates missing entries or patches null `txHash` so prize draw entries are now app-independent and self-healing — even if the FlutterFlow `/enter` call fails entirely, the server-side safety net catches it
-- **Webhook Confirm Integration** — `/x402/verify` endpoint now calls `webhook.confirmPendingPayment()` after issuing access token, flipping `pendingPayments` docs to `status: 'confirmed'` for ALL devices (prize draw, bikes, coffee makers, anything using `/x402/:deviceId/verify`)
+- **Webhook Confirm Integration** — `/x402/verify` endpoint now calls `webhook.confirmPendingPayment()` after issuing access token, flipping `pendingPayments` docs to `status: 'confirmed'` for ALL devices
 - **Wallet Address Case Preservation** — `webhook.js` now stores `walletAddressOriginal` alongside the lowercased `walletAddress` so the original case is preserved for downstream consumers while internal matching stays case-insensitive
-- **Backfill Scripts** — `backfill_prize_draw_entries.js` and `fix_historical_null_txhash.js` for one-time historical data repair (4 W19 entries left as-is — txHash unrecoverable from pendingPayments because pre-fix)
-
-### Fixed
-- **Null txHash on Prize Draw Entries** — Server-side safety net now patches `null` txHash values on existing entries when payment confirms, in addition to creating missing entries
-- **Coexistence with FlutterFlow `/enter`** — Safety net is fully idempotent and coexists with the FlutterFlow `/api/prize-draw/enter` call. No double-credit possible: whichever writes first wins, the other is a no-op
 
 ---
 
 ## [1.2.3] - 2026-05-05
 
 ### Added
-- **Notification Broadcast Endpoint** — `POST /api/prize-draw/broadcast` for sending push notifications to all opted-in users (requires `ADMIN_NOTIFICATION_SECRET` env var)
-- **Scheduled Notifications** — Cron-based notification system firing every 10 minutes with deduplication to handle server restart timing issues; sends prize pool updates and draw reminders
-- **`getPotBalance()` Helper** — Pulls real-time TSE balance from the pot wallet so notification messages always reflect the current pot value, not a stale stored amount
+- **Push Notifications** — Updates can now be sent to all opted-in users
+- **Scheduled Notifications** — Notifications can be sent on a schedule, without duplicates
 - **Global Notifications Collection** — Every notification sent is saved to the `notifications` Firestore collection for the in-app Notification Center to read from
 - **FCM Token Subcollection** — FCM tokens now stored in `users/{uid}/fcm_tokens` subcollection (one doc per device) for multi-device push delivery
 
 ### Fixed
 - **Deprecated FCM API** — Replaced `sendMulticast` with `sendEachForMulticast` (the new Firebase Admin SDK API); old call was throwing deprecation warnings and would have broken on the next SDK upgrade
-- **Multi-Wallet Draw Abuse** — Prize draw `/status` and `/enter` endpoints now check BOTH `walletAddress` AND `userId` to prevent the same user from entering multiple times with different wallets
 
 ---
 
 ## [1.2.2] - 2026-04-25
 
 ### Added
-- **Vonage SMS OTP Endpoints** — `POST /sms/send-otp` returns `{requestId}`, `POST /sms/verify-otp` accepts `{requestId, code}` and returns `{success}`. Uses Vonage Verify API (key `8276042b`, phone `+12088340666`)
+- **Vonage SMS OTP Endpoints** — `POST /sms/send-otp` returns `{requestId}`, `POST /sms/verify-otp` accepts `{requestId, code}` and returns `{success}`. Uses Vonage Verify API (SMS provider and sending number configured)
 - **Blocklist Collections** — `blockedEmails` and `blockedWallets` Firestore collections store banned scammers; signup flow queries these before account creation
 - **Ban Operation Infrastructure** — One-shot script `ban_scammers.js` for bulk banning (deletes Firebase Auth user, removes Firestore doc, adds to both blocklists)
 
@@ -45,9 +37,8 @@
 ## [1.2.1] - 2026-04-12
 
 ### Fixed
-- **Previous Winners Query** — Removed `limitToLast(5)` from Firestore winners query which was cutting off recent winners when ordered by wallet address alphabetically. Now fetches all winners and sorts/slices in JavaScript by weekId
 - **Google Sheet Append** — Added `insertDataOption: INSERT_ROWS` to Sheets API append calls in Cloud Functions; previously concurrent signups were overwriting the same row due to cached row position
-- **Google Sheet New Sheet** — Migrated to new TSE-X User Registry v2 sheet (ID: 1TD0VA4wLiR0TcoLWg9iD5--WtfmZqhRn4AeMMrEKnQI) to resolve persistent row overwrite issues
+- **Google Sheet New Sheet** — Migrated to a new user registry sheet to resolve persistent row overwrite issues
 
 ### Added
 - **Firestore Receipt Subcollection Rules** — Updated security rules to allow `users/{userId}/receipts/{receiptId}` read/write for authenticated users
@@ -71,23 +62,7 @@
 ### Fixed
 - **Device Registration** — `/devices/register` now properly saves all fields: `deviceName`, `deviceType`, `model`, `firmwareVersion`, `solanaWalletAddress`, `baseWalletAddress`
 - **Payment Routing** — All 3 challenge endpoints (TSE Solana, USDC Base, USDC Solana) now route payments to device operator's registered wallet, falling back to platform wallet only if none set
-- **BLE Heartbeat for BLE-Only Devices** — App-sourced heartbeats (`source: 'app'`) bypass Arduino secret requirement, allowing claimed BLE-only devices to be verified and accept payments without WiFi
-
----
-
-## [1.1.2] - 2026-03-14
-
-### Added
-- **Prize Draw System** — Automatic weekly draw every Saturday midnight UTC via `prizedraw.js`
-- **Winner Logging** — Winners recorded to Google Sheets with wallet, amount, and timestamp
-- **Public Winners Ledger** — Separate "Public Winners" tab with ARRAYFORMULA auto-pull, published via Google Sheets publish-to-web
-- **Catch-up Draw** — On server startup, detects and runs any overdue weekly draws
-- **Manual Draw Endpoint** — `POST /api/prize-draw/draw` for admin-triggered draws
-- **Stored Winner Amount** — `/pot` endpoint returns `winnerAmount` from Firestore so pot refills don't affect displayed prize
-- **Prize Pool Firestore Sync** — Winner amount written to Firestore on each draw for app widget consumption
-
-### Changed
-- `/pot` endpoint now returns stored `winnerAmount` field from Firestore instead of calculating from live balance
+- **Bluetooth-Only Devices** — Devices without WiFi can now be verified through the app
 
 ---
 
@@ -211,7 +186,7 @@
 ### Device Status
 ```
 GET /x402/:deviceId/status
-Query: ?deviceSecret=XXX&wallet=XXX&source=app
+Query: ?wallet=XXX
 ```
 
 ### Payment Challenge
@@ -243,13 +218,6 @@ Body: { bleDeviceId, wallet }
 ```
 GET /.well-known/x402
 Returns: Server info, payment options, ownership proofs
-```
-
-### Prize Draw
-```
-POST /api/prize-draw/draw    # Manual draw trigger
-GET  /api/prize-draw/pot     # Current pot + stored winner amount
-POST /api/prize-draw/broadcast # Push notification broadcast (admin)
 ```
 
 ### SMS / OTP

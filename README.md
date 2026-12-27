@@ -50,6 +50,6 @@ Watch this repository to get notified of updates:
 
 ## Support
 
-- 📧 Email: thesocialexperimentsol@gmail.com
+- 📧 Email: info@tse-sol.com
 - 💬 Discord: [TSE-X Community](https://discord.gg/X9cTmzW2Gz)
 - 🐦 Twitter/X: [@T_S_E_Sol](https://x.com/T_S_E_Sol)
