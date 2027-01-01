@@ -154,6 +154,7 @@ body.solid{background:#f3f6fd;}
 #confetti{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;}
 #demoTag{position:absolute;left:18px;top:16px;display:none;font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.18em;color:#fff;background:rgba(15,27,61,.82);border-radius:6px;padding:4px 9px;}
 body.demo #demoTag{display:block;}
+#popNote{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:40px;font-family:var(--body);font-size:40px;font-weight:500;color:#e8ebf3;background:#14161c;z-index:50;}
 
 /* ---------- 1080 x 1920 ---------- */
 body.vertical #stage{width:1080px;height:1920px;}
@@ -306,6 +307,7 @@ html.preview #stage{display:none;}
 
   <canvas id="confetti"></canvas>
   <div id="demoTag">DEMO</div>
+  <div id="popNote">Preview closed. Open it again from Live Control.</div>
 </div>
 <div id="preview"></div>
 
@@ -562,7 +564,11 @@ html.preview #stage{display:none;}
   }
 
   // ===================== alerts: one at a time =====================
-  var alertQueue = [], alertBusy = false;
+  // A banner stays up about 8 seconds. With others waiting behind it, it stays a shorter time,
+  // also when they arrive while it is already up; never less than ALERT_MIN, so it can be read.
+  var ALERT_HOLD = 7600, ALERT_MIN = 2600, ALERT_FADE = 420;
+  function alertHold(waiting) { return waiting <= 0 ? ALERT_HOLD : waiting === 1 ? 5600 : waiting <= 3 ? 4000 : ALERT_MIN; }
+  var alertQueue = [], alertBusy = false, alertNow = null; // alertNow: { card, since, timer } of the banner on screen
   function alertLine(e) {
     var label = text(e.label, 60);
     if (e.kind === 'vote') return 'Voted: ' + text((e.vote && e.vote.label) || label, 50);
@@ -573,6 +579,19 @@ html.preview #stage{display:none;}
     if (alertQueue.length >= 30) alertQueue.shift(); // a flood never builds a backlog of minutes
     alertQueue.push(e);
     if (!alertBusy) nextAlert();
+    else alertRetime();
+  }
+  // Takes the banner on screen down after it has been up long enough for what is waiting now.
+  function alertRetime() {
+    var now = alertNow;
+    if (!now || now.leaving) return;
+    clearTimeout(now.timer);
+    var left = Math.max(0, alertHold(alertQueue.length) - (Date.now() - now.since));
+    now.timer = setTimeout(function () {
+      now.leaving = true;
+      now.card.classList.add('out');
+      setTimeout(function () { if (now.card.parentNode) now.card.parentNode.removeChild(now.card); if (alertNow === now) alertNow = null; nextAlert(); }, ALERT_FADE);
+    }, left);
   }
   function nextAlert() {
     var e = alertQueue.shift();
@@ -592,10 +611,17 @@ html.preview #stage{display:none;}
     if (e.test) card.appendChild(el('div', 'test', 'TEST'));
     host.appendChild(card);
     sounds.alert();
-    var hold = alertQueue.length > 3 ? 2600 : 4600;
     setTimeout(function () { card.classList.add('in'); }, 30);
-    setTimeout(function () { card.classList.add('out'); }, 30 + hold);
-    setTimeout(function () { if (card.parentNode) card.parentNode.removeChild(card); nextAlert(); }, 30 + hold + 420);
+    alertNow = { card: card, since: Date.now(), timer: null, leaving: false };
+    alertRetime();
+  }
+  // Everything on screen and waiting is dropped at once (the preview, when it is closed or locked).
+  function clearAlerts() {
+    alertQueue.length = 0;
+    if (alertNow) { clearTimeout(alertNow.timer); alertNow.leaving = true; alertNow = null; }
+    $('slot-alerts').textContent = '';
+    alertBusy = false;
+    slot('alerts', false);
   }
 
   // ===================== wheel: shows for a spin, lands on the server's result, hides =====================
@@ -1002,15 +1028,51 @@ html.preview #stage{display:none;}
   // &preview=1: nothing is read from the network. The page that frames this one (the registry,
   // from the same site only) sends what to show: the settings being edited, and sample events.
   // Everything it sends is drawn as text, like everything else here.
+  //
+  // The same page can be the editor's pop-out window (opened by the registry page with
+  // window.open). Then the page that sends is the window that opened this one. Either way a
+  // message is taken only from our own site AND from that one window; anything else is ignored.
+  // A pop-out blanks and closes itself as soon as the page that opened it is gone, was
+  // reloaded, or has closed the preview (Live Control locked, signed out, another Streamer).
   function startPreview() {
+    var framed = window.parent !== window;
+    var host = framed ? window.parent : window.opener;
+    var session = null, gone = false;
+    // The name of the load of the page that opened this window. Read now, checked every second.
+    try { if (!framed && host && typeof host.tsexPreviewSession === 'string') session = host.tsexPreviewSession; } catch (e) { session = null; }
+    var EMPTY = { name: '', options: [], tickers: [], wheel: {}, goal: {}, poll: {} };
+    function blank() {
+      if (gone) return;
+      gone = true;
+      applyState(EMPTY);
+      clearAlerts();
+      ['wheel', 'goal', 'poll', 'qr', 'tickers', 'alerts'].forEach(function (p) { slot(p, false); });
+      var note = $('popNote');
+      if (note) note.style.display = 'flex';
+      try { window.close(); } catch (e) { /* a window the browser will not let us close stays blank */ }
+    }
     window.addEventListener('message', function (m) {
-      if (m.origin !== location.origin || m.source !== window.parent || window.parent === window) return;
+      if (gone || !host || m.origin !== location.origin || m.source !== host) return;
       var d = m.data;
-      if (!d || typeof d !== 'object' || d.type !== 'tsex-overlay-preview') return;
+      if (!d || typeof d !== 'object') return;
+      if (d.type === 'tsex-overlay-preview-close') { if (!framed) blank(); return; }
+      if (d.type !== 'tsex-overlay-preview') return;
+      if (!framed && session === null && typeof d.session === 'string') session = d.session;
       if (d.state && typeof d.state === 'object') applyState(d.state);
       if (d.event && typeof d.event === 'object') onEvent(d.event);
     });
-    try { if (window.parent !== window) window.parent.postMessage({ type: 'tsex-overlay-preview-ready' }, location.origin); } catch (e) { /* not framed by the same site */ }
+    if (!framed) {
+      if (!host) { blank(); return; }
+      document.title = 'Overlay preview';
+      // Is the page that opened this window still there, and still the same page (not reloaded)?
+      setInterval(function () {
+        if (gone) return;
+        var ok = false;
+        try { ok = !host.closed && host.location.origin === location.origin && (session === null || host.tsexPreviewSession === session); } catch (e) { ok = false; }
+        if (!ok) blank();
+      }, 1000);
+    }
+    try { if (host) host.postMessage({ type: 'tsex-overlay-preview-ready' }, location.origin); } catch (e) { /* not opened by the same site */ }
   }
 
   if (DEMO) startDemo();

@@ -466,6 +466,16 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
 .sk-log>div:last-child{border-bottom:0;}
 .sk-preview{position:relative;width:100%;aspect-ratio:16/9;border:1px solid var(--border2);border-radius:10px;overflow:hidden;background:#14161c;margin-bottom:10px;}
 .sk-preview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+/* The preview stays in view while the editor below it is scrolled. The card must not be a scroll
+   box for that (overflow:hidden makes it one), so it clips instead where the browser can. */
+#sk-editor{overflow:visible;overflow:clip;}
+.sk-stick{position:sticky;top:var(--sk-top,0px);z-index:5;background:var(--card);padding:10px 0 10px;margin:-10px 0 10px;border-bottom:1px solid var(--border);}
+.sk-stick .sk-preview{max-width:min(100%,calc(34vh * 16 / 9));margin:0 auto 10px;}
+.sk-stick .alert{margin:8px 0 0;}
+.sk-stick.sk-unstick{position:static;}
+.sk-stick.sk-collapsed .sk-preview,.sk-stick.sk-collapsed .sk-sample{display:none;}
+#sk-collapse{display:none;}
+#sk-editor input,#sk-editor select{scroll-margin-top:calc(var(--sk-top,0px) + var(--sk-stick-h,0px) + 16px);}
 .sk-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;}
 .sk-theme{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:8px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;text-align:center;}
 .sk-theme[aria-pressed="true"]{border-color:var(--blue-bright);box-shadow:0 0 0 2px var(--blue-bright);}
@@ -478,6 +488,11 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
 @media(max-width:768px){
   .sk-item-grid,.sk-item-grid+.sk-item-grid{grid-template-columns:1fr;}
   .sk-line.sk-ticker,.sk-line.sk-seg,.sk-line.sk-ans{flex-wrap:wrap;}
+  /* A phone: no pop-out window; a small preview that can be folded away. */
+  #sk-popout{display:none;}
+  #sk-collapse{display:inline-flex;}
+  .sk-stick{padding:8px 0;margin:-8px 0 10px;}
+  .sk-stick .sk-preview{max-width:min(100%,calc(22vh * 16 / 9));margin-bottom:8px;}
   .sk-line.sk-ticker>*,.sk-line.sk-seg>input,.sk-line.sk-ans>input{flex:1 1 100%;}
   .sk-code{font-size:22px;}
 }
@@ -650,7 +665,7 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.5.1</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.5.2</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -943,12 +958,17 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
           <div class="card" id="sk-editor">
             <div class="card-title">Look and Text</div>
             <div class="card-sub">Everything your overlay says comes from here. The preview follows what you type; your real overlay changes when you press Save.</div>
-            <div class="sk-preview"><iframe id="sk-frame" title="Overlay preview" loading="lazy"></iframe></div>
-            <div class="sk-row" style="margin-bottom:6px;">
-              <button class="app-btn app-btn-outline sk-mini" data-action="skSampleAlert">Show a sample alert</button>
-              <button class="app-btn app-btn-outline sk-mini" data-action="skSampleSpin">Spin the sample wheel</button>
+            <div class="sk-stick" id="sk-stick">
+              <div class="sk-preview"><iframe id="sk-frame" title="Overlay preview"></iframe></div>
+              <div class="sk-row">
+                <button type="button" class="app-btn app-btn-outline sk-mini sk-sample" data-action="skSampleAlert">Show a sample alert</button>
+                <button type="button" class="app-btn app-btn-outline sk-mini sk-sample" data-action="skSampleSpin">Spin the sample wheel</button>
+                <button type="button" class="app-btn app-btn-outline sk-mini" id="sk-popout" data-action="skPopOut">Pop out preview</button>
+                <button type="button" class="app-btn app-btn-outline sk-mini" id="sk-collapse" data-action="skCollapse" aria-expanded="true" aria-controls="sk-frame">Hide preview</button>
+              </div>
+              <div class="alert" id="sk-pop-alert" role="status"></div>
             </div>
-            <div class="fhint" style="margin-bottom:16px;">The preview shows every piece switched on, with your real totals. Nothing in the preview is sent to your stream.</div>
+            <div class="fhint" style="margin-bottom:16px;">The preview shows every piece switched on, with your real totals. Real payments and test events play in it too, once each. Nothing in the preview is sent to your stream.</div>
 
             <div class="section-label">Color scheme</div>
             <div class="sk-themes" id="sk-themes" role="group" aria-label="Color scheme"></div>
@@ -1955,7 +1975,12 @@ const SK_LIMITS = { options: 10, tickers: 3, minSegments: 2, maxSegments: 12, mi
 // unlocked: the owner signed in (within the last 5 minutes) when this tab opened Live Control. It
 // stays open while the tab stays on Live Control; leaving, reloading or signing out locks it.
 // expired: the server said the sign-in is older than it allows (12 hours) while Live Control was open.
-const sk = { id: null, data: null, draft: null, dirty: false, seq: 0, frameReady: false, retry: null, ticks: 0, busy: false, unlocked: false, expired: false, gate: 0 };
+const sk = { id: null, data: null, draft: null, dirty: false, seq: 0, frameReady: false, retry: null, ticks: 0, busy: false, unlocked: false, expired: false, gate: 0,
+  pop: null, popReady: false,                                   // the pop-out preview window, if one is open
+  feed: null, feedId: null, feedUp: false, feedFirst: true, feedSeen: new Set() }; // real payments and test events, for the preview
+// Names this load of the page. A pop-out preview checks it every second: after a reload it no
+// longer matches, and the pop-out blanks and closes itself.
+window.tsexPreviewSession = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
 const SK_OPEN_SIGN_IN_SECONDS = 300;
 const isStreamerType = (deviceType) => String(deviceType || '').trim().toLowerCase() === 'streamer';
 const skStreamers = () => state.devices.filter((d) => isStreamerType(d.deviceType));
@@ -1990,18 +2015,21 @@ function skDrawPicker() {
   $('sk-pick').style.display = sk.unlocked && list.length ? 'block' : 'none';
   const select = $('sk-device');
   select.replaceChildren(...list.map((d) => { const o = skEl('option', '', `${d.deviceName || d.deviceId} (${d.deviceId})`); o.value = d.deviceId; return o; }));
-  if (!list.some((d) => d.deviceId === sk.id)) { sk.id = list.length ? list[0].deviceId : null; sk.data = null; sk.draft = null; sk.dirty = false; }
+  if (!list.some((d) => d.deviceId === sk.id)) { const had = sk.id; sk.id = list.length ? list[0].deviceId : null; sk.data = null; sk.draft = null; sk.dirty = false; if (had) { skFeedStop(); skPopClose(); } }
   if (sk.id) select.value = sk.id;
   if (!sk.id) $('sk-body').style.display = 'none';
 }
 function skOpen(deviceId) {
-  if (deviceId && deviceId !== sk.id) { sk.id = deviceId; sk.data = null; sk.draft = null; sk.dirty = false; }
+  if (deviceId && deviceId !== sk.id) { sk.id = deviceId; sk.data = null; sk.draft = null; sk.dirty = false; skFeedStop(); skPopClose(); }
   switchPanel('streamer');
 }
 // Locked: nothing of a Streamer is on the page (no controls, code, link or wallet), and nothing is
 // asked of the server. Unsaved edits are kept in memory, unseen, for when it is opened again.
 function skLock() {
   sk.unlocked = false; sk.expired = false; sk.retry = null; sk.data = null; sk.formDrawn = false; sk.gate++; sk.seq++;
+  skFeedStop();
+  skPopClose();
+  hideAlert('sk-pop-alert');
   if (!sk.dirty) sk.draft = null;
   if ($('sk-dialog').open) $('sk-dialog').close();
   $('sk-pw').value = '';
@@ -2057,6 +2085,8 @@ function skPickChanged() {
   if (next === sk.id) return;
   if (sk.dirty && !confirm('You have changes that are not saved. Leave them and open the other Streamer?')) { $('sk-device').value = sk.id; return; }
   sk.id = next; sk.data = null; sk.draft = null; sk.dirty = false;
+  skFeedStop();
+  skPopClose(); // the pop-out showed the other Streamer
   skLoad();
 }
 
@@ -2095,11 +2125,13 @@ function skTake(data, { keepDraft = false } = {}) {
     skDrawEditor();
   }
   skPushPreview();
+  skFeedStart();
 }
 // Every 5 seconds while the panel is open: the switches, the goal and the poll as they are now.
 function skTick() {
   if (!state.user || !sk.unlocked || sk.expired || !sk.id || !sk.data || !skPanelOpen() || document.hidden || sk.busy || $('sk-dialog').open) return;
   sk.ticks++;
+  if (!sk.feedUp) skFeedPoll(); // the live connection is down: look for new payments this way
   skLoad({ keepDraft: true, quiet: true });
   if (sk.ticks % 3 === 0) skLoadLog();
 }
@@ -2479,12 +2511,137 @@ function skPreviewState() {
     poll: { enabled: !!String(s.poll.question).trim() && s.poll.answers.length >= 2, question: s.poll.question, priceUsd: vote ? Number(vote.priceUsd) || 0 : 0, answers: s.poll.answers.map((a) => ({ id: a.id, label: a.label, votes: votes.get(a.id) || 0 })) },
   };
 }
+// Sends the form (and, with one, an event to play) to the preview in the page and to the pop-out
+// window if it is open. Always to our own site's address only.
 function skPushPreview(event) {
-  const frame = $('sk-frame');
-  if (!sk.frameReady || !frame.contentWindow) return;
   const previewState = skPreviewState();
   if (!previewState) return;
-  try { frame.contentWindow.postMessage({ type: 'tsex-overlay-preview', state: previewState, ...(event ? { event } : {}) }, location.origin); } catch { /* the frame is not ready */ }
+  const message = { type: 'tsex-overlay-preview', state: previewState, session: window.tsexPreviewSession, ...(event ? { event } : {}) };
+  const frame = $('sk-frame');
+  if (sk.frameReady && frame.contentWindow) { try { frame.contentWindow.postMessage(message, location.origin); } catch { /* the frame is not ready */ } }
+  if (sk.pop && sk.pop.closed) { sk.pop = null; sk.popReady = false; }
+  if (sk.pop && sk.popReady) { try { sk.pop.postMessage(message, location.origin); } catch { /* the window is gone */ } }
+}
+
+// ----- the preview plays what really happens: payments and test events, once each -----
+// Read from the same public feed the overlay itself uses (only what is shown on screen is in it).
+// Nothing from before Live Control was opened is replayed. An event's own copy of the saved
+// settings is left out, so the preview keeps showing the form as it is being edited.
+function skFeedStop() {
+  if (sk.feed) { try { sk.feed.close(); } catch { /* already closed */ } }
+  sk.feed = null; sk.feedId = null; sk.feedUp = false; sk.feedFirst = true; sk.feedSeen = new Set();
+}
+function skFeedStart() {
+  if (!sk.id || !sk.unlocked || sk.feedId === sk.id) return;
+  skFeedStop();
+  const id = sk.id;
+  sk.feedId = id;
+  skFeedPoll();
+  if (!window.EventSource) return;
+  let source;
+  try { source = new EventSource(`${API}/streamer/${enc(id)}/live`); } catch { return; }
+  sk.feed = source;
+  const mine = () => sk.feed === source && sk.feedId === id;
+  source.addEventListener('open', () => { if (mine()) sk.feedUp = true; });
+  source.addEventListener('error', () => { if (mine()) sk.feedUp = false; });
+  source.addEventListener('state', (m) => { if (!mine()) return; try { skFeedTake(id, JSON.parse(m.data)); } catch { /* skipped */ } });
+  source.addEventListener('payment', (m) => { if (!mine()) return; try { sk.feedFirst = false; skFeedEvent(id, JSON.parse(m.data)); } catch { /* skipped */ } });
+}
+async function skFeedPoll() {
+  const id = sk.feedId;
+  if (!id) return;
+  try {
+    const r = await fetch(`${API}/streamer/${enc(id)}/state`, { cache: 'no-store' });
+    const j = r.ok ? await r.json() : null;
+    if (j && j.success && sk.feedId === id) skFeedTake(id, j);
+  } catch { /* tried again on the next turn */ }
+}
+// The feed's first answer only says what has already happened: it is noted, not played.
+function skFeedTake(id, data) {
+  const events = data && Array.isArray(data.events) ? data.events : [];
+  if (sk.feedFirst) {
+    events.forEach((e) => { if (e && e.id != null) sk.feedSeen.add(String(e.id)); });
+    sk.feedFirst = false;
+  } else events.forEach((e) => skFeedEvent(id, e));
+}
+function skFeedEvent(id, e) {
+  if (!e || typeof e !== 'object' || e.type !== 'payment' || e.id == null) return;
+  if (id !== sk.id || id !== sk.feedId || !sk.unlocked) return;
+  const key = String(e.id);
+  if (sk.feedSeen.has(key)) return; // once each
+  sk.feedSeen.add(key);
+  if (sk.feedSeen.size > 500) sk.feedSeen.delete(sk.feedSeen.values().next().value);
+  const { state: _saved, ...shown } = e;
+  skPushPreview(shown);
+  // The totals and the log follow straight away, so the goal moves together with its banner.
+  if (!sk.busy && !sk.expired) skLoad({ keepDraft: true, quiet: true });
+  skLoadLog();
+}
+
+// ----- the pop-out preview: the same preview in a window of its own -----
+function skPopOut() {
+  hideAlert('sk-pop-alert');
+  if (!sk.unlocked || !sk.data) return;
+  if (sk.pop && !sk.pop.closed) { try { sk.pop.focus(); } catch { /* it stays where it is */ } return; }
+  sk.pop = null; sk.popReady = false;
+  let opened = null;
+  try { opened = window.open(skOverlayUrl('preview=1&bg=solid'), 'tsexOverlayPreview', 'popup=yes,width=960,height=540,resizable=yes,scrollbars=no'); } catch { opened = null; }
+  if (!opened || opened.closed) {
+    showAlert('sk-pop-alert', 'warn', 'Your browser blocked the pop-up window. Allow pop-ups for this site and press the button again. The preview on this page keeps working.');
+    return;
+  }
+  sk.pop = opened; // it says when it is ready (see the 'message' listener); the form is sent then
+}
+// Locked, signed out, another Streamer, or this page is going away: the pop-out shows nothing more.
+function skPopClose() {
+  const pop = sk.pop;
+  sk.pop = null; sk.popReady = false;
+  if (!pop) return;
+  try { if (!pop.closed) pop.postMessage({ type: 'tsex-overlay-preview-close' }, location.origin); } catch { /* gone already */ }
+  try { pop.close(); } catch { /* it blanks itself */ }
+}
+window.addEventListener('pagehide', skPopClose);
+window.addEventListener('beforeunload', skPopClose);
+
+// ----- the preview in the page: in view while the editor is scrolled, never over the field in use -----
+function skCollapse() {
+  const stick = $('sk-stick');
+  const folded = stick.classList.toggle('sk-collapsed');
+  $('sk-collapse').textContent = folded ? 'Show preview' : 'Hide preview';
+  $('sk-collapse').setAttribute('aria-expanded', folded ? 'false' : 'true');
+  skStickLayout();
+}
+// Where the preview holds: right under the page's top bar while that bar is on screen, at the
+// very top once the bar has scrolled away. Never leaves a gap that the page shows through.
+function skStickTop() {
+  const editor = $('sk-editor');
+  const bar = document.querySelector('.topbar');
+  const box = bar ? bar.getBoundingClientRect() : null;
+  const top = box ? Math.max(0, Math.min(Math.round(box.bottom), Math.round(box.height))) : 0;
+  if (editor && editor.style.getPropertyValue('--sk-top') !== top + 'px') editor.style.setProperty('--sk-top', top + 'px');
+  return top;
+}
+let skStickFrame = 0;
+window.addEventListener('scroll', () => { if (!skStickFrame && skPanelOpen()) skStickFrame = requestAnimationFrame(() => { skStickFrame = 0; skStickTop(); }); }, { passive: true });
+function skStickLayout() {
+  const editor = $('sk-editor'), stick = $('sk-stick');
+  if (!editor || !stick) return;
+  const top = skStickTop();
+  const field = document.activeElement;
+  const typing = !!(field && field.closest && field.closest('#sk-editor') && field.matches('input, select, textarea'));
+  // A phone with the keyboard up has little room left: the preview lets go of the top of the
+  // screen (it scrolls away with the page) instead of crowding the field being typed in.
+  const phone = window.matchMedia('(max-width:768px)').matches;
+  const room = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - top - stick.getBoundingClientRect().height;
+  const letGo = phone && typing && room < 200;
+  stick.classList.toggle('sk-unstick', letGo);
+  // How far below the top a field is brought when it gets the focus: under the preview while
+  // the preview holds the top, just under the top bar once it has let go.
+  editor.style.setProperty('--sk-stick-h', (letGo ? 0 : Math.round(stick.getBoundingClientRect().height)) + 'px');
+  if (!typing || getComputedStyle(stick).position !== 'sticky') return;
+  // The field in use is never left under the preview.
+  const f = field.getBoundingClientRect(), s = stick.getBoundingClientRect();
+  if (f.top < s.bottom + 8 && f.bottom > s.top) window.scrollBy(0, f.top - s.bottom - 12);
 }
 function skSampleAlert() {
   if (!sk.draft) return;
@@ -5815,10 +5972,20 @@ const ACTIONS = {
   copyProfileField: (target, arg) => copyText($(arg).textContent).then((ok) => { if (ok) toast('Copied to clipboard', 'success'); }),
   saveProfile, loadProfile,
 };
+// Only our own site, and only the preview frame or the pop-out window this page opened.
 window.addEventListener('message', (m) => {
-  if (m.origin !== location.origin || m.source !== $('sk-frame').contentWindow) return;
-  if (m.data && m.data.type === 'tsex-overlay-preview-ready') { sk.frameReady = true; skPushPreview(); }
+  if (m.origin !== location.origin || !m.data || m.data.type !== 'tsex-overlay-preview-ready') return;
+  if (m.source === $('sk-frame').contentWindow) { sk.frameReady = true; skPushPreview(); }
+  else if (sk.pop && m.source === sk.pop) {
+    sk.popReady = true;
+    if (sk.unlocked && sk.data) skPushPreview(); else skPopClose();
+  }
 });
+$('sk-editor').addEventListener('focusin', () => { skStickLayout(); setTimeout(skStickLayout, 350); });
+$('sk-editor').addEventListener('focusout', () => setTimeout(skStickLayout, 50));
+window.addEventListener('resize', skStickLayout);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', skStickLayout);
+if (window.ResizeObserver) new ResizeObserver(skStickLayout).observe($('sk-stick'));
 $('sk-editor').addEventListener('input', skEdited);
 $('sk-editor').addEventListener('change', skEdited);
 $('sk-device').addEventListener('change', skPickChanged);
@@ -5834,7 +6001,7 @@ Object.assign(ACTIONS, {
   skCopy: (target, arg) => copyText($(arg).value, target),
   skCopyCode: (target) => copyText((sk.data && sk.data.code) || '', target),
   skToggle, skTest, skResetGoal, skResetPoll, skLoadLog, skTheme, skAddOption, skAddSegment, skAddAnswer, skMove, skRemove, skDiscard, skSave, skSaveWallets,
-  skSampleAlert, skSampleSpin, skCancelSignIn,
+  skSampleAlert, skSampleSpin, skPopOut, skCollapse, skCancelSignIn,
   skSignIn: () => { if (sk.unlocked) skExpired(null); else skEnter(); },
   skReauthPassword: () => skReauth('password'), skReauthGoogle: () => skReauth('google'), skReauthApple: () => skReauth('apple'),
 });
