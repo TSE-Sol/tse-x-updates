@@ -650,7 +650,7 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.5.0</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.5.1</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -881,6 +881,18 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
           <div class="card-title">Streamer · Live Control</div>
           <div class="card-sub">Run your stream overlay from here: switch options on and off while you are live, send test events, and change the look and the words. Changes reach your open overlay within a few seconds.</div>
           <div class="alert" id="sk-alert" role="status"></div>
+          <div id="sk-locked">
+            <div class="empty-state">
+              <div class="empty-icon">🔒</div>
+              <div class="empty-title">Live Control is locked</div>
+              <div class="empty-sub">Sign in again to open it. Nothing of your Streamer is shown until you do. It then stays open in this tab until you leave Live Control, reload the page or sign out.</div>
+            </div>
+            <button class="app-btn app-btn-primary" data-action="skSignIn">Sign in to open Live Control</button>
+          </div>
+          <div id="sk-expired" style="display:none;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:13px;">
+            <div style="margin-bottom:8px;">You signed in more than 12 hours ago. Your overlay keeps running, but nothing here can be changed until you sign in again. Your unsaved changes are kept.</div>
+            <button class="app-btn app-btn-primary sk-mini" data-action="skSignIn">Sign in again</button>
+          </div>
           <div id="sk-none" style="display:none">
             <div class="empty-state">
               <div class="empty-icon">🎬</div>
@@ -1940,7 +1952,11 @@ const SK_THEMES = [
 ];
 const SK_KINDS = { action: 'Action (alert, or switch a plug)', spin: 'Spin the wheel', goal: 'Add to the goal', vote: 'Vote in the poll' };
 const SK_LIMITS = { options: 10, tickers: 3, minSegments: 2, maxSegments: 12, minAnswers: 2, maxAnswers: 4, plugSeconds: 300 };
-const sk = { id: null, data: null, draft: null, dirty: false, seq: 0, frameReady: false, retry: null, ticks: 0, busy: false };
+// unlocked: the owner signed in (within the last 5 minutes) when this tab opened Live Control. It
+// stays open while the tab stays on Live Control; leaving, reloading or signing out locks it.
+// expired: the server said the sign-in is older than it allows (12 hours) while Live Control was open.
+const sk = { id: null, data: null, draft: null, dirty: false, seq: 0, frameReady: false, retry: null, ticks: 0, busy: false, unlocked: false, expired: false, gate: 0 };
+const SK_OPEN_SIGN_IN_SECONDS = 300;
 const isStreamerType = (deviceType) => String(deviceType || '').trim().toLowerCase() === 'streamer';
 const skStreamers = () => state.devices.filter((d) => isStreamerType(d.deviceType));
 const skPlugs = () => state.devices.filter((d) => d.deviceType === 'Power Outlet');
@@ -1955,9 +1971,7 @@ const skPanelOpen = () => $('panel-streamer').classList.contains('active');
 
 function skReset() {
   Object.assign(sk, { id: null, data: null, draft: null, dirty: false, retry: null, busy: false });
-  sk.seq++;
-  if ($('sk-dialog').open) $('sk-dialog').close();
-  $('sk-body').style.display = 'none';
+  skLock();
   ['sk-alert', 'sk-live-alert', 'sk-save-alert', 'sk-wallet-alert'].forEach(hideAlert);
 }
 // The register form while the type is Streamer: no model or firmware, and the Solana wallet is required.
@@ -1972,8 +1986,8 @@ function drawRegStreamer() {
 // Which Streamer is shown. Called when the device list changes and when the panel opens.
 function skDrawPicker() {
   const list = skStreamers();
-  $('sk-none').style.display = state.user && !list.length ? 'block' : 'none';
-  $('sk-pick').style.display = list.length ? 'block' : 'none';
+  $('sk-none').style.display = sk.unlocked && state.user && !list.length ? 'block' : 'none';
+  $('sk-pick').style.display = sk.unlocked && list.length ? 'block' : 'none';
   const select = $('sk-device');
   select.replaceChildren(...list.map((d) => { const o = skEl('option', '', `${d.deviceName || d.deviceId} (${d.deviceId})`); o.value = d.deviceId; return o; }));
   if (!list.some((d) => d.deviceId === sk.id)) { sk.id = list.length ? list[0].deviceId : null; sk.data = null; sk.draft = null; sk.dirty = false; }
@@ -1984,7 +1998,55 @@ function skOpen(deviceId) {
   if (deviceId && deviceId !== sk.id) { sk.id = deviceId; sk.data = null; sk.draft = null; sk.dirty = false; }
   switchPanel('streamer');
 }
-function skEnter() {
+// Locked: nothing of a Streamer is on the page (no controls, code, link or wallet), and nothing is
+// asked of the server. Unsaved edits are kept in memory, unseen, for when it is opened again.
+function skLock() {
+  sk.unlocked = false; sk.expired = false; sk.retry = null; sk.data = null; sk.formDrawn = false; sk.gate++; sk.seq++;
+  if (!sk.dirty) sk.draft = null;
+  if ($('sk-dialog').open) $('sk-dialog').close();
+  $('sk-pw').value = '';
+  for (const id of ['sk-body', 'sk-pick', 'sk-none', 'sk-expired']) $(id).style.display = 'none';
+  $('sk-locked').style.display = 'block';
+  for (const id of ['sk-link', 'sk-sol', 'sk-base']) $(id).value = '';
+  $('sk-open').removeAttribute('href');
+  $('sk-code').textContent = '— — —';
+  for (const id of ['sk-switches', 'sk-tallies', 'sk-log', 'sk-options', 'sk-tickers', 'sk-segments', 'sk-answers']) $(id).replaceChildren();
+  try { if (sk.frameReady) $('sk-frame').contentWindow.postMessage({ type: 'tsex-overlay-preview', state: { options: [], tickers: [], wheel: {}, goal: {}, poll: {} } }, location.origin); } catch { /* the frame is not there */ }
+}
+// How long ago the owner really signed in (not when the token was last renewed), in seconds.
+// Unknown counts as long ago.
+async function skSignInAge() {
+  try {
+    const result = await auth.currentUser.getIdTokenResult();
+    const at = Number(result && result.claims && result.claims.auth_time);
+    return Number.isFinite(at) && at > 0 ? Date.now() / 1000 - at : Infinity;
+  } catch { return Infinity; }
+}
+// Opening Live Control: at once after a sign-in of the last 5 minutes, otherwise after signing in again.
+async function skEnter() {
+  if (sk.unlocked) return skShow();
+  if (!state.user) return;
+  const gate = ++sk.gate;
+  const age = await skSignInAge();
+  if (gate !== sk.gate || !skPanelOpen() || sk.unlocked) return;
+  if (age <= SK_OPEN_SIGN_IN_SECONDS) return skUnlock();
+  skNeedSignIn('Live Control runs your stream and shows where you are paid. Sign in again to open it.', skUnlock, 'Sign in');
+}
+function skUnlock() {
+  if (!state.user || !skPanelOpen()) return;
+  sk.unlocked = true; sk.expired = false;
+  $('sk-locked').style.display = 'none';
+  $('sk-expired').style.display = 'none';
+  skShow();
+}
+// The server refused because the sign-in is too old (12 hours). What is on the page stays, with
+// any unsaved edits; the sign-in box opens once, and the page stops asking the server until then.
+function skExpired(retry) {
+  sk.expired = true;
+  $('sk-expired').style.display = 'block';
+  if (!$('sk-dialog').open) skNeedSignIn('You signed in more than 12 hours ago. Sign in again to keep using Live Control. Your overlay keeps running, and your unsaved changes are kept.', () => { sk.expired = false; $('sk-expired').style.display = 'none'; if (retry) retry(); else skLoad({ keepDraft: true }); }, 'Sign in');
+}
+function skShow() {
   skDrawPicker();
   if (!$('sk-frame').getAttribute('src')) $('sk-frame').setAttribute('src', skOverlayUrl('preview=1&bg=solid'));
   if (sk.id) skLoad();
@@ -2000,7 +2062,7 @@ function skPickChanged() {
 
 // Reads the Streamer from the server. keepDraft: the form is left as the owner has it.
 async function skLoad({ keepDraft = false, quiet = false } = {}) {
-  if (!sk.id || !state.user) return;
+  if (!sk.id || !state.user || !sk.unlocked) return;
   const id = sk.id, seq = ++sk.seq;
   if (!quiet) hideAlert('sk-alert');
   try {
@@ -2010,6 +2072,7 @@ async function skLoad({ keepDraft = false, quiet = false } = {}) {
     if (!quiet) skLoadLog();
   } catch (e) {
     if (seq !== sk.seq || e.code === 'account_blocked') return;
+    if (e.code === 'sign_in_expired') return skExpired(() => skLoad({ keepDraft: true }));
     if (!quiet) { showAlert('sk-alert', 'error', e.message); if (!sk.data) $('sk-body').style.display = 'none'; }
   }
 }
@@ -2021,18 +2084,21 @@ function skTake(data, { keepDraft = false } = {}) {
   $('sk-open').href = $('sk-link').value;
   $('sk-code').textContent = skPrettyCode(data.code) || '— — —';
   skDrawLive();
-  if (!(keepDraft && sk.draft && sk.dirty)) {
+  const wallets = () => { $('sk-sol').value = (data.wallets && data.wallets.solana) || ''; $('sk-base').value = (data.wallets && data.wallets.base) || ''; };
+  if (sk.draft && sk.dirty) {
+    // Unsaved edits stay as they are. After a lock the form was emptied: it is drawn again from them.
+    if (!sk.formDrawn) { wallets(); skDrawEditor(); }
+  } else if (!keepDraft || !sk.draft || !sk.formDrawn) {
     sk.draft = skClone(data.settings);
     sk.dirty = false;
-    $('sk-sol').value = (data.wallets && data.wallets.solana) || '';
-    $('sk-base').value = (data.wallets && data.wallets.base) || '';
+    wallets();
     skDrawEditor();
   }
   skPushPreview();
 }
 // Every 5 seconds while the panel is open: the switches, the goal and the poll as they are now.
 function skTick() {
-  if (!state.user || !sk.id || !sk.data || !skPanelOpen() || document.hidden || sk.busy || $('sk-dialog').open) return;
+  if (!state.user || !sk.unlocked || sk.expired || !sk.id || !sk.data || !skPanelOpen() || document.hidden || sk.busy || $('sk-dialog').open) return;
   sk.ticks++;
   skLoad({ keepDraft: true, quiet: true });
   if (sk.ticks % 3 === 0) skLoadLog();
@@ -2092,7 +2158,7 @@ async function skLive(button, run) {
   sk.busy = true;
   if (button) button.disabled = true;
   try { await run(); await skLoad({ keepDraft: true, quiet: true }); }
-  catch (e) { fail('sk-live-alert', e.message); }
+  catch (e) { if (e.code === 'sign_in_expired') skExpired(null); else fail('sk-live-alert', e.message); }
   finally { sk.busy = false; if (button && button.isConnected) button.disabled = false; }
 }
 function skToggle(target) {
@@ -2116,7 +2182,7 @@ function skResetPoll(target) {
   skLive(target, () => api(`/streamer/${enc(sk.id)}/poll/reset`, { method: 'POST' }));
 }
 async function skLoadLog() {
-  if (!sk.id) return;
+  if (!sk.id || !sk.unlocked) return;
   const id = sk.id;
   let events;
   try { events = (await api(`/streamer/${enc(id)}/events?limit=20`)).events || []; } catch { return; }
@@ -2155,6 +2221,7 @@ function skDrawEditor() {
   $('sk-goal-celebration').value = (s.goal && s.goal.celebration) || '';
   $('sk-poll-question').value = (s.poll && s.poll.question) || '';
   skDrawOptions(); skDrawTickers(); skDrawSegments(); skDrawAnswers(); skDrawDirty();
+  sk.formDrawn = true;
 }
 const skMoveButtons = (list, i, length) => {
   const up = skButton('↑', 'skMove', { list, i, by: '-1' }); up.setAttribute('aria-label', 'Move up'); up.disabled = i === 0;
@@ -2316,6 +2383,7 @@ async function skSave(target, arg, { confirmPollReset = false } = {}) {
     showAlert('sk-save-alert', 'success', 'Saved. Your overlay follows within a few seconds, with no refresh.');
     toast('Streamer settings saved', 'success');
   } catch (e) {
+    if (e.code === 'sign_in_expired') { done(); sk.busy = false; return skExpired(() => skSave(null, null, { confirmPollReset })); }
     if (e.code === 'recent_sign_in_required') { done(); sk.busy = false; return skNeedSignIn('Changing a price or a linked plug needs a fresh sign-in. Sign in again and your changes are saved.', () => skSave(null, null, { confirmPollReset })); }
     if (e.code === 'poll_has_votes') {
       done(); sk.busy = false;
@@ -2343,13 +2411,15 @@ async function skSaveWallets() {
     showAlert('sk-wallet-alert', 'success', 'Payout wallets saved. The QR on your overlay now carries them.');
     toast('Payout wallets saved', 'success');
   } catch (e) {
+    if (e.code === 'sign_in_expired') { done(); return skExpired(skSaveWallets); }
     if (e.code === 'recent_sign_in_required') { done(); return skNeedSignIn('Changing where you are paid needs a fresh sign-in. Sign in again and the wallets are saved.', skSaveWallets); }
     fail('sk-wallet-alert', e.message);
   } finally { if ($('sk-wallet-btn').disabled) done(); }
 }
 
 // ----- sign in again (for a price, a linked plug or the payout wallets) -----
-function skNeedSignIn(note, retry) {
+function skNeedSignIn(note, retry, label = 'Sign in and save') {
+  $('sk-pw-btn').textContent = label;
   const user = auth.currentUser;
   const methods = new Set(((user && user.providerData) || []).map((p) => p && p.providerId));
   const offer = { 'sk-pw-btn': methods.has('password') && !!user.email, 'sk-google-btn': methods.has('google.com'), 'sk-apple-btn': methods.has('apple.com') };
@@ -2358,7 +2428,7 @@ function skNeedSignIn(note, retry) {
   $('sk-pw').value = '';
   $('sk-email').textContent = (user && user.email) || '';
   const first = Object.keys(offer).find((id) => offer[id]);
-  $('sk-dialog-note').textContent = first ? note : 'This account cannot sign in again from here. Sign out, sign in again, and save within 5 minutes.';
+  $('sk-dialog-note').textContent = first ? note : 'This account cannot sign in again from here. Sign out and sign in again, then come back here within 5 minutes.';
   hideAlert('sk-dialog-alert');
   sk.retry = retry;
   if (!$('sk-dialog').open) $('sk-dialog').showModal();
@@ -2616,6 +2686,7 @@ const PANEL_TITLES = { dashboard: 'Dashboard', mydevices: 'My Devices', register
 function switchPanel(panel, { load = true } = {}) {
   if (!PANEL_TITLES[panel]) return;
   closeSidebar();
+  if (panel !== 'streamer') skLock(); // leaving Live Control locks it
   $$('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.panel === panel));
   $$('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + panel));
   $('topbar-title').textContent = PANEL_TITLES[panel];
@@ -5764,6 +5835,7 @@ Object.assign(ACTIONS, {
   skCopyCode: (target) => copyText((sk.data && sk.data.code) || '', target),
   skToggle, skTest, skResetGoal, skResetPoll, skLoadLog, skTheme, skAddOption, skAddSegment, skAddAnswer, skMove, skRemove, skDiscard, skSave, skSaveWallets,
   skSampleAlert, skSampleSpin, skCancelSignIn,
+  skSignIn: () => { if (sk.unlocked) skExpired(null); else skEnter(); },
   skReauthPassword: () => skReauth('password'), skReauthGoogle: () => skReauth('google'), skReauthApple: () => skReauth('apple'),
 });
 document.addEventListener('click', (e) => {
