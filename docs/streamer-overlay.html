@@ -22,6 +22,21 @@
     &theme=NAME         tsex (default), midnight, ocean, forest, sunset, candy, royal, mono.
                         Overrides the theme saved in the streamer's settings; an unknown name is tsex.
 
+  Where the pieces sit, how big they are and where a payment banner appears is part of the
+  streamer's saved settings (state.layout), like the theme:
+    landscape  classic (the default) | left | right | bottom      the 1920 x 1080 overlay
+    vertical   upper (the default) | classic | middle | compact   the 1080 x 1920 overlay
+               (classic = the vertical look from before layouts; compact = a slim strip with
+               the viewer code and NO QR code, for viewers who watch on their phone)
+    size       small | medium (the default) | large
+    banner     bottom (the default) | top
+  A value that is missing or not on these lists is the default. A landscape Streamer saved
+  before layouts existed looks exactly as before; a vertical one gets "upper", which keeps
+  clear of TikTok's chat and buttons. See "LAYOUT" in the script. A link with &show= (one
+  piece, or a few) ignores the layout and keeps the fixed places it always had.
+  In demo mode only, the layout can be tried from the link: &pos=left (or any landscape or
+  vertical name), &size=large, &banner=top.
+
   Preview pages (demo only):
     ?demo=1&themes=1    all 8 themes side by side
     ?demo=1&wheels=1    wheels with 2, 6 and 12 segments, long names included
@@ -165,6 +180,49 @@ body.vertical #slot-qr{bottom:56px;left:40px;}
 /* Beside the QR card and above the poll: the card with the code is tall, and nothing may cover it. */
 body.vertical #slot-alerts{bottom:420px;left:470px;width:570px;margin-left:0;}
 
+/* ---------- LAYOUT: the script places every piece (see "LAYOUT" in the script). Not used with &show=. ---------- */
+body.laid #stage .slot{left:0;top:0;right:auto;bottom:auto;margin:0;transform-origin:0 0;}
+body.laid.moving #stage .slot{transition:transform .6s cubic-bezier(.2,.8,.2,1);}
+body.laid #stage #slot-wheel{height:730px;transition:none;}
+/* a piece in a narrow column: the goal's title gets two lines above the amount */
+.slot.narrow #goal .row{display:block;}
+.slot.narrow #goalTitle{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;height:75px;}
+.slot.narrow #goalAmount{margin-top:6px;}
+/* a banner in a narrow column: what was paid for gets two lines */
+#slot-alerts.narrow{height:142px;}
+.slot.narrow .alert{gap:14px;padding:16px 18px;}
+.slot.narrow .alert .amount{min-width:88px;font-size:36px;padding:10px 12px;}
+.slot.narrow .alert .what{font-size:31px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;}
+/* a banner with a piece close under or over it comes in and leaves within its own space */
+body.laid #stage:not([data-layout="classic"]):not([data-layout="v-classic"]) .alert:not(.in):not(.out){transform:translateY(12px);}
+body.laid #stage .alert.out{transform:translateY(-10px);}
+
+/* ---------- the vertical "compact" layout: one slim strip, no QR ---------- */
+body.laid #stage[data-layout="v-compact"] #slot-goal,body.laid #stage[data-layout="v-compact"] #slot-tickers,body.laid #stage[data-layout="v-compact"] #slot-qr{display:none !important;}
+#strip{padding:14px 18px;}
+#strip .srow{display:flex;align-items:center;gap:18px;}
+#strip .sleft{flex:1;min-width:0;}
+#stripName{font-family:var(--cond);font-weight:800;font-size:34px;line-height:1.12;}
+#stripTicker{display:none;align-items:center;gap:12px;height:44px;margin-top:8px;transition:opacity .35s;}
+#strip.has-ticker #stripTicker{display:flex;}
+#stripTicker.swap{opacity:0;}
+#stripTicker .price{flex:none;padding:5px 12px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-family:var(--cond);font-weight:800;font-size:28px;line-height:1.1;}
+#stripTicker .label{flex:1;min-width:0;font-family:var(--cond);font-weight:600;font-size:27px;line-height:1.2;}
+/* The code: never themed, black on white, big, so it survives a compressed stream (as on the QR card). */
+#stripCodeBox{display:none;flex:none;padding:6px 16px 8px;text-align:center;background:#ffffff;color:#0d1326;border:1px solid #d6dff5;border-radius:12px;}
+#strip.has-code #stripCodeBox{display:block;}
+#stripCodeBox .label{font-family:var(--cond);font-weight:700;font-size:20px;line-height:1.1;white-space:nowrap;}
+#stripCode{font-family:var(--mono);font-weight:600;font-size:58px;line-height:1.05;letter-spacing:.08em;color:#000;white-space:nowrap;}
+#stripGoal{display:none;margin-top:10px;}
+#strip.has-goal #stripGoal{display:block;}
+#stripGoal .row{display:flex;align-items:baseline;gap:12px;}
+#stripGoalTitle{flex:1;min-width:0;font-family:var(--cond);font-weight:600;font-size:20px;line-height:1.2;}
+#stripGoalAmount{flex:none;font-family:var(--mono);font-weight:600;font-size:16px;white-space:nowrap;}
+#stripGoalAmount span{color:var(--muted);font-weight:400;}
+#stripGoalTrack{height:8px;margin-top:5px;border-radius:4px;background:var(--wash);overflow:hidden;}
+#strip.reached #stripGoalFill{background:linear-gradient(90deg,var(--win),var(--win2));}
+#stripGoalFill{height:100%;width:0;border-radius:4px;background:var(--accent);transition:width .8s cubic-bezier(.2,.8,.2,1);}
+
 /* ---------- one piece only (&show=...): the piece sits in the middle of its own small stage ---------- */
 body.single .slot{top:50% !important;left:50% !important;right:auto !important;bottom:auto !important;margin:0 !important;transform:translate(-50%,-50%);}
 
@@ -291,6 +349,23 @@ html.preview #stage{display:none;}
     </div>
   </div>
 
+  <!-- only in the vertical "compact" layout: name, viewer code, one ticker at a time, a thin goal bar -->
+  <div class="slot" id="slot-strip">
+    <div class="card" id="strip">
+      <div class="srow">
+        <div class="sleft">
+          <div id="stripName" class="one-line"></div>
+          <div id="stripTicker"><div class="price"></div><div class="label one-line"></div></div>
+        </div>
+        <div id="stripCodeBox"><div class="label">Enter code in the TSE-X app</div><div id="stripCode"></div></div>
+      </div>
+      <div id="stripGoal">
+        <div class="row"><div id="stripGoalTitle" class="one-line"></div><div id="stripGoalAmount"></div></div>
+        <div id="stripGoalTrack"><div id="stripGoalFill"></div></div>
+      </div>
+    </div>
+  </div>
+
   <div class="slot" id="slot-alerts"></div>
 
   <div class="slot" id="slot-wheel">
@@ -334,6 +409,16 @@ html.preview #stage{display:none;}
   var THEMES = ['tsex', 'midnight', 'ocean', 'forest', 'sunset', 'candy', 'royal', 'mono'];
   var themeName = function (v) { v = String(v == null ? '' : v).trim().toLowerCase(); return THEMES.indexOf(v) >= 0 ? v : 'tsex'; };
   var URL_THEME = q.has('theme') ? themeName(q.get('theme')) : null; // a theme in the link wins over the saved one
+
+  // Layout choices: the first of each list is the default. Anything else is the default.
+  var LAYOUTS = { landscape: ['classic', 'left', 'right', 'bottom'], vertical: ['upper', 'classic', 'middle', 'compact'], size: ['medium', 'small', 'large'], banner: ['bottom', 'top'] };
+  function layoutOf(v) {
+    var out = {};
+    Object.keys(LAYOUTS).forEach(function (k) { var x = v && typeof v === 'object' ? v[k] : null; out[k] = typeof x === 'string' && LAYOUTS[k].indexOf(x) >= 0 ? x : LAYOUTS[k][0]; });
+    return out;
+  }
+  // The script places the pieces, unless the link asks for single pieces (&show=): those keep their fixed places.
+  var ENGINE = SHOW.length === 0;
 
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, txt) {
@@ -388,6 +473,7 @@ html.preview #stage{display:none;}
   if (SOLID) document.body.classList.add('solid');
   if (DEMO) document.body.classList.add('demo');
   if (SINGLE) document.body.classList.add('single');
+  if (ENGINE) document.body.classList.add('laid');
   stage.style.width = W + 'px';
   stage.style.height = H + 'px';
   stage.dataset.theme = URL_THEME || 'tsex';
@@ -450,13 +536,253 @@ html.preview #stage{display:none;}
   var state = null;
   var lastQr = null;
 
+  // Nothing moves while a wheel is spinning or a payment banner is up. A change that would move
+  // or resize a piece (the layout, a piece switched on or off, a text) is held until both have
+  // ended, then applied in one go. Totals (the goal's amount, the poll's votes) and the colors
+  // never move anything, so they are always shown at once. The editor's preview is not held back.
+  var held = null, shape = null, layoutDue = false;
+  var glideUntil = 0; // pieces are gliding to new places until then: no banner or spin starts before
+  var busyNow = function () { return spinBusy || alertBusy; };
+  function shapeOf(s) {
+    var options = Array.isArray(s.options) ? s.options : [];
+    var g = s.goal || {}, p = s.poll || {};
+    return JSON.stringify([
+      layoutOf(s.layout), text(s.name, 40), s.code || '', s.qr ? JSON.stringify(s.qr) : '',
+      !!(g.enabled && num(g.target) > 0),
+      (Array.isArray(s.tickers) ? s.tickers : []).slice(0, 3).map(function (t) {
+        var id = t && typeof t === 'object' ? t.optionId : t;
+        var o = options.filter(function (x) { return x && x.id === id; })[0];
+        return o && o.enabled ? [id, (t && t.text) || o.label] : null;
+      }),
+      !!p.enabled, p.question || '', num(p.priceUsd) > 0, (Array.isArray(p.answers) ? p.answers : []).slice(0, 4).map(function (a) { return [a.id, a.label]; }),
+    ]);
+  }
   function applyState(next) {
     if (!next || typeof next !== 'object') return;
+    if (ENGINE && !PREVIEW && state && busyNow() && shapeOf(next) !== shape) {
+      // Held. What is on screen keeps its shape and gets the new totals and colors.
+      held = next;
+      var now = JSON.parse(JSON.stringify(state));
+      now.theme = next.theme;
+      if (now.goal && next.goal) { now.goal.current = next.goal.current; now.goal.reached = next.goal.reached; }
+      if (now.poll && next.poll && Array.isArray(now.poll.answers) && Array.isArray(next.poll.answers)) {
+        now.poll.answers.forEach(function (a) { var b = next.poll.answers.filter(function (x) { return x && x.id === a.id; })[0]; if (b) a.votes = b.votes; });
+      }
+      state = now;
+      if (!URL_THEME) stage.dataset.theme = themeName(state.theme);
+      drawGoal(); drawPoll();
+      return;
+    }
+    held = null;
     state = next;
+    shape = ENGINE ? shapeOf(state) : null;
     if (!URL_THEME) stage.dataset.theme = themeName(state.theme);
     drawQr(); drawGoal(); drawTickers(); drawPoll();
     // The wheel is not touched here: it is drawn when a spin starts, from the segments that spin
     // was paid for, so a settings change never alters a wheel that is on screen.
+    if (ENGINE) layoutNow();
+  }
+  // Called whenever a banner or a spin has ended: what was held is applied now.
+  function settle() {
+    if (!ENGINE || !state || busyNow()) return;
+    if (held) { var h = held; held = null; applyState(h); }
+    else if (layoutDue) layoutNow();
+  }
+
+  // ===================== LAYOUT: where every piece sits =====================
+  // Each piece is drawn at its own natural size, measured, and then given a place and a scale.
+  // place() has one block per layout. If a mix of pieces does not fit (Large, long texts, many
+  // pieces), every piece is shrunk by the same factor until nothing overlaps and nothing leaves
+  // the screen; no piece is ever hidden. The QR card is the exception in one way only: it is
+  // never drawn smaller than its natural size (today's size), so it always scans.
+  var SIZE_SCALE = { small: 0.85, medium: 1, large: 1.2 };
+  var GAP = 16;            // between two pieces that share a column or a row
+  var CLEAR = 8;           // the least space ever left between any two pieces
+  // ---- TIKTOK MARGINS: THE ONE PLACE. ----------------------------------------------------
+  // The vertical layouts "upper", "middle" and "compact" keep every piece inside these margins of the
+  // 1080 x 1920 picture, clear of where TikTok LIVE draws over the video: the streamer's name
+  // and viewer count at the top, the buttons on the right, chat, captions and the comment box
+  // at the bottom. THESE NUMBERS ARE ESTIMATES, not measured on a real TikTok Live. Change
+  // them here after a test stream; nothing else needs to change. (In pixels of the 1080 x 1920
+  // picture. "classic" is the vertical look from before layouts existed and does not use them.)
+  var TIKTOK_MARGINS = { top: 200, right: 150, bottom: 640, left: 40 };
+  // -----------------------------------------------------------------------------------------
+  // "compact" (vertical): a slim strip at the top margin with the stream's name, the viewer code,
+  // one ticker at a time and a thin goal bar; NO QR code (a viewer on a phone cannot scan their
+  // own screen). The strip is never taller than STRIP_MAX of the screen. The poll is a small card
+  // under it, banners are smaller and come just under the strip or the poll (the banner setting
+  // top/bottom does not apply), and the rest of the screen stays empty.
+  var STRIP_MAX = 0.15, COMPACT_GAP = 12, COMPACT_SMALL = { poll: 0.72, alerts: 0.72 }, TICKER_EVERY = 6000;
+  var WHEEL_BOX = { w: 560, h: 730 };   // the wheel with its caption at its tallest (a two-line result)
+  // Natural width of each piece in each layout. [n] = drawn in its narrow form at width n.
+  function widthsFor(name, bannerTop, size) {
+    // compact: the strip always spans the free width, whatever the size (a larger size = larger type in it)
+    if (name === 'v-compact') return { strip: (W - TIKTOK_MARGINS.left - TIKTOK_MARGINS.right) / size, goal: 890, tickers: 474, poll: 474, qr: 400, alerts: 760 };
+    if (name === 'left' || name === 'right') return { goal: [400], tickers: 440, poll: 440, qr: 400, alerts: 760 };
+    if (name === 'bottom') return { goal: [536], tickers: 400, poll: 440, qr: 400, alerts: bannerTop ? 760 : [536] };
+    if (name === 'v-classic') return { goal: 960, tickers: 400, poll: 470, qr: 400, alerts: 570 };
+    if (name === 'v-upper' || name === 'v-middle') return { goal: 890, tickers: 474, poll: 474, qr: 400, alerts: 760 };
+    return { goal: 820, tickers: 400, poll: 440, qr: 400, alerts: 760 }; // classic
+  }
+  // The area pieces must stay inside.
+  function boundsFor(name) {
+    if (name === 'v-upper' || name === 'v-middle' || name === 'v-compact') return { x0: TIKTOK_MARGINS.left, y0: TIKTOK_MARGINS.top, x1: W - TIKTOK_MARGINS.right, y1: H - TIKTOK_MARGINS.bottom };
+    var m = VERTICAL ? 16 : 24;
+    return { x0: m, y0: m, x1: W - m, y1: H - m };
+  }
+  // Top-left corner of every piece that is on, for sizes z (already scaled). on.x: is piece x shown.
+  function place(name, bannerTop, z, on) {
+    var p = {}, g = GAP, a = z.alerts, M = 48;
+    if (name === 'left' || name === 'right') {
+      // A panel on one side: the banner across it (top or bottom), then two columns:
+      // goal over QR at the edge, tickers over poll beside them.
+      var wA = Math.max(on.qr ? z.qr.w : 0, on.goal ? z.goal.w : 0);
+      var xA = M, xB = M + (wA ? wA + g : 0);
+      var y0 = M + (bannerTop ? a.h + g : 0), y1 = H - M - (bannerTop ? 0 : a.h + g);
+      p.alerts = [M, bannerTop ? M : H - M - a.h];
+      if (on.goal) p.goal = [xA, y0];
+      if (on.qr) p.qr = [xA, y1 - z.qr.h];
+      if (on.tickers) p.tickers = [xB, y0];
+      if (on.poll) p.poll = [xB, y1 - z.poll.h];
+      if (name === 'right') Object.keys(p).forEach(function (k) { p[k][0] = W - p[k][0] - z[k].w; });
+    } else if (name === 'bottom') {
+      // One row along the bottom: QR, tickers, poll, then the goal with the banner over it
+      // (or the banner at the top of the screen).
+      var x = M, yB = H - M;
+      ['qr', 'tickers', 'poll'].forEach(function (k) { if (on[k]) { p[k] = [x, yB - z[k].h]; x += z[k].w + g; } });
+      if (on.goal) p.goal = [x, yB - z.goal.h];
+      p.alerts = bannerTop ? [(W - a.w) / 2, 40] : [x, yB - (on.goal ? z.goal.h + g : 0) - a.h];
+    } else if (name === 'v-compact') {
+      var Bc = boundsFor(name), yc = Bc.y0;
+      p.strip = [Bc.x0, yc]; yc += z.strip.h + COMPACT_GAP;
+      if (on.poll) { p.poll = [Bc.x0, yc]; yc += z.poll.h + COMPACT_GAP; }
+      p.alerts = [Bc.x0, yc];
+    } else if (name === 'v-classic') {
+      // The vertical look from before layouts existed.
+      if (on.goal) p.goal = [(W - z.goal.w) / 2, 56];
+      var ty = 250;
+      if (bannerTop) { p.alerts = [(W - a.w) / 2, on.goal ? 56 + z.goal.h + g : 56]; ty = Math.max(ty, p.alerts[1] + a.h + g); }
+      if (on.tickers) p.tickers = [W - 40 - z.tickers.w, ty];
+      if (on.poll) p.poll = [W - 40 - z.poll.w, H - 56 - z.poll.h];
+      if (on.qr) p.qr = [40, H - 56 - z.qr.h];
+      if (!bannerTop) p.alerts = [40 + (on.qr ? z.qr.w : 400) + 30, Math.min(H - 420 - a.h, on.poll ? p.poll[1] - g - a.h : H)];
+    } else if (name === 'v-upper' || name === 'v-middle') {
+      // One block inside the TikTok margins: banner (top), goal, then QR beside tickers over
+      // poll, banner (bottom). "upper" starts at the top margin; "middle" is centered on the
+      // middle of the screen, as far as the bottom margin allows.
+      var B = boundsFor(name), sw = B.x1 - B.x0;
+      var colB = (on.tickers ? z.tickers.h : 0) + (on.tickers && on.poll ? g : 0) + (on.poll ? z.poll.h : 0);
+      var cols = Math.max(on.qr ? z.qr.h : 0, colB);
+      var tall = a.h + (on.goal ? g + z.goal.h : 0) + (cols ? g + cols : 0);
+      var y = name === 'v-upper' ? B.y0 : Math.max(B.y0, Math.min(H / 2 - tall / 2, B.y1 - tall));
+      if (bannerTop) { p.alerts = [B.x0 + (sw - a.w) / 2, y]; y += a.h + g; }
+      if (on.goal) { p.goal = [B.x0 + (sw - z.goal.w) / 2, y]; y += z.goal.h + g; }
+      var xB2 = B.x0 + (on.qr ? z.qr.w + g : 0), yy = y;
+      if (on.qr) p.qr = [B.x0, y];
+      if (on.tickers) { p.tickers = [xB2, yy]; yy += z.tickers.h + g; }
+      if (on.poll) p.poll = [xB2, yy];
+      if (cols) y += cols + g;
+      if (!bannerTop) p.alerts = [B.x0 + (sw - a.w) / 2, y];
+    } else {
+      // classic: exactly the places the overlay always had.
+      if (on.goal) p.goal = [(W - z.goal.w) / 2, 40];
+      if (on.tickers) p.tickers = [W - M - z.tickers.w, M];
+      if (on.poll) p.poll = [W - M - z.poll.w, H - M - z.poll.h];
+      if (on.qr) p.qr = [M, H - M - z.qr.h];
+      p.alerts = bannerTop ? [(W - a.w) / 2, on.goal ? 40 + z.goal.h + g : 40] : [(W - a.w) / 2, H - 56 - a.h];
+    }
+    return p;
+  }
+  var apart = function (a, b, gap) { return a.x + a.w + gap <= b.x + 0.01 || b.x + b.w + gap <= a.x + 0.01 || a.y + a.h + gap <= b.y + 0.01 || b.y + b.h + gap <= a.y + 0.01; };
+  var inside = function (r, B) { return r.x >= B.x0 - 0.01 && r.y >= B.y0 - 0.01 && r.x + r.w <= B.x1 + 0.01 && r.y + r.h <= B.y1 + 0.01; };
+  // The wheel: as near the middle as it can be without touching the QR card, the strip with
+  // the viewer code or the banner's place, ever. First a place that covers no piece at all is looked for; if there is none, it
+  // may cover the goal, the tickers and the poll (while it spins), at the size that still fits.
+  function placeWheel(rects, B, want, name) {
+    // "The middle": the middle of the area; in classic, where the wheel always was.
+    // In compact: the middle of the screen, as far as the TikTok margins allow.
+    var cx = (B.x0 + B.x1) / 2, cy = name === 'classic' ? 549 : name === 'v-compact' ? H / 2 : (B.y0 + B.y1) / 2, STEP = 6;
+    function search(blocks, from, to, reach) {
+      for (var s = from; s >= to - 0.0001; s -= 0.01) {
+        var w = WHEEL_BOX.w * s, h = WHEEL_BOX.h * s, best = null;
+        if (w > B.x1 - B.x0 || h > B.y1 - B.y0) continue;
+        // the grid of places to try passes through the middle itself
+        var xs = cx - w / 2 - Math.floor((cx - w / 2 - B.x0) / STEP) * STEP, ys = cy - h / 2 - Math.floor((cy - h / 2 - B.y0) / STEP) * STEP;
+        for (var y = ys; y <= B.y1 - h + 0.01; y += STEP) {
+          for (var x = xs; x <= B.x1 - w + 0.01; x += STEP) {
+            var dx = x + w / 2 - cx, dy = y + h / 2 - cy, d = dx * dx + dy * dy;
+            if (best && d >= best.d) continue;
+            if (reach && (Math.abs(dx) > reach * (B.x1 - B.x0) || Math.abs(dy) > reach * (B.y1 - B.y0))) continue;
+            var r = { x: x, y: y, w: w, h: h }, ok = true;
+            for (var i = 0; i < blocks.length && ok; i++) ok = apart(r, blocks[i], 4);
+            if (ok) best = { x: x, y: y, w: w, h: h, s: s, d: d };
+          }
+        }
+        if (best) return best;
+      }
+      return null;
+    }
+    var all = Object.keys(rects).map(function (k) { return rects[k]; });
+    var must = ['qr', 'strip', 'alerts'].filter(function (k) { return rects[k]; }).map(function (k) { return rects[k]; });
+    return search(all, want, want * 0.8, 0.3) || search(must, want, 0.2, 0) || { x: cx - WHEEL_BOX.w * 0.1, y: cy - WHEEL_BOX.h * 0.1, w: WHEEL_BOX.w * 0.2, h: WHEEL_BOX.h * 0.2, s: 0.2 };
+  }
+  var laid = null; // what the last layout decided: { name, k, rects, wheel }
+  function layoutNow() {
+    if (!ENGINE || !state) return;
+    layoutDue = false;
+    var choice = layoutOf(state.layout);
+    var name = VERTICAL ? 'v-' + choice.vertical : choice.landscape;
+    var bannerTop = choice.banner === 'top', size = SIZE_SCALE[choice.size];
+    var compact = name === 'v-compact', small = compact ? COMPACT_SMALL : {};
+    var widths = widthsFor(name, bannerTop, size), B = boundsFor(name);
+    stage.dataset.layout = name; // before measuring: the style sheet shows and hides pieces by it
+    $('slot-strip').classList.toggle('on', compact);
+    var pieces = ['goal', 'tickers', 'poll', 'qr', 'strip', 'alerts'], on = {}, nat = {};
+    pieces.forEach(function (k) {
+      var node = $('slot-' + k), w = widths[k] || 0, narrow = Array.isArray(w);
+      if (narrow) w = w[0];
+      node.classList.toggle('narrow', narrow);
+      node.style.width = w + 'px';
+      on[k] = k === 'alerts' ? wants('alerts') : k === 'strip' ? compact : node.classList.contains('on') && !(compact && k !== 'poll');
+      nat[k] = { w: w, h: k === 'alerts' ? (narrow ? 142 : 132) : (on[k] ? node.offsetHeight : 0) };
+    });
+    // Nothing that decides a place has changed (a payment only changed totals): nothing to do.
+    var key = JSON.stringify([name, choice.size, bannerTop, on, nat]);
+    if (laid && laid.key === key) return;
+    var rects = null, used = 1;
+    // Shrink everything by the same factor, a little at a time, until the layout is clean.
+    for (var k = 1; k >= 0.2; k -= 0.01) {
+      var z = {}, sc = {};
+      pieces.forEach(function (key) { sc[key] = key === 'qr' ? Math.max(1, size * k) : size * k * (small[key] || 1); z[key] = { w: nat[key].w * sc[key], h: nat[key].h * sc[key] }; });
+      var at = place(name, bannerTop, z, on), r = {}, clean = true;
+      Object.keys(at).forEach(function (key) { if (on[key]) r[key] = { x: at[key][0], y: at[key][1], w: z[key].w, h: z[key].h, s: sc[key] }; });
+      var keys = Object.keys(r);
+      if (r.strip && r.strip.h > STRIP_MAX * H) clean = false;
+      for (var i = 0; i < keys.length && clean; i++) {
+        clean = inside(r[keys[i]], B);
+        for (var j = i + 1; j < keys.length && clean; j++) clean = apart(r[keys[i]], r[keys[j]], CLEAR);
+      }
+      rects = r; used = k;
+      if (clean) break;
+    }
+    Object.keys(rects).forEach(function (key) {
+      var q = rects[key];
+      $('slot-' + key).style.transform = 'translate(' + q.x.toFixed(2) + 'px,' + q.y.toFixed(2) + 'px) scale(' + q.s.toFixed(4) + ')';
+    });
+    var wheel = laid && spinBusy ? laid.wheel : placeWheel(rects, B, size * used, name); // a wheel on screen stays where it is
+    $('slot-wheel').style.transform = 'translate(' + wheel.x.toFixed(2) + 'px,' + wheel.y.toFixed(2) + 'px) scale(' + wheel.s.toFixed(4) + ')';
+    var first = !laid;
+    if (!first) glideUntil = Date.now() + 700;
+    laid = { key: key, name: name, size: choice.size, banner: choice.banner, k: Math.round(used * 100) / 100, rects: rects, wheel: wheel, bounds: B };
+    window.tsexOverlayLayout = laid; // read by the layout tests; nothing private is in it
+    if (first) setTimeout(function () { document.body.classList.add('moving'); }, 80); // later changes glide; the first one does not
+  }
+  // Texts are measured, so the layout is done again once the fonts are in.
+  if (ENGINE) {
+    fontsReady.then(function () { layoutDue = true; settle(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(function () { layoutDue = true; settle(); }, 50); }, function () {});
+    // A font weight that arrives later (first needed by a piece switched on later) changes sizes a little.
+    try { document.fonts.addEventListener('loadingdone', function () { setTimeout(function () { layoutDue = true; settle(); }, 50); }); } catch (e) { /* an old browser: the two above still run */ }
   }
 
   function drawQr() {
@@ -466,6 +792,9 @@ html.preview #stage{display:none;}
     var code = /^[A-Z0-9]{6}$/.test(String(state.code || '')) ? String(state.code) : '';
     $('qrCode').textContent = code ? code.slice(0, 3) + ' ' + code.slice(3) : '';
     $('qrCodeRow').classList.toggle('on', !!code);
+    $('stripName').textContent = text(state.name, 40);
+    $('stripCode').textContent = $('qrCode').textContent;
+    $('strip').classList.toggle('has-code', !!code);
     if (!payload || !window.QRCode) { slot('qr', false); return; }
     if (payload !== lastQr) {
       lastQr = payload;
@@ -480,20 +809,26 @@ html.preview #stage{display:none;}
 
   function drawGoal() {
     var g = state.goal;
+    $('strip').classList.toggle('has-goal', !!(g && g.enabled && num(g.target) > 0));
     if (!g || !g.enabled || !(num(g.target) > 0)) { slot('goal', false); return; }
     var current = Math.max(0, num(g.current)), target = num(g.target);
     var reached = !!g.reached || current >= target;
     $('goal').classList.toggle('reached', reached);
+    $('strip').classList.toggle('reached', reached);
     $('goalTag').textContent = reached ? 'Goal reached' : 'Goal';
     $('goalTitle').textContent = reached && g.celebration ? text(g.celebration, 80) : text(g.title, 60);
     var amount = $('goalAmount');
     amount.textContent = usd(current) + ' ';
     amount.appendChild(el('span', null, '/ ' + usd(target)));
+    $('stripGoalTitle').textContent = $('goalTitle').textContent;
+    var stripAmount = $('stripGoalAmount');
+    stripAmount.textContent = usd(current) + ' ';
+    stripAmount.appendChild(el('span', null, '/ ' + usd(target)));
     slot('goal', true);
     // Width is set after the slot is shown, so the bar animates from where it was.
     var width = Math.min(100, (current / target) * 100) + '%';
     requestAnimationFrame(function () { $('goalFill').style.width = width; });
-    setTimeout(function () { $('goalFill').style.width = width; }, 60);
+    setTimeout(function () { $('goalFill').style.width = width; $('stripGoalFill').style.width = width; }, 60);
   }
 
   function drawTickers() {
@@ -526,7 +861,26 @@ html.preview #stage{display:none;}
       list.appendChild(node); // keeps the streamer's order
     });
     slot('tickers', shown.length > 0);
+    stripTickers = shown;
+    $('strip').classList.toggle('has-ticker', shown.length > 0);
+    if (stripAt >= shown.length) stripAt = 0;
+    stripTickerShow();
   }
+  // The strip of the "compact" layout shows one ticker at a time and changes it every 6 seconds.
+  // Only the words change: the line keeps its height, so nothing moves.
+  var stripTickers = [], stripAt = 0;
+  function stripTickerShow() {
+    var t = stripTickers[stripAt], line = $('stripTicker');
+    if (!t) return;
+    line.children[0].textContent = usd(t.price);
+    line.children[1].textContent = t.label;
+  }
+  setInterval(function () {
+    if (stripTickers.length < 2 || stage.dataset.layout !== 'v-compact') return;
+    var line = $('stripTicker');
+    line.classList.add('swap');
+    setTimeout(function () { stripAt = (stripAt + 1) % (stripTickers.length || 1); stripTickerShow(); line.classList.remove('swap'); }, 360);
+  }, TICKER_EVERY);
 
   function drawPoll() {
     var p = state.poll;
@@ -594,8 +948,12 @@ html.preview #stage{display:none;}
     }, left);
   }
   function nextAlert() {
+    // Between two banners nothing is on screen for a moment: a held change is applied then
+    // (unless a wheel is spinning), so a busy stream does not keep it waiting for ever.
+    if (alertQueue.length && held && !spinBusy) { alertBusy = false; settle(); }
+    if (alertQueue.length && glideUntil > Date.now()) { alertBusy = true; setTimeout(nextAlert, glideUntil - Date.now() + 20); return; }
     var e = alertQueue.shift();
-    if (!e) { alertBusy = false; slot('alerts', false); return; }
+    if (!e) { alertBusy = false; slot('alerts', false); settle(); return; }
     alertBusy = true;
     var host = $('slot-alerts');
     slot('alerts', true);
@@ -747,8 +1105,10 @@ html.preview #stage{display:none;}
     if (!spinBusy) nextSpin();
   }
   function nextSpin() {
+    if (spinQueue.length && held && !alertBusy) { spinBusy = false; settle(); }
+    if (spinQueue.length && glideUntil > Date.now()) { spinBusy = true; setTimeout(nextSpin, glideUntil - Date.now() + 20); return; }
     var e = spinQueue.shift();
-    if (!e) { spinBusy = false; return; }
+    if (!e) { spinBusy = false; settle(); return; }
     spinBusy = true;
     runSpin(e).then(nextSpin, nextSpin);
   }
@@ -826,6 +1186,8 @@ html.preview #stage{display:none;}
     canvas.width = W; canvas.height = H;
     var box = $('slot-goal'), cx = box.offsetLeft + box.offsetWidth / 2, cy = box.offsetTop + box.offsetHeight / 2;
     if (SINGLE) { cx = W / 2; cy = H / 2; }
+    var from = ENGINE && laid ? (laid.rects.goal || laid.rects.strip) : null;
+    if (from) { cx = from.x + from.w / 2; cy = from.y + from.h / 2; }
     var css = getComputedStyle(stage);
     var colors = ['--c1', '--c2', '--c3', '--c4', '--c5'].map(function (v) { return css.getPropertyValue(v).trim() || '#ffffff'; });
     var bits = [];
@@ -886,6 +1248,8 @@ html.preview #stage{display:none;}
       d = {
         name: 'Maya Plays Live',
         theme: 'tsex',
+        // demo only: &pos=left (or any landscape or vertical name), &size=large, &banner=top
+        layout: layoutOf({ landscape: q.get('pos'), vertical: q.get('pos'), size: q.get('size'), banner: q.get('banner') }),
         code: 'KTM4X7',
         qr: { deviceId: 'TSE-STREAM-DEMO', deviceName: 'Maya Plays Live', deviceType: 'Streamer', chains: [{ chain: 'solana', wallet: WALLET }] },
         options: [

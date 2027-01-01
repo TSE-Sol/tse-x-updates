@@ -479,6 +479,26 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
 .sk-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;}
 .sk-theme{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:8px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;text-align:center;}
 .sk-theme[aria-pressed="true"]{border-color:var(--blue-bright);box-shadow:0 0 0 2px var(--blue-bright);}
+.sk-layouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-bottom:6px;}
+.sk-layouts.sk-tall{grid-template-columns:repeat(auto-fill,minmax(84px,112px));}
+.sk-layout{display:flex;flex-direction:column;gap:6px;align-items:center;padding:8px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;text-align:center;}
+.sk-layout[aria-pressed="true"],.sk-seg-btn[aria-pressed="true"]{border-color:var(--blue-bright);box-shadow:0 0 0 2px var(--blue-bright);}
+.sk-layout:focus-visible,.sk-seg-btn:focus-visible{outline:2px solid var(--blue-bright);outline-offset:2px;}
+.sk-layout svg{display:block;width:100%;height:auto;border-radius:4px;background:#14161c;border:1px solid rgba(128,128,128,.35);}
+.sk-layouts.sk-tall .sk-layout svg{width:62%;}
+.sk-layout small{display:block;font-size:10px;font-weight:500;color:var(--text-muted);}
+.sk-sub{font-size:12px;font-weight:600;color:var(--text-dim);margin:12px 0 6px;}
+.sk-segs{display:flex;flex-wrap:wrap;gap:8px;}
+.sk-seg-btn{padding:8px 14px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;}
+.sk-stick .sk-preview.sk-vert{aspect-ratio:9/16;max-width:min(100%,calc(46vh * 9 / 16));}
+.sk-orient{display:inline-flex;gap:0;margin-left:auto;}
+.sk-orient .sk-seg-btn{padding:7px 10px;border-radius:0;}
+.sk-orient .sk-seg-btn:first-child{border-radius:8px 0 0 8px;}
+.sk-orient .sk-seg-btn:last-child{border-radius:0 8px 8px 0;border-left:0;}
+.sk-orient .sk-seg-btn[aria-pressed="true"]{box-shadow:none;background:var(--blue-bright);color:#fff;}
+.sk-pieces{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;}
+.sk-pieces label{margin:0;font-size:12px;font-weight:600;color:var(--text-dim);white-space:nowrap;}
+.sk-pieces input{min-width:0;}
 .sk-swatch{display:flex;height:26px;border-radius:5px;overflow:hidden;border:1px solid rgba(128,128,128,.35);}
 .sk-swatch span{flex:1;}
 .sk-item{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;}
@@ -493,6 +513,10 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
   #sk-collapse{display:inline-flex;}
   .sk-stick{padding:8px 0;margin:-8px 0 10px;}
   .sk-stick .sk-preview{max-width:min(100%,calc(22vh * 16 / 9));margin-bottom:8px;}
+  .sk-stick .sk-preview.sk-vert{max-width:min(100%,calc(30vh * 9 / 16));}
+  .sk-pieces{grid-template-columns:1fr auto;}
+  .sk-pieces label{grid-column:1 / -1;margin-top:4px;}
+  .sk-stick.sk-collapsed .sk-orient{display:none;}
   .sk-line.sk-ticker>*,.sk-line.sk-seg>input,.sk-line.sk-ans>input{flex:1 1 100%;}
   .sk-code{font-size:22px;}
 }
@@ -665,7 +689,7 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.5.2</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.5.3</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -930,8 +954,14 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
             <div class="card-sub">Add this one link as a browser source in OBS or TikTok LIVE Studio (1920 × 1080). It never changes: the look and text you save here apply by themselves.</div>
             <div class="fg"><label for="sk-link">Overlay link</label>
               <div class="sk-line"><input type="text" id="sk-link" readonly><button class="app-btn app-btn-outline sk-mini" data-action="skCopy" data-arg="sk-link">Copy</button><a class="app-btn app-btn-outline sk-mini" id="sk-open" target="_blank" rel="noopener" style="text-decoration:none;">Open</a></div>
-              <div class="fhint">For a vertical stream (1080 × 1920) add <code>&amp;layout=vertical</code> to the end. For one piece per source add <code>&amp;show=qr</code>, <code>wheel</code>, <code>goal</code>, <code>poll</code>, <code>alerts</code> or <code>tickers</code>.</div>
+              <div class="fhint">For a vertical stream (1080 × 1920) add <code>&amp;layout=vertical</code> to the end. Where the pieces sit is chosen under Look and Text, Layout.</div>
             </div>
+            <details class="fg" id="sk-pieces-box">
+              <summary style="cursor:pointer;font-size:13px;font-weight:600;">Place each piece yourself (OBS)</summary>
+              <div class="fhint" style="margin:8px 0 10px;">Add each link below as its own browser source, move and size it as you like, and remove the full overlay link above, so nothing shows twice.</div>
+              <div class="sk-pieces" id="sk-pieces"></div>
+              <div class="fhint" style="margin:10px 0 0;">These links ignore the Layout setting: each shows one piece in the middle of its own source. Suggested source sizes are shown next to each name.</div>
+            </details>
             <div class="fg"><label>Viewer code</label>
               <div class="sk-row"><span class="sk-code" id="sk-code">— — —</span><button class="app-btn app-btn-outline sk-mini" data-action="skCopyCode">Copy</button></div>
               <div class="fhint">Shown under the QR on your overlay. Someone watching on their phone cannot scan a QR on that same phone, so they will type this code in the TSE-X app instead (coming with the next app update).</div>
@@ -965,6 +995,10 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
                 <button type="button" class="app-btn app-btn-outline sk-mini sk-sample" data-action="skSampleSpin">Spin the sample wheel</button>
                 <button type="button" class="app-btn app-btn-outline sk-mini" id="sk-popout" data-action="skPopOut">Pop out preview</button>
                 <button type="button" class="app-btn app-btn-outline sk-mini" id="sk-collapse" data-action="skCollapse" aria-expanded="true" aria-controls="sk-frame">Hide preview</button>
+                <span class="sk-orient" role="group" aria-label="Preview shape (changes only the preview)">
+                  <button type="button" class="sk-seg-btn" data-action="skOrient" data-orient="landscape" aria-pressed="true" title="Preview the 1920 × 1080 overlay. Changes only the preview.">Landscape</button>
+                  <button type="button" class="sk-seg-btn" data-action="skOrient" data-orient="vertical" aria-pressed="false" title="Preview the 1080 × 1920 overlay. Changes only the preview.">Vertical</button>
+                </span>
               </div>
               <div class="alert" id="sk-pop-alert" role="status"></div>
             </div>
@@ -972,6 +1006,19 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
 
             <div class="section-label">Color scheme</div>
             <div class="sk-themes" id="sk-themes" role="group" aria-label="Color scheme"></div>
+
+            <div class="section-label" style="margin-top:18px;">Layout</div>
+            <div class="fhint" style="margin:0 0 4px;">Where the pieces sit on your stream. Pieces never overlap: if a mix does not fit, they all get a little smaller together. The QR code never gets smaller than it is today.</div>
+            <div class="sk-sub" id="sk-lay-landscape-label">Landscape stream (1920 × 1080)</div>
+            <div class="sk-layouts" id="sk-lay-landscape" role="group" aria-labelledby="sk-lay-landscape-label"></div>
+            <div class="sk-sub" id="sk-lay-vertical-label">Vertical stream (1080 × 1920, the link with <code>&amp;layout=vertical</code>)</div>
+            <div class="sk-layouts sk-tall" id="sk-lay-vertical" role="group" aria-labelledby="sk-lay-vertical-label"></div>
+            <div class="fhint" style="margin:0 0 4px;">Upper, Middle and Compact keep clear of the bottom and right side, where TikTok shows chat, captions and buttons (shaded in the pictures; the margins are estimates). Classic is the vertical look from before and can sit under them.</div>
+            <div class="fhint" id="sk-lay-compact-note" style="margin:0 0 4px;"><strong>Compact shows no QR code.</strong> It is for viewers watching on their phone, who cannot scan their own screen: a slim strip shows your stream name, the viewer code to type in the TSE-X app, one ticker at a time and a thin goal bar. A poll shows as a small card under it, payment banners are smaller and always come just under the strip or poll, and the rest of the screen stays free for you.</div>
+            <div class="form-row">
+              <div><div class="sk-sub" id="sk-lay-size-label">Size</div><div class="sk-segs" id="sk-lay-size" role="group" aria-labelledby="sk-lay-size-label"></div></div>
+              <div><div class="sk-sub" id="sk-lay-banner-label">Payment banner</div><div class="sk-segs" id="sk-lay-banner" role="group" aria-labelledby="sk-lay-banner-label"></div></div>
+            </div>
 
             <div class="section-label" style="margin-top:18px;">Stream name</div>
             <div class="fg"><input type="text" id="sk-name" maxlength="40" placeholder="e.g. Maya Plays Live" aria-label="Stream name"><div class="fhint">Shown above the QR.</div></div>
@@ -1970,6 +2017,38 @@ const SK_THEMES = [
   ['sunset', 'Sunset', ['#fff8f1', '#f97316', '#f59e0b']], ['candy', 'Candy', ['#fff5fa', '#ec4899', '#8b5cf6']],
   ['royal', 'Royal', ['#1f1147', '#e9b949', '#f6efff']], ['mono', 'Mono', ['#ffffff', '#111111', '#555555']],
 ];
+// Layout choices, in the order shown; the backend accepts only these. SK_LAYOUT_DEFAULT is what a
+// Streamer with nothing saved gets (for a vertical stream that is Upper, not the look from before).
+const SK_LAYOUTS = {
+  landscape: [['classic', 'Classic'], ['left', 'Left'], ['right', 'Right'], ['bottom', 'Bottom bar']],
+  vertical: [['upper', 'Upper'], ['middle', 'Middle'], ['compact', 'Compact'], ['classic', 'Classic']],
+  size: [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']],
+  banner: [['top', 'Top'], ['bottom', 'Bottom']],
+};
+const SK_LAYOUT_DEFAULT = { landscape: 'classic', vertical: 'upper', size: 'medium', banner: 'bottom' };
+// The small line under a choice's name.
+const SK_LAYOUT_NOTE = { landscape: { classic: "today's look" }, vertical: { upper: 'default', compact: 'Best for TikTok · no QR code', classic: 'as before' } };
+const skLayoutOf = (v) => Object.fromEntries(Object.keys(SK_LAYOUT_DEFAULT).map((k) => [k, v && SK_LAYOUTS[k].some(([id]) => id === v[k]) ? v[k] : SK_LAYOUT_DEFAULT[k]]));
+// The small pictures: [piece, x, y, width, height] on a 96 x 54 (landscape) or 54 x 96 (vertical)
+// drawing. b = the payment banner with the banner at the bottom, t = with it at the top.
+const SK_THUMBS = {
+  landscape: {
+    classic: { b: [['goal', 28, 2, 40, 6], ['tickers', 74, 2, 20, 14], ['poll', 72, 34, 22, 18], ['qr', 2, 20, 20, 32], ['banner', 29, 45, 38, 6]], t: [['goal', 28, 2, 40, 6], ['tickers', 74, 2, 20, 14], ['poll', 72, 34, 22, 18], ['qr', 2, 20, 20, 32], ['banner', 29, 10, 38, 6]] },
+    left: { b: [['goal', 2, 2, 20, 8], ['qr', 2, 12, 20, 32], ['tickers', 24, 2, 21, 14], ['poll', 24, 26, 21, 18], ['banner', 2, 46, 38, 6]], t: [['banner', 2, 2, 38, 6], ['goal', 2, 10, 20, 8], ['qr', 2, 20, 20, 32], ['tickers', 24, 10, 21, 14], ['poll', 24, 34, 21, 18]] },
+    bottom: { b: [['qr', 2, 20, 20, 32], ['tickers', 24, 36, 20, 16], ['poll', 46, 34, 22, 18], ['goal', 70, 44, 24, 8], ['banner', 70, 35, 24, 7]], t: [['qr', 2, 20, 20, 32], ['tickers', 24, 36, 20, 16], ['poll', 46, 34, 22, 18], ['goal', 70, 44, 24, 8], ['banner', 29, 2, 38, 6]] },
+  },
+  vertical: {
+    classic: { b: [['goal', 3, 3, 48, 6], ['tickers', 32, 12, 20, 16], ['poll', 28, 76, 24, 17], ['qr', 2, 62, 20, 31], ['banner', 24, 68, 28, 6]], t: [['goal', 3, 3, 48, 6], ['banner', 13, 11, 28, 6], ['tickers', 32, 19, 20, 16], ['poll', 28, 76, 24, 17], ['qr', 2, 62, 20, 31]] },
+    upper: { b: [['goal', 2, 10, 44, 6], ['qr', 2, 18, 20, 31], ['tickers', 24, 18, 22, 14], ['poll', 24, 34, 22, 15], ['banner', 5, 51, 38, 6]], t: [['banner', 5, 10, 38, 6], ['goal', 2, 18, 44, 6], ['qr', 2, 26, 20, 31], ['tickers', 24, 26, 22, 14], ['poll', 24, 42, 22, 15]] },
+  },
+};
+SK_THUMBS.landscape.right = Object.fromEntries(['b', 't'].map((k) => [k, SK_THUMBS.landscape.left[k].map(([p, x, y, w, h]) => [p, 96 - x - w, y, w, h])]));
+// Compact: a slim strip (with the viewer code, drawn white) at the top, the poll and the banner small under it.
+SK_THUMBS.vertical.compact = Object.fromEntries(['b', 't'].map((k) => [k, [['goal', 2, 10, 44, 9], ['qr', 31, 11.5, 13.5, 6], ['poll', 2, 21, 17, 13], ['banner', 2, 36, 27, 5]]]));
+SK_THUMBS.vertical.middle = Object.fromEntries(['b', 't'].map((k) => [k, SK_THUMBS.vertical.upper[k].map(([p, x, y, w, h]) => [p, x, y + 7, w, h])]));
+const SK_THUMB_FILL = { qr: '#ffffff', goal: '#5b8cff', tickers: '#8fa3d6', poll: '#8fa3d6', banner: '#ffd24a' };
+// One link per piece, for a streamer who places the pieces in OBS. [show value, name, suggested source size]
+const SK_PIECES = [['qr', 'QR and code', '360 × 500'], ['goal', 'Goal', '900 × 200'], ['poll', 'Poll', '500 × 560'], ['wheel', 'Wheel', '620 × 770'], ['tickers', 'Tickers', '460 × 440'], ['alerts', 'Payment banners', '820 × 190']];
 const SK_KINDS = { action: 'Action (alert, or switch a plug)', spin: 'Spin the wheel', goal: 'Add to the goal', vote: 'Vote in the poll' };
 const SK_LIMITS = { options: 10, tickers: 3, minSegments: 2, maxSegments: 12, minAnswers: 2, maxAnswers: 4, plugSeconds: 300 };
 // unlocked: the owner signed in (within the last 5 minutes) when this tab opened Live Control. It
@@ -1977,6 +2056,7 @@ const SK_LIMITS = { options: 10, tickers: 3, minSegments: 2, maxSegments: 12, mi
 // expired: the server said the sign-in is older than it allows (12 hours) while Live Control was open.
 const sk = { id: null, data: null, draft: null, dirty: false, seq: 0, frameReady: false, retry: null, ticks: 0, busy: false, unlocked: false, expired: false, gate: 0,
   pop: null, popReady: false,                                   // the pop-out preview window, if one is open
+  vertical: false,                                              // the preview's shape; changes only the preview
   feed: null, feedId: null, feedUp: false, feedFirst: true, feedSeen: new Set() }; // real payments and test events, for the preview
 // Names this load of the page. A pop-out preview checks it every second: after a reload it no
 // longer matches, and the pop-out blanks and closes itself.
@@ -2038,7 +2118,7 @@ function skLock() {
   for (const id of ['sk-link', 'sk-sol', 'sk-base']) $(id).value = '';
   $('sk-open').removeAttribute('href');
   $('sk-code').textContent = '— — —';
-  for (const id of ['sk-switches', 'sk-tallies', 'sk-log', 'sk-options', 'sk-tickers', 'sk-segments', 'sk-answers']) $(id).replaceChildren();
+  for (const id of ['sk-switches', 'sk-tallies', 'sk-log', 'sk-options', 'sk-tickers', 'sk-segments', 'sk-answers', 'sk-pieces']) $(id).replaceChildren();
   try { if (sk.frameReady) $('sk-frame').contentWindow.postMessage({ type: 'tsex-overlay-preview', state: { options: [], tickers: [], wheel: {}, goal: {}, poll: {} } }, location.origin); } catch { /* the frame is not there */ }
 }
 // How long ago the owner really signed in (not when the token was last renewed), in seconds.
@@ -2076,7 +2156,7 @@ function skExpired(retry) {
 }
 function skShow() {
   skDrawPicker();
-  if (!$('sk-frame').getAttribute('src')) $('sk-frame').setAttribute('src', skOverlayUrl('preview=1&bg=solid'));
+  if (!$('sk-frame').getAttribute('src')) $('sk-frame').setAttribute('src', skPreviewUrl());
   if (sk.id) skLoad();
   else if (!state.devicesLive) refreshDevices();
 }
@@ -2112,6 +2192,12 @@ function skTake(data, { keepDraft = false } = {}) {
   $('sk-body').style.display = 'block';
   $('sk-link').value = skOverlayUrl('device=' + enc(data.deviceId));
   $('sk-open').href = $('sk-link').value;
+  $('sk-pieces').replaceChildren(...SK_PIECES.flatMap(([show, name, size]) => {
+    const label = skEl('label', '', `${name} (${size})`), input = skEl('input');
+    input.type = 'text'; input.readOnly = true; input.id = 'sk-piece-' + show; label.htmlFor = input.id;
+    input.value = skOverlayUrl('device=' + enc(data.deviceId) + '&show=' + show);
+    return [label, input, skButton('Copy', 'skCopy', { arg: input.id })];
+  }));
   $('sk-code').textContent = skPrettyCode(data.code) || '— — —';
   skDrawLive();
   const wallets = () => { $('sk-sol').value = (data.wallets && data.wallets.solana) || ''; $('sk-base').value = (data.wallets && data.wallets.base) || ''; };
@@ -2246,6 +2332,7 @@ function skDrawEditor() {
     b.append(sw, document.createTextNode(name));
     return b;
   }));
+  skDrawLayout();
   $('sk-name').value = s.name || '';
   $('sk-wheel-title').value = (s.wheel && s.wheel.title) || '';
   $('sk-goal-title').value = (s.goal && s.goal.title) || '';
@@ -2255,6 +2342,59 @@ function skDrawEditor() {
   skDrawOptions(); skDrawTickers(); skDrawSegments(); skDrawAnswers(); skDrawDirty();
   sk.formDrawn = true;
 }
+// The layout pickers: a small picture of each layout, then size and banner position.
+function skThumb(kind, id, banner) {
+  const NS = 'http://www.w3.org/2000/svg', tall = kind === 'vertical', W = tall ? 54 : 96, H = tall ? 96 : 54;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('aria-hidden', 'true');
+  const box = (x, y, w, h, fill, extra = {}) => { const r = document.createElementNS(NS, 'rect'); Object.entries({ x, y, width: w, height: h, rx: 1.2, fill, ...extra }).forEach(([k, v]) => r.setAttribute(k, v)); svg.append(r); };
+  if (tall) { box(46.5, 0, 7.5, 96, '#ffffff', { opacity: 0.16, rx: 0 }); box(0, 64, 46.5, 32, '#ffffff', { opacity: 0.16, rx: 0 }); box(0, 0, 46.5, 9, '#ffffff', { opacity: 0.16, rx: 0 }); } // where TikTok draws (estimates)
+  (SK_THUMBS[kind][id][banner === 'top' ? 't' : 'b']).forEach(([piece, x, y, w, h]) => box(x, y, w, h, SK_THUMB_FILL[piece]));
+  return svg;
+}
+function skDrawLayout() {
+  const s = sk.draft;
+  if (!s) return;
+  s.layout = skLayoutOf(s.layout);
+  for (const kind of ['landscape', 'vertical']) {
+    $('sk-lay-' + kind).replaceChildren(...SK_LAYOUTS[kind].map(([id, name]) => {
+      const b = skEl('button', 'sk-layout');
+      b.type = 'button'; b.dataset.action = 'skLayout'; b.dataset.key = kind; b.dataset.value = id; b.setAttribute('aria-pressed', String(s.layout[kind] === id));
+      const text = skEl('span', '', name);
+      if (SK_LAYOUT_NOTE[kind][id]) text.append(skEl('small', '', SK_LAYOUT_NOTE[kind][id]));
+      b.append(skThumb(kind, id, s.layout.banner), text);
+      return b;
+    }));
+  }
+  for (const kind of ['size', 'banner']) {
+    $('sk-lay-' + kind).replaceChildren(...SK_LAYOUTS[kind].map(([id, name]) => {
+      const b = skEl('button', 'sk-seg-btn', name);
+      b.type = 'button'; b.dataset.action = 'skLayout'; b.dataset.key = kind; b.dataset.value = id; b.setAttribute('aria-pressed', String(s.layout[kind] === id));
+      return b;
+    }));
+  }
+}
+function skLayout(target) {
+  if (!sk.draft) return;
+  skReadForm();
+  const key = target.dataset.key, value = target.dataset.value;
+  sk.draft.layout = { ...skLayoutOf(sk.draft.layout), [key]: value };
+  // Picking a vertical layout shows the vertical preview, a landscape one the landscape preview.
+  if ((key === 'vertical') !== sk.vertical && (key === 'vertical' || key === 'landscape')) skOrientSet(key === 'vertical');
+  skAfterEdit(() => { skDrawLayout(); const again = [...$$('#sk-editor [data-action="skLayout"]')].find((b) => b.dataset.key === key && b.dataset.value === value); if (again) again.focus({ preventScroll: true }); });
+}
+// The preview's shape. It changes only the preview (in the page and in the pop-out), nothing saved.
+function skOrientSet(vertical) {
+  sk.vertical = !!vertical;
+  $$('.sk-orient .sk-seg-btn').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.orient === 'vertical') === sk.vertical)));
+  document.querySelector('#sk-stick .sk-preview').classList.toggle('sk-vert', sk.vertical);
+  sk.frameReady = false;
+  $('sk-frame').setAttribute('src', skPreviewUrl());
+  if (sk.pop && !sk.pop.closed) { sk.popReady = false; try { sk.pop.location.replace(skPreviewUrl()); sk.pop.resizeTo(sk.vertical ? 440 : 980, sk.vertical ? 800 : 620); } catch { /* the window stays as it is */ } }
+  skStickLayout();
+}
+function skOrient(target) { skOrientSet(target.dataset.orient === 'vertical'); }
+const skPreviewUrl = () => skOverlayUrl('preview=1&bg=solid' + (sk.vertical ? '&layout=vertical' : ''));
 const skMoveButtons = (list, i, length) => {
   const up = skButton('↑', 'skMove', { list, i, by: '-1' }); up.setAttribute('aria-label', 'Move up'); up.disabled = i === 0;
   const down = skButton('↓', 'skMove', { list, i, by: '1' }); down.setAttribute('aria-label', 'Move down'); down.disabled = i === length - 1;
@@ -2503,7 +2643,7 @@ function skPreviewState() {
   const vote = s.options.find((o) => o.kind === 'vote');
   const target = Number(s.goal.target) || 0;
   return {
-    name: s.name, theme: s.theme, code: d.code, qr: d.state ? d.state.qr : null,
+    name: s.name, theme: s.theme, layout: skLayoutOf(s.layout), code: d.code, qr: d.state ? d.state.qr : null,
     options: s.options.map((o) => ({ id: o.id, kind: o.kind, label: o.label, priceUsd: Number(o.priceUsd) || 0, enabled: true })),
     tickers: s.tickers.map((t) => ({ optionId: t.optionId, text: t.text || '' })),
     wheel: { enabled: true, title: s.wheel.title, segments: s.wheel.segments.filter((x) => String(x).trim()) },
@@ -2585,7 +2725,7 @@ function skPopOut() {
   if (sk.pop && !sk.pop.closed) { try { sk.pop.focus(); } catch { /* it stays where it is */ } return; }
   sk.pop = null; sk.popReady = false;
   let opened = null;
-  try { opened = window.open(skOverlayUrl('preview=1&bg=solid'), 'tsexOverlayPreview', 'popup=yes,width=960,height=540,resizable=yes,scrollbars=no'); } catch { opened = null; }
+  try { opened = window.open(skPreviewUrl(), 'tsexOverlayPreview', sk.vertical ? 'popup=yes,width=405,height=720,resizable=yes,scrollbars=no' : 'popup=yes,width=960,height=540,resizable=yes,scrollbars=no'); } catch { opened = null; }
   if (!opened || opened.closed) {
     showAlert('sk-pop-alert', 'warn', 'Your browser blocked the pop-up window. Allow pop-ups for this site and press the button again. The preview on this page keeps working.');
     return;
@@ -6000,7 +6140,7 @@ Object.assign(ACTIONS, {
   skOpenRegistered: () => { if (state.reg) skOpen(state.reg.deviceId); },
   skCopy: (target, arg) => copyText($(arg).value, target),
   skCopyCode: (target) => copyText((sk.data && sk.data.code) || '', target),
-  skToggle, skTest, skResetGoal, skResetPoll, skLoadLog, skTheme, skAddOption, skAddSegment, skAddAnswer, skMove, skRemove, skDiscard, skSave, skSaveWallets,
+  skToggle, skTest, skResetGoal, skResetPoll, skLoadLog, skTheme, skLayout, skOrient, skAddOption, skAddSegment, skAddAnswer, skMove, skRemove, skDiscard, skSave, skSaveWallets,
   skSampleAlert, skSampleSpin, skPopOut, skCollapse, skCancelSignIn,
   skSignIn: () => { if (sk.unlocked) skExpired(null); else skEnter(); },
   skReauthPassword: () => skReauth('password'), skReauthGoogle: () => skReauth('google'), skReauthApple: () => skReauth('apple'),
