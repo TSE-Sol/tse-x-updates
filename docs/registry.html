@@ -430,18 +430,58 @@ body.light-mode .field-err{color:#b91c1c;}
 .setup-next li{margin-bottom:4px;}
 .setup-next :last-child{margin-bottom:0;}
 /* v1.3.6: replace a device secret (owner only; the new secret is shown once, in a dialog). */
-#rs-dialog,#dd-dialog{margin:auto;background:var(--card);color:var(--text);border:1px solid var(--border2);border-radius:12px;padding:24px;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;}
-#rs-dialog::backdrop,#dd-dialog::backdrop{background:rgba(0,0,0,.6);}
-#rs-dialog h2,#dd-dialog h2{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin-bottom:12px;outline:none;}
-#rs-dialog p,#dd-dialog p{font-size:14px;color:var(--text-dim);margin-bottom:12px;overflow-wrap:anywhere;}
-#rs-dialog strong,#dd-dialog strong{color:var(--text);}
+#rs-dialog,#dd-dialog,#sk-dialog{margin:auto;background:var(--card);color:var(--text);border:1px solid var(--border2);border-radius:12px;padding:24px;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;}
+#rs-dialog::backdrop,#dd-dialog::backdrop,#sk-dialog::backdrop{background:rgba(0,0,0,.6);}
+#rs-dialog h2,#dd-dialog h2,#sk-dialog h2{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin-bottom:12px;outline:none;}
+#rs-dialog p,#dd-dialog p,#sk-dialog p{font-size:14px;color:var(--text-dim);margin-bottom:12px;overflow-wrap:anywhere;}
+#rs-dialog strong,#dd-dialog strong,#sk-dialog strong{color:var(--text);}
 #rs-points{margin:0 0 16px;padding-left:20px;font-size:14px;color:var(--text-dim);}
 #rs-points li{margin-bottom:6px;}
 .rs-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px;}
 .rs-methods{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
 #rs-secret{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;letter-spacing:.04em;padding:12px 14px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text);overflow-wrap:anywhere;user-select:all;margin-bottom:12px;}
-#rs-dialog button:focus-visible,#dd-dialog button:focus-visible,#rs-secret:focus-visible,#rs-open-btn:focus-visible{outline:2px solid var(--blue-bright);outline-offset:2px;}
+#rs-dialog button:focus-visible,#dd-dialog button:focus-visible,#sk-dialog button:focus-visible,#rs-secret:focus-visible,#rs-open-btn:focus-visible{outline:2px solid var(--blue-bright);outline-offset:2px;}
 body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{color:#1e3a8a;}
+/* ===== Streamer (Live Control) ===== */
+.sk-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.sk-line{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.sk-line input,.sk-line select{flex:1;min-width:0;}
+.sk-mini{width:auto;margin:0;padding:8px 12px;font-size:12px;white-space:nowrap;}
+.sk-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:26px;font-weight:700;letter-spacing:.12em;color:var(--text);}
+.sk-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid var(--border2);color:var(--text-muted);margin-right:6px;}
+.sk-soon{opacity:.75;}
+.sk-switch-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--border);}
+.sk-switch-row:last-child{border-bottom:0;}
+.sk-grow{flex:1;min-width:160px;}
+.sk-name{font-size:14px;font-weight:600;color:var(--text);overflow-wrap:anywhere;}
+.sk-meta{font-size:12px;color:var(--text-muted);margin-top:2px;overflow-wrap:anywhere;}
+.sk-toggle{position:relative;flex:none;width:52px;height:30px;border-radius:999px;border:1px solid var(--border2);background:var(--bg3);cursor:pointer;padding:0;transition:background .15s;}
+.sk-toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .15s;}
+.sk-toggle[aria-checked="true"]{background:#16a34a;border-color:#16a34a;}
+.sk-toggle[aria-checked="true"]::after{transform:translateX(22px);}
+.sk-toggle:disabled{opacity:.5;cursor:default;}
+.sk-toggle:focus-visible,.sk-theme:focus-visible{outline:2px solid var(--blue-bright);outline-offset:2px;}
+.sk-log{font-size:12px;color:var(--text-dim);max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:8px 12px;}
+.sk-log>div{padding:5px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere;}
+.sk-log>div:last-child{border-bottom:0;}
+.sk-preview{position:relative;width:100%;aspect-ratio:16/9;border:1px solid var(--border2);border-radius:10px;overflow:hidden;background:#14161c;margin-bottom:10px;}
+.sk-preview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+.sk-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;}
+.sk-theme{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:8px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;text-align:center;}
+.sk-theme[aria-pressed="true"]{border-color:var(--blue-bright);box-shadow:0 0 0 2px var(--blue-bright);}
+.sk-swatch{display:flex;height:26px;border-radius:5px;overflow:hidden;border:1px solid rgba(128,128,128,.35);}
+.sk-swatch span{flex:1;}
+.sk-item{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;}
+.sk-item-grid{display:grid;grid-template-columns:2fr 2fr 1fr;gap:10px;}
+.sk-item-grid+.sk-item-grid{grid-template-columns:2fr 1fr;}
+#sk-body code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;}
+@media(max-width:768px){
+  .sk-item-grid,.sk-item-grid+.sk-item-grid{grid-template-columns:1fr;}
+  .sk-line.sk-ticker,.sk-line.sk-seg,.sk-line.sk-ans{flex-wrap:wrap;}
+  .sk-line.sk-ticker>*,.sk-line.sk-seg>input,.sk-line.sk-ans>input{flex:1 1 100%;}
+  .sk-code{font-size:22px;}
+}
+
 </style>
 </head>
 <body>
@@ -573,6 +613,10 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
         Register Device
       </div>
+      <div class="nav-item" data-panel="streamer">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><polygon points="10 8 15 10.5 10 13 10 8"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+        Streamer
+      </div>
       <div class="nav-item" data-panel="prices">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         Manage Prices
@@ -606,7 +650,7 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.4.0</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.5.0</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -743,17 +787,19 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
                 <option value="Power Outlet">Power Outlet</option>
                 <option value="Charging Pad">Charging Pad</option>
                 <option value="Smart Light" disabled>Smart Light (coming soon)</option>
-                <option value="IoT Device">Other IoT Device</option>
+                <option value="Streamer">Streamer (stream overlay, no hardware)</option>
+                <option value="IoT Device">Custom</option>
               </select>
             </div>
           </div>
-          <div class="form-row">
+          <div id="reg-streamer-note" style="display:none;background:var(--blue-glow);border:1px solid rgba(36,81,209,.3);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--blue-bright);">A Streamer has no hardware. You get one overlay link for OBS or TikTok LIVE Studio, a viewer code, and Live Control on this page. Prices are set per option in Live Control, not here.</div>
+          <div class="form-row" id="reg-model-row">
             <div class="fg"><label>Model</label><input type="text" id="reg-model" maxlength="60" placeholder="Optional, e.g. BL-100"></div>
             <div class="fg"><label>Firmware Version</label><input type="text" id="reg-firmware" maxlength="20" placeholder="Optional, e.g. 1.0.0"></div>
           </div>
 
           <div class="section-label">Payment Wallets</div>
-          <div style="background:var(--blue-glow);border:1px solid rgba(36,81,209,.3);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--blue-bright);">At least one wallet address is required. Payments from users will be sent directly to these wallets.</div>
+          <div id="reg-wallet-note" style="background:var(--blue-glow);border:1px solid rgba(36,81,209,.3);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--blue-bright);">At least one wallet address is required. Payments from users will be sent directly to these wallets.</div>
           <div class="fg"><label>Solana Wallet Address</label><input type="text" id="reg-solanaWallet" placeholder="For TSE token and USDC on Solana"><div class="fhint">Enables TSE token and Solana USDC payments</div></div>
           <div class="fg"><label>Base Wallet Address (0x...)</label><input type="text" id="reg-baseWallet" placeholder="0x... for USDC on Base"><div class="fhint">Enables USDC payments on the Base network</div></div>
 
@@ -825,6 +871,123 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
           <div style="display:flex;align-items:center;gap:10px;">
             <button class="app-btn app-btn-primary" data-action="saveRegPrices" id="reg-prices-btn">Save Pricing</button>
             <div class="alert" id="reg-prices-alert" style="margin:0;flex:1;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STREAMER: LIVE CONTROL -->
+      <div class="panel" id="panel-streamer">
+        <div class="card card-accent">
+          <div class="card-title">Streamer · Live Control</div>
+          <div class="card-sub">Run your stream overlay from here: switch options on and off while you are live, send test events, and change the look and the words. Changes reach your open overlay within a few seconds.</div>
+          <div class="alert" id="sk-alert" role="status"></div>
+          <div id="sk-none" style="display:none">
+            <div class="empty-state">
+              <div class="empty-icon">🎬</div>
+              <div class="empty-title">No Streamer Yet</div>
+              <div class="empty-sub">Register a device with the type "Streamer" to get your overlay link and viewer code.</div>
+            </div>
+            <button class="app-btn app-btn-primary" data-action="skGoRegister">Register a Streamer</button>
+          </div>
+          <div id="sk-pick" style="display:none">
+            <div class="fg" style="margin-bottom:0;"><label for="sk-device">Streamer</label>
+              <div class="sk-line" style="margin-bottom:0;"><select id="sk-device"></select><button class="app-btn app-btn-outline sk-mini" data-action="skReload" id="sk-reload-btn">Refresh</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sk-body" style="display:none">
+          <!-- overlay link and viewer code -->
+          <div class="card">
+            <div class="card-title">Your Overlay</div>
+            <div class="card-sub">Add this one link as a browser source in OBS or TikTok LIVE Studio (1920 × 1080). It never changes: the look and text you save here apply by themselves.</div>
+            <div class="fg"><label for="sk-link">Overlay link</label>
+              <div class="sk-line"><input type="text" id="sk-link" readonly><button class="app-btn app-btn-outline sk-mini" data-action="skCopy" data-arg="sk-link">Copy</button><a class="app-btn app-btn-outline sk-mini" id="sk-open" target="_blank" rel="noopener" style="text-decoration:none;">Open</a></div>
+              <div class="fhint">For a vertical stream (1080 × 1920) add <code>&amp;layout=vertical</code> to the end. For one piece per source add <code>&amp;show=qr</code>, <code>wheel</code>, <code>goal</code>, <code>poll</code>, <code>alerts</code> or <code>tickers</code>.</div>
+            </div>
+            <div class="fg"><label>Viewer code</label>
+              <div class="sk-row"><span class="sk-code" id="sk-code">— — —</span><button class="app-btn app-btn-outline sk-mini" data-action="skCopyCode">Copy</button></div>
+              <div class="fhint">Shown under the QR on your overlay. Someone watching on their phone cannot scan a QR on that same phone, so they will type this code in the TSE-X app instead (coming with the next app update).</div>
+            </div>
+            <div class="fg sk-soon" style="margin-bottom:0;"><label for="sk-share">Share link for chat or your bio <span class="sk-tag" style="margin-left:6px;">Coming soon</span></label>
+              <div class="sk-line"><input type="text" id="sk-share" disabled placeholder="Available with the next app update"><button class="app-btn app-btn-outline sk-mini" disabled>Copy</button></div>
+            </div>
+          </div>
+
+          <!-- live control -->
+          <div class="card">
+            <div class="card-title">Live Control</div>
+            <div class="card-sub">Switch an option off and it leaves the overlay and the viewer menu. A viewer who was already given a payment request can still pay it until it runs out.</div>
+            <div class="alert" id="sk-live-alert" role="status"></div>
+            <div id="sk-switches"></div>
+            <div class="section-label" style="margin-top:18px;">Goal and Poll</div>
+            <div id="sk-tallies"></div>
+            <div class="section-label" style="margin-top:18px;">Recent events</div>
+            <div class="sk-log" id="sk-log"></div>
+            <button class="app-btn app-btn-outline sk-mini" style="margin-top:10px;" data-action="skLoadLog">Refresh log</button>
+          </div>
+
+          <!-- look and text -->
+          <div class="card" id="sk-editor">
+            <div class="card-title">Look and Text</div>
+            <div class="card-sub">Everything your overlay says comes from here. The preview follows what you type; your real overlay changes when you press Save.</div>
+            <div class="sk-preview"><iframe id="sk-frame" title="Overlay preview" loading="lazy"></iframe></div>
+            <div class="sk-row" style="margin-bottom:6px;">
+              <button class="app-btn app-btn-outline sk-mini" data-action="skSampleAlert">Show a sample alert</button>
+              <button class="app-btn app-btn-outline sk-mini" data-action="skSampleSpin">Spin the sample wheel</button>
+            </div>
+            <div class="fhint" style="margin-bottom:16px;">The preview shows every piece switched on, with your real totals. Nothing in the preview is sent to your stream.</div>
+
+            <div class="section-label">Color scheme</div>
+            <div class="sk-themes" id="sk-themes" role="group" aria-label="Color scheme"></div>
+
+            <div class="section-label" style="margin-top:18px;">Stream name</div>
+            <div class="fg"><input type="text" id="sk-name" maxlength="40" placeholder="e.g. Maya Plays Live" aria-label="Stream name"><div class="fhint">Shown above the QR.</div></div>
+
+            <div class="section-label">Options viewers can pay for</div>
+            <div id="sk-options"></div>
+            <button class="app-btn app-btn-outline sk-mini" data-action="skAddOption" id="sk-add-option">+ Add option</button>
+            <div class="fhint" style="margin:8px 0 0;">A new option starts switched off. Changing a price or a linked plug asks you to sign in again.</div>
+
+            <div class="section-label" style="margin-top:18px;">Side tickers (up to 3)</div>
+            <div id="sk-tickers"></div>
+
+            <div class="section-label" style="margin-top:18px;">Wheel</div>
+            <div class="fg"><label for="sk-wheel-title">Wheel title</label><input type="text" id="sk-wheel-title" maxlength="30" placeholder="e.g. Dare wheel"></div>
+            <div id="sk-segments"></div>
+            <button class="app-btn app-btn-outline sk-mini" data-action="skAddSegment" id="sk-add-segment">+ Add segment</button>
+            <div class="fhint" style="margin:8px 0 0;">2 to 12 segments. Wheel prizes must not have a cash or token value: that is not part of this version. A spin that is already on screen finishes on the wheel it was paid for.</div>
+
+            <div class="section-label" style="margin-top:18px;">Goal</div>
+            <div class="form-row">
+              <div class="fg"><label for="sk-goal-title">Goal title</label><input type="text" id="sk-goal-title" maxlength="60" placeholder="e.g. New stream camera"></div>
+              <div class="fg"><label for="sk-goal-target">Target (USD)</label><input type="number" id="sk-goal-target" min="0" step="1" placeholder="e.g. 100"></div>
+            </div>
+            <div class="fg"><label for="sk-goal-celebration">Text when the goal is reached</label><input type="text" id="sk-goal-celebration" maxlength="80" placeholder="e.g. Camera unlocked. Thank you!"></div>
+
+            <div class="section-label">Poll</div>
+            <div class="fg"><label for="sk-poll-question">Question</label><input type="text" id="sk-poll-question" maxlength="90" placeholder="e.g. What should we play next?"></div>
+            <div id="sk-answers"></div>
+            <button class="app-btn app-btn-outline sk-mini" data-action="skAddAnswer" id="sk-add-answer">+ Add answer</button>
+            <div class="fhint" style="margin:8px 0 0;">2 to 4 answers. If you change the answers after votes have come in, a new round starts and the votes so far are cleared. You are asked first.</div>
+
+            <hr class="divider">
+            <div class="alert" id="sk-save-alert" role="status"></div>
+            <div class="sk-row">
+              <button class="app-btn app-btn-primary" style="width:auto;margin:0;" data-action="skSave" id="sk-save-btn">Save</button>
+              <button class="app-btn app-btn-outline" style="width:auto;margin:0;" data-action="skDiscard" id="sk-discard-btn">Discard changes</button>
+              <span class="fhint" id="sk-dirty" style="margin:0;"></span>
+            </div>
+          </div>
+
+          <!-- payout wallets -->
+          <div class="card">
+            <div class="card-title">Payout Wallets</div>
+            <div class="card-sub">Viewers pay straight to these wallets. Changing them asks you to sign in again. A payment request that was already given keeps the wallet it was given with.</div>
+            <div class="alert" id="sk-wallet-alert" role="status"></div>
+            <div class="fg"><label for="sk-sol">Solana wallet address *</label><input type="text" id="sk-sol" autocomplete="off" spellcheck="false" placeholder="For TSE and USDC on Solana"><div class="fhint">Required.</div></div>
+            <div class="fg"><label for="sk-base">Base wallet address (0x...)</label><input type="text" id="sk-base" autocomplete="off" spellcheck="false" placeholder="Optional, for USDC on Base"><div class="fhint">Optional. Leave it empty and USDC on Base is not offered to viewers.</div></div>
+            <button class="app-btn app-btn-primary" style="width:auto;" data-action="skSaveWallets" id="sk-wallet-btn">Save wallets</button>
           </div>
         </div>
       </div>
@@ -1484,6 +1647,22 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
 </div><!-- /app-screen -->
 
 <!-- REPLACE DEVICE SECRET (v1.3.6). One step is shown at a time. -->
+<dialog id="sk-dialog" aria-labelledby="sk-dialog-title">
+  <h2 id="sk-dialog-title" tabindex="-1">Sign in again</h2>
+  <p id="sk-dialog-note"></p>
+  <div id="sk-pw-box" style="display:none">
+    <div class="fg"><label for="sk-pw">Password for <span id="sk-email"></span></label><input type="password" id="sk-pw" autocomplete="current-password"></div>
+  </div>
+  <div class="rs-methods">
+    <button type="button" class="app-btn app-btn-primary" style="display:none" data-action="skReauthPassword" id="sk-pw-btn">Sign in and save</button>
+    <button type="button" class="app-btn app-btn-primary" style="display:none" data-action="skReauthGoogle" id="sk-google-btn">Continue with Google</button>
+    <button type="button" class="app-btn app-btn-primary" style="display:none" data-action="skReauthApple" id="sk-apple-btn">Continue with Apple</button>
+  </div>
+  <div class="alert" id="sk-dialog-alert" role="alert"></div>
+  <div class="rs-actions">
+    <button type="button" class="app-btn app-btn-outline" data-action="skCancelSignIn" id="sk-dialog-cancel">Cancel</button>
+  </div>
+</dialog>
 <dialog id="rs-dialog" aria-labelledby="rs-title">
   <h2 id="rs-title" tabindex="-1">Replace device secret</h2>
   <div id="rs-step-confirm">
@@ -1659,6 +1838,8 @@ const enc = encodeURIComponent;
 const safeFile = (name) => String(name ?? '').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80) || 'device';
 const shortWallet = (w) => { const s = String(w ?? ''); return s.length > 14 ? `${s.slice(0, 6)}...${s.slice(-6)}` : s; };
 const usd = (n, digits) => '$' + (Number(n) || 0).toFixed(digits);
+// What a stored device type is called on the page. The stored value itself never changes.
+const typeLabel = (deviceType) => (deviceType === 'IoT Device' ? 'Custom' : deviceType);
 function badgeClass(deviceType) {
   const t = String(deviceType || '').toLowerCase();
   return t.includes('bike') ? 'badge-bike' : t.includes('coffee') ? 'badge-coffee' : t.includes('lock') ? 'badge-lock' : t.includes('vending') ? 'badge-vending' : 'badge-other';
@@ -1745,6 +1926,512 @@ const state = {
   refunds: [],
   agents: { list: [], summary: null, payment: null, demoTools: null, loaded: false, seq: 0, recentSeq: 0, challenge: null, detail: null, act: { page: 1, seq: 0 } }, // reset by resetAgents()
 };
+
+// ===== STREAMER (Streamer Kit): Live Control =====
+// A "Streamer" is a device type with no hardware: an overlay link for OBS, one QR, a viewer code.
+// Everything here goes through the owner routes of the backend (/streamer/:deviceId/...). The
+// backend decides what is allowed; this page only shows it. Names and labels typed by the owner
+// or sent by the backend reach the page through textContent and .value only.
+const SK_THEMES = [
+  ['tsex', 'TSE-X', ['#ffffff', '#2451D1', '#0F1B3D']], ['midnight', 'Midnight', ['#0f1424', '#5b8cff', '#eef2ff']],
+  ['ocean', 'Ocean', ['#f3fbfd', '#0e7490', '#06b6d4']], ['forest', 'Forest', ['#f6faf3', '#166534', '#4ade80']],
+  ['sunset', 'Sunset', ['#fff8f1', '#f97316', '#f59e0b']], ['candy', 'Candy', ['#fff5fa', '#ec4899', '#8b5cf6']],
+  ['royal', 'Royal', ['#1f1147', '#e9b949', '#f6efff']], ['mono', 'Mono', ['#ffffff', '#111111', '#555555']],
+];
+const SK_KINDS = { action: 'Action (alert, or switch a plug)', spin: 'Spin the wheel', goal: 'Add to the goal', vote: 'Vote in the poll' };
+const SK_LIMITS = { options: 10, tickers: 3, minSegments: 2, maxSegments: 12, minAnswers: 2, maxAnswers: 4, plugSeconds: 300 };
+const sk = { id: null, data: null, draft: null, dirty: false, seq: 0, frameReady: false, retry: null, ticks: 0, busy: false };
+const isStreamerType = (deviceType) => String(deviceType || '').trim().toLowerCase() === 'streamer';
+const skStreamers = () => state.devices.filter((d) => isStreamerType(d.deviceType));
+const skPlugs = () => state.devices.filter((d) => d.deviceType === 'Power Outlet');
+const skOverlayUrl = (query) => new URL('streamer-overlay.html?' + query, location.href).href;
+const skClone = (v) => JSON.parse(JSON.stringify(v));
+const skNewId = (prefix) => prefix + Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, 'x');
+const skLimit = (name) => (sk.data && sk.data.limits && Number(sk.data.limits[name])) || SK_LIMITS[name];
+const skPrettyCode = (code) => { const c = String(code || ''); return c.length === 6 ? c.slice(0, 3) + ' ' + c.slice(3) : c; };
+const skEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; };
+const skButton = (text, action, data = {}, cls = 'app-btn app-btn-outline sk-mini') => { const b = skEl('button', cls, text); b.type = 'button'; b.dataset.action = action; Object.assign(b.dataset, data); return b; };
+const skPanelOpen = () => $('panel-streamer').classList.contains('active');
+
+function skReset() {
+  Object.assign(sk, { id: null, data: null, draft: null, dirty: false, retry: null, busy: false });
+  sk.seq++;
+  if ($('sk-dialog').open) $('sk-dialog').close();
+  $('sk-body').style.display = 'none';
+  ['sk-alert', 'sk-live-alert', 'sk-save-alert', 'sk-wallet-alert'].forEach(hideAlert);
+}
+// The register form while the type is Streamer: no model or firmware, and the Solana wallet is required.
+function drawRegStreamer() {
+  const on = isStreamerType($('reg-deviceType').value);
+  $('reg-model-row').style.display = on ? 'none' : '';
+  $('reg-wallet-note').textContent = on
+    ? 'A Streamer is paid at its Solana wallet, so that one is required. A Base wallet is optional: without it, USDC on Base is not offered to your viewers.'
+    : 'At least one wallet address is required. Payments from users will be sent directly to these wallets.';
+  $('reg-streamer-note').style.display = on ? 'block' : 'none';
+}
+// Which Streamer is shown. Called when the device list changes and when the panel opens.
+function skDrawPicker() {
+  const list = skStreamers();
+  $('sk-none').style.display = state.user && !list.length ? 'block' : 'none';
+  $('sk-pick').style.display = list.length ? 'block' : 'none';
+  const select = $('sk-device');
+  select.replaceChildren(...list.map((d) => { const o = skEl('option', '', `${d.deviceName || d.deviceId} (${d.deviceId})`); o.value = d.deviceId; return o; }));
+  if (!list.some((d) => d.deviceId === sk.id)) { sk.id = list.length ? list[0].deviceId : null; sk.data = null; sk.draft = null; sk.dirty = false; }
+  if (sk.id) select.value = sk.id;
+  if (!sk.id) $('sk-body').style.display = 'none';
+}
+function skOpen(deviceId) {
+  if (deviceId && deviceId !== sk.id) { sk.id = deviceId; sk.data = null; sk.draft = null; sk.dirty = false; }
+  switchPanel('streamer');
+}
+function skEnter() {
+  skDrawPicker();
+  if (!$('sk-frame').getAttribute('src')) $('sk-frame').setAttribute('src', skOverlayUrl('preview=1&bg=solid'));
+  if (sk.id) skLoad();
+  else if (!state.devicesLive) refreshDevices();
+}
+function skPickChanged() {
+  const next = $('sk-device').value;
+  if (next === sk.id) return;
+  if (sk.dirty && !confirm('You have changes that are not saved. Leave them and open the other Streamer?')) { $('sk-device').value = sk.id; return; }
+  sk.id = next; sk.data = null; sk.draft = null; sk.dirty = false;
+  skLoad();
+}
+
+// Reads the Streamer from the server. keepDraft: the form is left as the owner has it.
+async function skLoad({ keepDraft = false, quiet = false } = {}) {
+  if (!sk.id || !state.user) return;
+  const id = sk.id, seq = ++sk.seq;
+  if (!quiet) hideAlert('sk-alert');
+  try {
+    const data = await api(`/streamer/${enc(id)}/settings`);
+    if (seq !== sk.seq || id !== sk.id) return;
+    skTake(data, { keepDraft });
+    if (!quiet) skLoadLog();
+  } catch (e) {
+    if (seq !== sk.seq || e.code === 'account_blocked') return;
+    if (!quiet) { showAlert('sk-alert', 'error', e.message); if (!sk.data) $('sk-body').style.display = 'none'; }
+  }
+}
+// What the server sent becomes what is shown. The form is replaced only when it has no unsaved changes.
+function skTake(data, { keepDraft = false } = {}) {
+  sk.data = data;
+  $('sk-body').style.display = 'block';
+  $('sk-link').value = skOverlayUrl('device=' + enc(data.deviceId));
+  $('sk-open').href = $('sk-link').value;
+  $('sk-code').textContent = skPrettyCode(data.code) || '— — —';
+  skDrawLive();
+  if (!(keepDraft && sk.draft && sk.dirty)) {
+    sk.draft = skClone(data.settings);
+    sk.dirty = false;
+    $('sk-sol').value = (data.wallets && data.wallets.solana) || '';
+    $('sk-base').value = (data.wallets && data.wallets.base) || '';
+    skDrawEditor();
+  }
+  skPushPreview();
+}
+// Every 5 seconds while the panel is open: the switches, the goal and the poll as they are now.
+function skTick() {
+  if (!state.user || !sk.id || !sk.data || !skPanelOpen() || document.hidden || sk.busy || $('sk-dialog').open) return;
+  sk.ticks++;
+  skLoad({ keepDraft: true, quiet: true });
+  if (sk.ticks % 3 === 0) skLoadLog();
+}
+
+// ----- Live Control: switches, tests, goal, poll, log -----
+function skDrawLive() {
+  const d = sk.data;
+  const live = new Map(((d.state && d.state.options) || []).map((o) => [o.id, o]));
+  const rows = [];
+  for (const o of d.settings.options || []) {
+    const row = skEl('div', 'sk-switch-row');
+    const grow = skEl('div', 'sk-grow');
+    grow.append(skEl('div', 'sk-name', o.label));
+    const plugDevice = o.plug ? state.devices.find((p) => p.deviceId === o.plug.deviceId) : null;
+    const bits = [usd(o.priceUsd, 2), SK_KINDS[o.kind] ? SK_KINDS[o.kind].split(' (')[0] : o.kind];
+    if (o.plug) bits.push(`switches ${plugDevice ? plugDevice.deviceName || plugDevice.deviceId : o.plug.deviceId} on for ${o.plug.seconds} s`);
+    if (o.enabled && live.get(o.id) && live.get(o.id).unavailable) bits.push('not available right now (its plug is offline, in use, or has paid actions waiting)');
+    grow.append(skEl('div', 'sk-meta', bits.join(' · ')));
+    const tests = skEl('div', 'sk-row');
+    tests.append(skButton('Test', 'skTest', { option: o.id }));
+    if (o.plug) { const b = skButton('Test with plug', 'skTest', { option: o.id, plug: '1' }); b.title = `Sends a test event AND switches the plug on for ${o.plug.seconds} seconds`; tests.append(b); }
+    const toggle = skEl('button', 'sk-toggle');
+    toggle.type = 'button'; toggle.setAttribute('role', 'switch'); toggle.setAttribute('aria-checked', String(!!o.enabled));
+    toggle.setAttribute('aria-label', `${o.label}: ${o.enabled ? 'on' : 'off'}`);
+    toggle.dataset.action = 'skToggle'; toggle.dataset.target = o.id; toggle.dataset.on = o.enabled ? '1' : '';
+    row.append(grow, tests, toggle);
+    rows.push(row);
+  }
+  if (!rows.length) rows.push(skEl('div', 'fhint', 'No options yet. Add some under "Look and Text" below, save, then switch them on here.'));
+  $('sk-switches').replaceChildren(...rows);
+
+  const g = d.settings.goal || {}, goal = d.goal || {}, t = [];
+  const goalRow = skEl('div', 'sk-switch-row');
+  const goalText = skEl('div', 'sk-grow');
+  goalText.append(skEl('div', 'sk-name', g.title ? `Goal bar: ${g.title}` : 'Goal bar'));
+  goalText.append(skEl('div', 'sk-meta', g.target > 0 ? `${usd(goal.current || 0, 2)} of ${usd(g.target, 2)}${goal.reached ? ' · reached' : ''}` : 'Give the goal a title and a target below before switching it on'));
+  const goalToggle = skEl('button', 'sk-toggle');
+  goalToggle.type = 'button'; goalToggle.setAttribute('role', 'switch'); goalToggle.setAttribute('aria-checked', String(!!g.enabled)); goalToggle.setAttribute('aria-label', `Goal bar: ${g.enabled ? 'on' : 'off'}`);
+  goalToggle.dataset.action = 'skToggle'; goalToggle.dataset.target = 'goal'; goalToggle.dataset.on = g.enabled ? '1' : '';
+  goalRow.append(goalText, skButton('Reset goal', 'skResetGoal'), goalToggle);
+  t.push(goalRow);
+  const pollRow = skEl('div', 'sk-switch-row');
+  const pollText = skEl('div', 'sk-grow');
+  const answers = (d.state && d.state.poll && d.state.poll.answers) || [];
+  const total = answers.reduce((n, a) => n + (Number(a.votes) || 0), 0);
+  pollText.append(skEl('div', 'sk-name', d.settings.poll && d.settings.poll.question ? `Poll: ${d.settings.poll.question}` : 'Poll'));
+  pollText.append(skEl('div', 'sk-meta', answers.length ? answers.map((a) => `${a.label}: ${Number(a.votes) || 0}`).join(' · ') + ` · ${total} vote${total === 1 ? '' : 's'}` : 'No poll yet'));
+  pollRow.append(pollText, skButton('Reset poll', 'skResetPoll'));
+  t.push(pollRow);
+  $('sk-tallies').replaceChildren(...t);
+}
+// One call that changes something live. The switches are drawn again from the server's answer.
+async function skLive(button, run) {
+  if (!sk.id || sk.busy) return;
+  hideAlert('sk-live-alert');
+  sk.busy = true;
+  if (button) button.disabled = true;
+  try { await run(); await skLoad({ keepDraft: true, quiet: true }); }
+  catch (e) { fail('sk-live-alert', e.message); }
+  finally { sk.busy = false; if (button && button.isConnected) button.disabled = false; }
+}
+function skToggle(target) {
+  const enabled = !target.dataset.on;
+  skLive(target, () => api(`/streamer/${enc(sk.id)}/toggle`, { method: 'POST', body: { target: target.dataset.target, enabled } }));
+}
+function skTest(target) {
+  const firePlug = target.dataset.plug === '1';
+  skLive(target, async () => {
+    await api(`/streamer/${enc(sk.id)}/test-event`, { method: 'POST', body: { optionId: target.dataset.option, firePlug } });
+    toast(firePlug ? 'Test sent, and the plug was switched on. It is marked TEST on your overlay.' : 'Test sent. It is marked TEST on your overlay and counts for nothing.', 'success');
+    skLoadLog();
+  });
+}
+function skResetGoal(target) {
+  if (!confirm('Set the goal back to $0? The next payment starts a new round.')) return;
+  skLive(target, () => api(`/streamer/${enc(sk.id)}/goal/reset`, { method: 'POST' }));
+}
+function skResetPoll(target) {
+  if (!confirm('Clear the poll\'s votes and start a new round?')) return;
+  skLive(target, () => api(`/streamer/${enc(sk.id)}/poll/reset`, { method: 'POST' }));
+}
+async function skLoadLog() {
+  if (!sk.id) return;
+  const id = sk.id;
+  let events;
+  try { events = (await api(`/streamer/${enc(id)}/events?limit=20`)).events || []; } catch { return; }
+  if (id !== sk.id) return;
+  const rows = events.map((e) => {
+    const row = skEl('div');
+    if (e.test) row.append(skEl('span', 'sk-tag', 'TEST'));
+    const when = new Date(e.at);
+    const bits = [Number.isNaN(when.getTime()) ? '' : when.toLocaleTimeString(), e.name || 'Someone', e.label || '', usd(e.amountUsd, 2)];
+    if (e.spin) bits.push(`landed on "${e.spin.label}"`);
+    if (e.vote) bits.push(`voted "${e.vote.label}"`);
+    if (e.goalReached) bits.push('goal reached');
+    if (e.plug) bits.push(`plug: ${e.plug.status}${e.plug.reason ? ` (${String(e.plug.reason).replace(/_/g, ' ')})` : ''}`);
+    row.append(document.createTextNode(bits.filter(Boolean).join(' · ')));
+    return row;
+  });
+  $('sk-log').replaceChildren(...(rows.length ? rows : [skEl('div', 'fhint', 'Nothing yet. Payments and test events appear here.')]));
+}
+
+// ----- Look and Text: the editor -----
+function skDrawEditor() {
+  const s = sk.draft;
+  if (!s) return;
+  $('sk-themes').replaceChildren(...SK_THEMES.map(([id, name, colors]) => {
+    const b = skEl('button', 'sk-theme');
+    b.type = 'button'; b.dataset.action = 'skTheme'; b.dataset.theme = id; b.setAttribute('aria-pressed', String(s.theme === id));
+    const sw = skEl('span', 'sk-swatch');
+    colors.forEach((c) => { const part = skEl('span'); part.style.background = c; sw.append(part); });
+    b.append(sw, document.createTextNode(name));
+    return b;
+  }));
+  $('sk-name').value = s.name || '';
+  $('sk-wheel-title').value = (s.wheel && s.wheel.title) || '';
+  $('sk-goal-title').value = (s.goal && s.goal.title) || '';
+  $('sk-goal-target').value = s.goal && s.goal.target ? s.goal.target : '';
+  $('sk-goal-celebration').value = (s.goal && s.goal.celebration) || '';
+  $('sk-poll-question').value = (s.poll && s.poll.question) || '';
+  skDrawOptions(); skDrawTickers(); skDrawSegments(); skDrawAnswers(); skDrawDirty();
+}
+const skMoveButtons = (list, i, length) => {
+  const up = skButton('↑', 'skMove', { list, i, by: '-1' }); up.setAttribute('aria-label', 'Move up'); up.disabled = i === 0;
+  const down = skButton('↓', 'skMove', { list, i, by: '1' }); down.setAttribute('aria-label', 'Move down'); down.disabled = i === length - 1;
+  const remove = skButton('Remove', 'skRemove', { list, i });
+  return [up, down, remove];
+};
+const skField = (labelText, input) => { const fg = skEl('div', 'fg'); const label = skEl('label', '', labelText); fg.append(label, input); fg.style.marginBottom = '0'; return fg; };
+function skDrawOptions() {
+  const s = sk.draft, used = new Set(s.options.map((o) => o.kind));
+  $('sk-options').replaceChildren(...s.options.map((o, i) => {
+    const box = skEl('div', 'sk-item sk-opt');
+    box.dataset.i = i;
+    const grid = skEl('div', 'sk-item-grid');
+    const label = skEl('input'); label.type = 'text'; label.maxLength = 40; label.value = o.label || ''; label.dataset.f = 'label'; label.placeholder = 'e.g. Shout-out';
+    const kind = skEl('select'); kind.dataset.f = 'kind';
+    for (const [k, text] of Object.entries(SK_KINDS)) { const opt = skEl('option', '', text); opt.value = k; opt.disabled = k !== 'action' && k !== o.kind && used.has(k); kind.append(opt); }
+    kind.value = o.kind;
+    const price = skEl('input'); price.type = 'number'; price.min = '0.01'; price.max = '500'; price.step = '0.01'; price.value = o.priceUsd ?? ''; price.dataset.f = 'price';
+    grid.append(skField('Name on stream', label), skField('What it does', kind), skField('Price (USD)', price));
+    box.append(grid);
+    if (o.kind === 'action') {
+      const plugRow = skEl('div', 'sk-item-grid'); plugRow.style.marginTop = '10px';
+      const plug = skEl('select'); plug.dataset.f = 'plug';
+      const none = skEl('option', '', 'No plug: alert only'); none.value = ''; plug.append(none);
+      const mine = skPlugs();
+      for (const p of mine) { const opt = skEl('option', '', `${p.deviceName || p.deviceId} (${p.deviceId})`); opt.value = p.deviceId; plug.append(opt); }
+      if (o.plug && !mine.some((p) => p.deviceId === o.plug.deviceId)) { const opt = skEl('option', '', `${o.plug.deviceId} (not in your list)`); opt.value = o.plug.deviceId; plug.append(opt); }
+      plug.value = o.plug ? o.plug.deviceId : '';
+      const seconds = skEl('input'); seconds.type = 'number'; seconds.min = '1'; seconds.max = String(skLimit('plugSeconds')); seconds.step = '1'; seconds.value = o.plug ? o.plug.seconds : ''; seconds.dataset.f = 'seconds'; seconds.disabled = !o.plug; seconds.placeholder = o.plug ? '' : 'no plug';
+      plugRow.append(skField('Switch on one of your TSE-X plugs', plug), skField(`For how many seconds (1 to ${skLimit('plugSeconds')})`, seconds));
+      box.append(plugRow);
+      if (!mine.length) box.append(skEl('div', 'fhint', 'You have no Power Outlet registered, so this action shows an alert only.'));
+    }
+    const foot = skEl('div', 'sk-row'); foot.style.marginTop = '10px';
+    foot.append(...skMoveButtons('options', i, s.options.length), skEl('span', 'fhint', o.enabled ? 'Switched on' : 'Switched off'));
+    foot.lastChild.style.margin = '0';
+    box.append(foot);
+    return box;
+  }));
+  $('sk-add-option').disabled = s.options.length >= skLimit('options');
+}
+function skDrawTickers() {
+  const s = sk.draft, rows = [];
+  for (let i = 0; i < skLimit('tickers'); i++) {
+    const t = s.tickers[i] || null;
+    const line = skEl('div', 'sk-line sk-ticker');
+    const pick = skEl('select'); pick.dataset.f = 'option'; pick.style.flex = '1'; pick.setAttribute('aria-label', `Side ticker ${i + 1}: option`);
+    const none = skEl('option', '', 'Not used'); none.value = ''; pick.append(none);
+    for (const o of s.options) { const opt = skEl('option', '', o.label || '(no name yet)'); opt.value = o.id; pick.append(opt); }
+    pick.value = t ? t.optionId : '';
+    const text = skEl('input'); text.type = 'text'; text.maxLength = 60; text.dataset.f = 'text'; text.value = t ? t.text || '' : ''; text.placeholder = 'Text (empty = the option\'s name)'; text.setAttribute('aria-label', `Side ticker ${i + 1}: text`);
+    line.append(pick, text);
+    rows.push(line);
+  }
+  $('sk-tickers').replaceChildren(...rows);
+}
+function skDrawSegments() {
+  const list = sk.draft.wheel.segments;
+  $('sk-segments').replaceChildren(...list.map((text, i) => {
+    const line = skEl('div', 'sk-line sk-seg');
+    const input = skEl('input'); input.type = 'text'; input.maxLength = 60; input.value = text; input.placeholder = `Segment ${i + 1}`; input.setAttribute('aria-label', `Wheel segment ${i + 1}`);
+    line.append(input, ...skMoveButtons('segments', i, list.length));
+    return line;
+  }));
+  $('sk-add-segment').disabled = list.length >= skLimit('maxSegments');
+}
+function skDrawAnswers() {
+  const list = sk.draft.poll.answers;
+  $('sk-answers').replaceChildren(...list.map((a, i) => {
+    const line = skEl('div', 'sk-line sk-ans');
+    const input = skEl('input'); input.type = 'text'; input.maxLength = 40; input.value = a.label || ''; input.placeholder = `Answer ${i + 1}`; input.setAttribute('aria-label', `Poll answer ${i + 1}`);
+    line.append(input, ...skMoveButtons('answers', i, list.length));
+    return line;
+  }));
+  $('sk-add-answer').disabled = list.length >= skLimit('maxAnswers');
+}
+function skDrawDirty() {
+  $('sk-dirty').textContent = sk.dirty ? 'You have changes that are not saved.' : '';
+  $('sk-discard-btn').disabled = !sk.dirty;
+}
+// The form as typed, into the draft. Called on every keystroke in the editor.
+function skReadForm() {
+  const s = sk.draft;
+  if (!s) return;
+  s.name = $('sk-name').value;
+  $$('#sk-options .sk-opt').forEach((box) => {
+    const o = s.options[Number(box.dataset.i)];
+    if (!o) return;
+    const f = (name) => box.querySelector(`[data-f="${name}"]`);
+    o.label = f('label').value;
+    o.kind = f('kind').value;
+    o.priceUsd = f('price').value === '' ? '' : Number(f('price').value);
+    if (o.kind === 'action' && f('plug') && f('plug').value) o.plug = { deviceId: f('plug').value, seconds: f('seconds').value === '' ? (o.plug ? o.plug.seconds : 10) : Number(f('seconds').value) };
+    else delete o.plug;
+  });
+  s.tickers = [...$$('#sk-tickers .sk-ticker')].map((line) => ({ optionId: line.querySelector('[data-f="option"]').value, text: line.querySelector('[data-f="text"]').value })).filter((t) => t.optionId);
+  s.wheel = { title: $('sk-wheel-title').value, segments: [...$$('#sk-segments .sk-seg input')].map((i) => i.value) };
+  s.goal = { ...s.goal, title: $('sk-goal-title').value, target: $('sk-goal-target').value === '' ? 0 : Number($('sk-goal-target').value), celebration: $('sk-goal-celebration').value };
+  const answers = [...$$('#sk-answers .sk-ans input')];
+  s.poll = { question: $('sk-poll-question').value, answers: s.poll.answers.map((a, i) => ({ ...a, label: answers[i] ? answers[i].value : a.label })) };
+}
+function skEdited(e) {
+  if (!sk.draft || !e.target.closest('input, select')) return;
+  skReadForm();
+  sk.dirty = true;
+  // A different kind or plug changes which fields the option has.
+  if (e.type === 'change' && e.target.matches('[data-f="kind"], [data-f="plug"]')) skDrawOptions();
+  if (e.type === 'change' && e.target.matches('#sk-options [data-f="label"]')) skDrawTickers();
+  skDrawDirty();
+  skPushPreview();
+}
+const skAfterEdit = (draw) => { sk.dirty = true; draw(); skDrawDirty(); skPushPreview(); };
+function skTheme(target) { skReadForm(); sk.draft.theme = target.dataset.theme; skAfterEdit(() => $$('#sk-themes .sk-theme').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === sk.draft.theme)))); }
+function skAddOption() {
+  skReadForm();
+  if (sk.draft.options.length >= skLimit('options')) return;
+  sk.draft.options.push({ id: skNewId('o'), kind: 'action', label: '', priceUsd: 1, enabled: false });
+  skAfterEdit(() => { skDrawOptions(); skDrawTickers(); });
+  const last = $('sk-options').lastElementChild;
+  if (last) last.querySelector('[data-f="label"]').focus();
+}
+function skAddSegment() { skReadForm(); if (sk.draft.wheel.segments.length >= skLimit('maxSegments')) return; sk.draft.wheel.segments.push(''); skAfterEdit(skDrawSegments); $('sk-segments').lastElementChild.querySelector('input').focus(); }
+function skAddAnswer() { skReadForm(); if (sk.draft.poll.answers.length >= skLimit('maxAnswers')) return; sk.draft.poll.answers.push({ id: skNewId('a'), label: '' }); skAfterEdit(skDrawAnswers); $('sk-answers').lastElementChild.querySelector('input').focus(); }
+const skListOf = (name) => (name === 'options' ? sk.draft.options : name === 'segments' ? sk.draft.wheel.segments : sk.draft.poll.answers);
+const skRedraw = (name) => (name === 'options' ? () => { skDrawOptions(); skDrawTickers(); } : name === 'segments' ? skDrawSegments : skDrawAnswers);
+function skMove(target) {
+  skReadForm();
+  const list = skListOf(target.dataset.list), i = Number(target.dataset.i), j = i + Number(target.dataset.by);
+  if (j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  skAfterEdit(skRedraw(target.dataset.list));
+}
+function skRemove(target) {
+  skReadForm();
+  const list = skListOf(target.dataset.list), i = Number(target.dataset.i);
+  const [gone] = list.splice(i, 1);
+  if (target.dataset.list === 'options' && gone) sk.draft.tickers = sk.draft.tickers.filter((t) => t.optionId !== gone.id);
+  skAfterEdit(skRedraw(target.dataset.list));
+}
+function skDiscard() {
+  if (!sk.data || !sk.dirty) return;
+  sk.draft = skClone(sk.data.settings); sk.dirty = false;
+  hideAlert('sk-save-alert');
+  skDrawEditor(); skPushPreview();
+}
+async function skSave(target, arg, { confirmPollReset = false } = {}) {
+  if (!sk.id || !sk.draft) return;
+  skReadForm();
+  hideAlert('sk-save-alert');
+  const id = sk.id;
+  const done = busy($('sk-save-btn'), 'Saving...');
+  sk.busy = true;
+  try {
+    const data = await api(`/streamer/${enc(id)}/settings`, { method: 'PUT', body: { settings: sk.draft, ...(confirmPollReset ? { confirmPollReset: true } : {}) } });
+    if (id !== sk.id) return;
+    sk.dirty = false;
+    skTake(data);
+    showAlert('sk-save-alert', 'success', 'Saved. Your overlay follows within a few seconds, with no refresh.');
+    toast('Streamer settings saved', 'success');
+  } catch (e) {
+    if (e.code === 'recent_sign_in_required') { done(); sk.busy = false; return skNeedSignIn('Changing a price or a linked plug needs a fresh sign-in. Sign in again and your changes are saved.', () => skSave(null, null, { confirmPollReset })); }
+    if (e.code === 'poll_has_votes') {
+      done(); sk.busy = false;
+      if (confirm('This poll already has votes.\n\nChanging its answers starts a new round and clears the votes so far, so old votes are not counted under new answers.\n\nStart a new round?')) return skSave(null, null, { confirmPollReset: true });
+      return showAlert('sk-save-alert', 'info', 'Nothing was saved. The poll and its votes are as they were.');
+    }
+    fail('sk-save-alert', e.message);
+  } finally { if ($('sk-save-btn').disabled) done(); sk.busy = false; }
+}
+async function skSaveWallets() {
+  if (!sk.id) return;
+  hideAlert('sk-wallet-alert');
+  const solanaWalletAddress = val('sk-sol'), baseWalletAddress = val('sk-base');
+  if (!solanaWalletAddress) return showAlert('sk-wallet-alert', 'error', 'A Streamer needs a Solana wallet to be paid at.');
+  const problem = walletError(solanaWalletAddress, baseWalletAddress);
+  if (problem) return showAlert('sk-wallet-alert', 'error', problem);
+  const id = sk.id;
+  const done = busy($('sk-wallet-btn'), 'Saving...');
+  try {
+    const data = await api(`/streamer/${enc(id)}/wallets`, { method: 'PUT', body: { solanaWalletAddress, baseWalletAddress } });
+    if (id !== sk.id) return;
+    skTake(data, { keepDraft: true });
+    $('sk-sol').value = (data.wallets && data.wallets.solana) || '';
+    $('sk-base').value = (data.wallets && data.wallets.base) || '';
+    showAlert('sk-wallet-alert', 'success', 'Payout wallets saved. The QR on your overlay now carries them.');
+    toast('Payout wallets saved', 'success');
+  } catch (e) {
+    if (e.code === 'recent_sign_in_required') { done(); return skNeedSignIn('Changing where you are paid needs a fresh sign-in. Sign in again and the wallets are saved.', skSaveWallets); }
+    fail('sk-wallet-alert', e.message);
+  } finally { if ($('sk-wallet-btn').disabled) done(); }
+}
+
+// ----- sign in again (for a price, a linked plug or the payout wallets) -----
+function skNeedSignIn(note, retry) {
+  const user = auth.currentUser;
+  const methods = new Set(((user && user.providerData) || []).map((p) => p && p.providerId));
+  const offer = { 'sk-pw-btn': methods.has('password') && !!user.email, 'sk-google-btn': methods.has('google.com'), 'sk-apple-btn': methods.has('apple.com') };
+  for (const [id, on] of Object.entries(offer)) $(id).style.display = on ? '' : 'none';
+  $('sk-pw-box').style.display = offer['sk-pw-btn'] ? 'block' : 'none';
+  $('sk-pw').value = '';
+  $('sk-email').textContent = (user && user.email) || '';
+  const first = Object.keys(offer).find((id) => offer[id]);
+  $('sk-dialog-note').textContent = first ? note : 'This account cannot sign in again from here. Sign out, sign in again, and save within 5 minutes.';
+  hideAlert('sk-dialog-alert');
+  sk.retry = retry;
+  if (!$('sk-dialog').open) $('sk-dialog').showModal();
+  (offer['sk-pw-btn'] ? $('sk-pw') : $(first || 'sk-dialog-cancel')).focus();
+}
+function skCancelSignIn() {
+  sk.retry = null;
+  $('sk-pw').value = '';
+  if ($('sk-dialog').open) $('sk-dialog').close();
+}
+async function skReauth(kind) {
+  const user = auth.currentUser, retry = sk.retry;
+  if (!user || !retry) return;
+  hideAlert('sk-dialog-alert');
+  let password = '';
+  if (kind === 'password') {
+    password = $('sk-pw').value;
+    $('sk-pw').value = '';
+    if (!password) { showAlert('sk-dialog-alert', 'error', 'Enter your password.'); $('sk-pw').focus(); return; }
+  }
+  const done = busy($({ password: 'sk-pw-btn', google: 'sk-google-btn', apple: 'sk-apple-btn' }[kind]), 'Signing in...');
+  const problem = await signInAgain(user, kind, password);
+  password = '';
+  done();
+  if (sk.retry !== retry) return;
+  if (problem) {
+    showAlert('sk-dialog-alert', 'error', REAUTH_ERRORS[problem.code] || authError(problem, 'Could not sign you in again. Nothing was changed.'));
+    if (kind === 'password') $('sk-pw').focus();
+    return;
+  }
+  skCancelSignIn();
+  retry();
+}
+
+// ----- the preview: the real overlay page in a frame, fed with the form -----
+function skPreviewState() {
+  const s = sk.draft, d = sk.data;
+  if (!s || !d) return null;
+  const votes = new Map(((d.state && d.state.poll && d.state.poll.answers) || []).map((a) => [a.id, Number(a.votes) || 0]));
+  const vote = s.options.find((o) => o.kind === 'vote');
+  const target = Number(s.goal.target) || 0;
+  return {
+    name: s.name, theme: s.theme, code: d.code, qr: d.state ? d.state.qr : null,
+    options: s.options.map((o) => ({ id: o.id, kind: o.kind, label: o.label, priceUsd: Number(o.priceUsd) || 0, enabled: true })),
+    tickers: s.tickers.map((t) => ({ optionId: t.optionId, text: t.text || '' })),
+    wheel: { enabled: true, title: s.wheel.title, segments: s.wheel.segments.filter((x) => String(x).trim()) },
+    goal: { enabled: target > 0 && !!String(s.goal.title).trim(), title: s.goal.title, target, current: Number(d.goal && d.goal.current) || 0, celebration: s.goal.celebration, reached: !!(d.goal && d.goal.reached) },
+    poll: { enabled: !!String(s.poll.question).trim() && s.poll.answers.length >= 2, question: s.poll.question, priceUsd: vote ? Number(vote.priceUsd) || 0 : 0, answers: s.poll.answers.map((a) => ({ id: a.id, label: a.label, votes: votes.get(a.id) || 0 })) },
+  };
+}
+function skPushPreview(event) {
+  const frame = $('sk-frame');
+  if (!sk.frameReady || !frame.contentWindow) return;
+  const previewState = skPreviewState();
+  if (!previewState) return;
+  try { frame.contentWindow.postMessage({ type: 'tsex-overlay-preview', state: previewState, ...(event ? { event } : {}) }, location.origin); } catch { /* the frame is not ready */ }
+}
+function skSampleAlert() {
+  if (!sk.draft) return;
+  skReadForm();
+  const o = sk.draft.options.find((x) => x.kind === 'action') || sk.draft.options[0];
+  if (!o) return toast('Add an option first.', 'info');
+  skPushPreview({ id: 'preview-' + Date.now(), type: 'payment', test: true, name: 'Test', kind: 'action', label: o.label || 'Your option', amountUsd: Number(o.priceUsd) || 0 });
+}
+function skSampleSpin() {
+  if (!sk.draft) return;
+  skReadForm();
+  const segments = sk.draft.wheel.segments.map((x) => String(x).trim()).filter(Boolean);
+  if (segments.length < 2) return toast('Give the wheel at least 2 segments first.', 'info');
+  const spin = sk.draft.options.find((x) => x.kind === 'spin');
+  const index = Math.floor(Math.random() * segments.length); // a sample only: a paid spin's result is chosen by the server
+  skPushPreview({ id: 'preview-' + Date.now(), type: 'payment', test: true, name: 'Test', kind: 'spin', label: (spin && spin.label) || 'Spin the wheel', amountUsd: spin ? Number(spin.priceUsd) || 0 : 0, spin: { index, label: segments[index], title: sk.draft.wheel.title, segments } });
+}
 let overrideTimer = null; // re-reads agents when an emergency override's time is up
 let requestTimer = null;  // asks every 30 seconds whether an agent is waiting for an answer
 let openRequests = [];    // the open override requests across the signed-in owner's agents
@@ -1858,6 +2545,7 @@ function setAvatar(el, photoURL, initial) {
 
 // Nothing from one vendor's visit stays on the page for the next person: secrets, results, lists.
 function resetSession() {
+  skReset();
   state.user = null; state.displayName = ''; state.devices = []; state.devicesLive = false; state.devicesError = '';
   state.emailVerified = null; state.hidden = new Set(); state.reg = null; state.mgr = null; state.qr.reg = null; state.refunds = [];
   $$('#app-screen input:not([type=checkbox])').forEach((i) => { i.value = i.defaultValue; });
@@ -1924,7 +2612,7 @@ onAuthStateChanged(auth, (u) => {
 window.addEventListener('hashchange', routeFromHash);
 
 // ===== NAVIGATION =====
-const PANEL_TITLES = { dashboard: 'Dashboard', mydevices: 'My Devices', register: 'Register Device', prices: 'Manage Prices', lookup: 'Device Lookup', payments: 'Payments Received', agents: 'Agents', refunds: 'Refunds', delete: 'Delete Device', profile: 'My Profile' };
+const PANEL_TITLES = { dashboard: 'Dashboard', mydevices: 'My Devices', register: 'Register Device', streamer: 'Streamer · Live Control', prices: 'Manage Prices', lookup: 'Device Lookup', payments: 'Payments Received', agents: 'Agents', refunds: 'Refunds', delete: 'Delete Device', profile: 'My Profile' };
 function switchPanel(panel, { load = true } = {}) {
   if (!PANEL_TITLES[panel]) return;
   closeSidebar();
@@ -1933,6 +2621,7 @@ function switchPanel(panel, { load = true } = {}) {
   $('topbar-title').textContent = PANEL_TITLES[panel];
   if (!load || !state.user) return;
   if (panel === 'mydevices') refreshDevices();
+  if (panel === 'streamer') skEnter();
   if (panel === 'payments') { if (state.devpay.ledger === 'devnet') loadDevnetPayments(1); else loadPayments(1); }
   if (panel === 'agents') { if (state.agents.detail) loadAgentActivity(state.agents.act.page); else loadAgents(); }
   if (panel === 'refunds') loadRefunds();
@@ -2014,13 +2703,13 @@ function deviceCardHtml(d) {
   return `<div class="device-card" data-device-id="${esc(d.deviceId)}">
     <div class="device-card-id">${esc(d.deviceId)}</div>
     <div class="device-card-name" data-action="manageDevice" style="cursor:pointer;">${esc(d.deviceName || d.deviceId)}</div>
-    <div class="device-card-type">${esc(d.deviceType || 'IoT Device')}</div>
+    <div class="device-card-type">${esc(typeLabel(d.deviceType || 'IoT Device'))}</div>
     <div class="device-card-meta">
-      <span class="device-type-badge ${badgeClass(d.deviceType)}">${esc(d.deviceType || 'Device')}</span>
+      <span class="device-type-badge ${badgeClass(d.deviceType)}">${esc(typeLabel(d.deviceType) || 'Device')}</span>
       <span class="device-card-date">${esc(date)}</span>
     </div>
     <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="app-btn app-btn-outline app-btn-sm" style="flex:1;" data-action="manageDevice">Manage</button>
+      <button class="app-btn app-btn-outline app-btn-sm" style="flex:1;" data-action="manageDevice">${isStreamerType(d.deviceType) ? 'Live Control' : 'Manage'}</button>
       ${state.devicesLive ? `<button type="button" class="app-btn app-btn-danger app-btn-sm" data-action="replaceSecretFromList" aria-haspopup="dialog" aria-label="Replace the secret of ${esc(d.deviceId)}" title="Make a new secret for this device. The current one is not needed.">Replace secret</button>` : ''}
       <button class="app-btn app-btn-sm" style="border:1px solid rgba(239,68,68,.3);color:var(--red);background:transparent;" data-action="hideDevice" title="Hide from the list in this browser. The device stays registered to your account.">Hide</button>
       ${state.devicesLive ? `<button type="button" class="app-btn app-btn-danger app-btn-sm" data-action="deleteFromList" aria-haspopup="dialog" aria-label="Delete ${esc(d.deviceId)}" title="Remove this device from the TSE-X network for good.">Delete</button>` : ''}
@@ -2042,6 +2731,7 @@ function renderDevices() {
   $('stat-devices').textContent = state.user ? all.length : '—';
   $('prof-stat-devices').textContent = state.user ? all.length : '—';
 
+  skDrawPicker();
   const grid = $('my-devices-grid');
   if (shown.length) grid.innerHTML = shown.map(deviceCardHtml).join('');
   else if (hiddenCount) grid.innerHTML = emptyDevicesHtml('All Devices Hidden', 'Your devices are hidden from this list in this browser. Use "Show hidden" above to bring them back.');
@@ -2072,6 +2762,8 @@ function manageDevice(target) {
   const card = target.closest('[data-device-id]');
   if (!card) return;
   const deviceId = card.dataset.deviceId;
+  const listed = state.devices.find((d) => d.deviceId === deviceId);
+  if (listed && isStreamerType(listed.deviceType)) return skOpen(deviceId); // a Streamer is run from Live Control
   unloadManaged();
   $('mgr-deviceId').value = deviceId;
   $('mgr-secret').value = '';
@@ -2290,6 +2982,22 @@ function drawRegisterResult(deviceType) {
   const kind = appSetupKind(deviceType);
   const next = $('res-next');
   next.replaceChildren();
+  if (isStreamerType(deviceType)) {
+    // A Streamer: no hardware, so no Arduino code. Its secret is still needed to delete it.
+    $('res-title').textContent = '✓ Streamer Registered';
+    $('res-sub').textContent = 'Save your Device Secret. It cannot be shown again, and you need it to delete this Streamer. It is never needed on stream: do not paste it into OBS.';
+    $('res-arduino-wrap').style.display = 'none';
+    $('reg-arduino-section').style.display = 'none';
+    next.style.display = 'block';
+    const line = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+    next.append(line('h3', 'Next: set up your overlay'));
+    next.append(line('p', `Viewer code: ${skPrettyCode(state.reg && state.reg.streamerCode) || 'shown in Live Control'}`));
+    next.append(line('p', 'Your overlay link, the on/off switches and all the text are in Live Control. Every option starts switched off.'));
+    const open = line('button', 'Open Live Control');
+    open.type = 'button'; open.className = 'app-btn app-btn-primary'; open.dataset.action = 'skOpenRegistered';
+    next.append(open);
+    return;
+  }
   $('res-title').textContent = kind ? APP_SETUP_TEXT[kind].title : '✓ Device Registered';
   $('res-sub').textContent = kind ? APP_SETUP_TEXT[kind].sub : 'Save your Device Secret — it cannot be retrieved later. You will need it to update prices or delete the device.';
   $('res-arduino-wrap').style.display = kind ? 'none' : 'block';
@@ -2320,29 +3028,34 @@ async function registerDevice() {
   const stop = (m) => showAlert('reg-alert', 'error', m);
   if (!deviceId || !deviceName || !deviceType) return stop('Please fill in Device ID, Name and Type.');
   if (!NEW_DEVICE_ID_RE.test(deviceId)) return stop(NEW_DEVICE_ID_RULE);
+  const streamer = isStreamerType(deviceType);
+  if (streamer && !solanaWallet) return stop('A Streamer needs a Solana wallet to be paid at.');
   const problem = textError(deviceName, 'Device name', LIMITS.deviceName, true) || textError(model, 'Model', LIMITS.model) || textError(firmwareVersion, 'Firmware version', LIMITS.firmwareVersion) || walletError(solanaWallet, baseWallet);
   if (problem) return stop(problem);
   const config = isOutletType(deviceType) ? readOutletSettings('reg', stop) : undefined;
   if (config === null) return;
   const done = busy($('reg-btn'), 'Registering...');
   try {
-    const data = await api('/devices/register', { method: 'POST', body: { deviceId, deviceName, deviceType, model, firmwareVersion, solanaWalletAddress: solanaWallet, baseWalletAddress: baseWallet, ...(config ? { config } : {}) } });
-    state.reg = { deviceId: data.deviceId, secret: data.deviceSecret, deviceName, deviceType, model, firmwareVersion: firmwareVersion || '1.0.0', solanaWallet, baseWallet };
+    const data = await api('/devices/register', { method: 'POST', body: { deviceId, deviceName, deviceType, model: streamer ? '' : model, firmwareVersion: streamer ? '' : firmwareVersion, solanaWalletAddress: solanaWallet, baseWalletAddress: baseWallet, ...(config ? { config } : {}) } });
+    state.reg = { deviceId: data.deviceId, secret: data.deviceSecret, deviceName, deviceType, model, firmwareVersion: firmwareVersion || '1.0.0', solanaWallet, baseWallet, streamerCode: data.streamerCode || '' };
     $('res-deviceId').textContent = data.deviceId;
     $('res-secret').textContent = data.deviceSecret;
-    const setUpInApp = Boolean(appSetupKind(deviceType));
+    const setUpInApp = Boolean(appSetupKind(deviceType)) || streamer;
     $('res-arduino').textContent = setUpInApp ? '' : (data.arduinoCode || ''); // no sketch with the secret for a lock or an outlet
     $('res-arduino-full').textContent = setUpInApp ? '' : generateArduinoConfig(state.reg);
     drawRegisterResult(deviceType);
     $('reg-result').style.display = 'block';
     setTiers('reg', []);
     hideAlert('reg-prices-alert');
-    $('reg-prices-card').style.display = 'block';
-    state.qr.reg = buildQRData(state.reg);
-    generateQR('qr-canvas', state.qr.reg);
-    $('qr-json-preview').textContent = JSON.stringify(state.qr.reg, null, 2);
-    $('reg-qr-box').style.display = 'block';
-    toast('Device registered successfully!', 'success');
+    // A Streamer's prices are per option and its QR is on the overlay: both live in Live Control.
+    $('reg-prices-card').style.display = streamer ? 'none' : 'block';
+    state.qr.reg = streamer ? null : buildQRData(state.reg);
+    if (!streamer) {
+      generateQR('qr-canvas', state.qr.reg);
+      $('qr-json-preview').textContent = JSON.stringify(state.qr.reg, null, 2);
+    }
+    $('reg-qr-box').style.display = streamer ? 'none' : 'block';
+    toast(streamer ? 'Streamer registered!' : 'Device registered successfully!', 'success');
     showAlert('reg-alert', 'success', 'Device registered! Save your secret key — it cannot be retrieved later.');
     refreshDevices();
     hideAlert('res-settings');
@@ -2421,6 +3134,7 @@ async function loadPrices() {
   const done = busy($('load-btn'), 'Loading...');
   try {
     const data = await api(`/devices/${enc(typedId)}/verify-secret`, { method: 'POST', body: { deviceSecret } });
+    if (isStreamerType(data.deviceType)) { $('mgr-secret').value = ''; toast('A Streamer is run from Live Control.', 'info'); return skOpen(data.deviceId); }
     state.mgr = {
       deviceId: data.deviceId, secret: deviceSecret, deviceName: data.deviceName || data.deviceId, deviceType: data.deviceType || '',
       model: data.model || '', firmwareVersion: data.firmwareVersion || '1.0.0', solanaWallet: data.solanaWalletAddress || '', baseWallet: data.baseWalletAddress || '',
@@ -2975,9 +3689,9 @@ async function lookupDevice() {
     lookedUpId = String(data.deviceId || typedId);
     const deviceType = data.deviceType || 'IoT Device';
     $('lkp-name').textContent = data.deviceName || lookedUpId;
-    $('lkp-id-display').textContent = `ID: ${lookedUpId} · Type: ${deviceType}`;
+    $('lkp-id-display').textContent = `ID: ${lookedUpId} · Type: ${typeLabel(deviceType)}`;
     const badge = $('lkp-badge');
-    badge.textContent = deviceType;
+    badge.textContent = typeLabel(deviceType);
     badge.className = 'device-type-badge ' + badgeClass(deviceType);
     $('lkp-wallet-info').innerHTML = (data.solanaWalletAddress ? walletBoxHtml('Solana Wallet', data.solanaWalletAddress) : '') + (data.baseWalletAddress ? walletBoxHtml('Base Wallet', data.baseWalletAddress) : '');
     const prices = Array.isArray(data.prices) ? data.prices : [];
@@ -3753,7 +4467,7 @@ function fillTypeChecks(containerId) {
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.value = type;
-    label.append(input, document.createTextNode(type));
+    label.append(input, document.createTextNode(typeLabel(type)));
     box.appendChild(label);
   }
 }
@@ -5030,6 +5744,28 @@ const ACTIONS = {
   copyProfileField: (target, arg) => copyText($(arg).textContent).then((ok) => { if (ok) toast('Copied to clipboard', 'success'); }),
   saveProfile, loadProfile,
 };
+window.addEventListener('message', (m) => {
+  if (m.origin !== location.origin || m.source !== $('sk-frame').contentWindow) return;
+  if (m.data && m.data.type === 'tsex-overlay-preview-ready') { sk.frameReady = true; skPushPreview(); }
+});
+$('sk-editor').addEventListener('input', skEdited);
+$('sk-editor').addEventListener('change', skEdited);
+$('sk-device').addEventListener('change', skPickChanged);
+$('sk-pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); skReauth('password'); } });
+$('sk-dialog').addEventListener('cancel', (e) => { e.preventDefault(); skCancelSignIn(); });
+$('reg-deviceType').addEventListener('change', drawRegStreamer);
+drawRegStreamer();
+setInterval(skTick, 5000);
+Object.assign(ACTIONS, {
+  skReload: () => { if (sk.dirty && !confirm('You have changes that are not saved. Read the Streamer again and lose them?')) return; sk.dirty = false; refreshDevices(); skLoad(); },
+  skGoRegister: () => { switchPanel('register'); $('reg-deviceType').value = 'Streamer'; drawRegStreamer(); drawRegOutletSettings(); $('reg-deviceId').focus(); },
+  skOpenRegistered: () => { if (state.reg) skOpen(state.reg.deviceId); },
+  skCopy: (target, arg) => copyText($(arg).value, target),
+  skCopyCode: (target) => copyText((sk.data && sk.data.code) || '', target),
+  skToggle, skTest, skResetGoal, skResetPoll, skLoadLog, skTheme, skAddOption, skAddSegment, skAddAnswer, skMove, skRemove, skDiscard, skSave, skSaveWallets,
+  skSampleAlert, skSampleSpin, skCancelSignIn,
+  skReauthPassword: () => skReauth('password'), skReauthGoogle: () => skReauth('google'), skReauthApple: () => skReauth('apple'),
+});
 document.addEventListener('click', (e) => {
   const target = e.target.closest('[data-action], [data-goto], .nav-item[data-panel]');
   if (!target) return;
