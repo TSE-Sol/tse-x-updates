@@ -343,7 +343,7 @@ html.preview #stage{display:none;}
     <div class="card" id="qr">
       <div id="qrName" class="one-line"></div>
       <div id="qrBox"></div>
-      <div class="hint">Scan in the TSE-X app</div>
+      <div class="hint">Scan to join</div>
       <div id="qrCodeRow"><div class="label">On your phone? Enter this code:</div><div id="qrCode"></div></div>
       <div class="brand">TSE<span>-X</span></div>
     </div>
@@ -785,11 +785,22 @@ html.preview #stage{display:none;}
     try { document.fonts.addEventListener('loadingdone', function () { setTimeout(function () { layoutDue = true; settle(); }, 50); }); } catch (e) { /* an old browser: the two above still run */ }
   }
 
+  // ---- THE WEB ADDRESS of the share page: the ONE setting in this file. ----------------------
+  // The QR on the overlay holds this address with the streamer's code: SHARE_PAGE + '?c=' + CODE.
+  // Any phone camera opens it as a web page (docs/s.html); the TSE-X app's scanner reads the same
+  // text and opens the Streamer Menu (get_device_form_id.dart accepts exactly this address). If
+  // the site moves (for example to tse-sol.com), change this line, and the same line in the
+  // registry and in the app.
+  var SHARE_PAGE = 'https://tse-sol.github.io/tse-x-updates/s.html';
+  // -------------------------------------------------------------------------------------------
   function drawQr() {
-    var payload = state.qr ? JSON.stringify(state.qr) : '';
     $('qrName').textContent = text(state.name, 40);
     // The viewer code: six characters, shown as two groups of three.
     var code = /^[A-Z0-9]{6}$/.test(String(state.code || '')) ? String(state.code) : '';
+    // What the QR holds: the share link. (A Streamer with no code, which does not happen, keeps
+    // the device description the QR held before.) The link is short, so the QR has far fewer and
+    // larger squares than before and survives a compressed stream better.
+    var payload = !state.qr ? '' : code ? SHARE_PAGE + '?c=' + code : JSON.stringify(state.qr);
     $('qrCode').textContent = code ? code.slice(0, 3) + ' ' + code.slice(3) : '';
     $('qrCodeRow').classList.toggle('on', !!code);
     $('stripName').textContent = text(state.name, 40);

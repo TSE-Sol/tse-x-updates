@@ -689,7 +689,7 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.5.3</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.5.4</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -964,10 +964,11 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
             </details>
             <div class="fg"><label>Viewer code</label>
               <div class="sk-row"><span class="sk-code" id="sk-code">— — —</span><button class="app-btn app-btn-outline sk-mini" data-action="skCopyCode">Copy</button></div>
-              <div class="fhint">Shown under the QR on your overlay. Someone watching on their phone cannot scan a QR on that same phone, so they will type this code in the TSE-X app instead (coming with the next app update).</div>
+              <div class="fhint">Shown under the QR on your overlay. Someone watching on their phone cannot scan a QR on that same phone, so they type this code in the TSE-X app instead, or tap your share link below.</div>
             </div>
-            <div class="fg sk-soon" style="margin-bottom:0;"><label for="sk-share">Share link for chat or your bio <span class="sk-tag" style="margin-left:6px;">Coming soon</span></label>
-              <div class="sk-line"><input type="text" id="sk-share" disabled placeholder="Available with the next app update"><button class="app-btn app-btn-outline sk-mini" disabled>Copy</button></div>
+            <div class="fg" style="margin-bottom:0;"><label for="sk-share">Share link for chat or your bio</label>
+              <div class="sk-line"><input type="text" id="sk-share" readonly><button class="app-btn app-btn-outline sk-mini" data-action="skCopy" data-arg="sk-share">Copy</button></div>
+              <div class="fhint">Opens a page with your stream's name, your code and an "Open in TSE-X" button. It shows no prices and cannot start a payment. The QR on your overlay holds this same link.</div>
             </div>
           </div>
 
@@ -2017,6 +2018,10 @@ const SK_THEMES = [
   ['sunset', 'Sunset', ['#fff8f1', '#f97316', '#f59e0b']], ['candy', 'Candy', ['#fff5fa', '#ec4899', '#8b5cf6']],
   ['royal', 'Royal', ['#1f1147', '#e9b949', '#f6efff']], ['mono', 'Mono', ['#ffffff', '#111111', '#555555']],
 ];
+// THE WEB ADDRESS of the share page: the ONE setting in this file for it. A Streamer's share link
+// is SK_SHARE_PAGE + '?c=' + its viewer code. If the site moves (for example to tse-sol.com),
+// change this line, and the same line in streamer-overlay.html and in the app.
+const SK_SHARE_PAGE = 'https://tse-sol.github.io/tse-x-updates/s.html';
 // Layout choices, in the order shown; the backend accepts only these. SK_LAYOUT_DEFAULT is what a
 // Streamer with nothing saved gets (for a vertical stream that is Upper, not the look from before).
 const SK_LAYOUTS = {
@@ -2115,7 +2120,7 @@ function skLock() {
   $('sk-pw').value = '';
   for (const id of ['sk-body', 'sk-pick', 'sk-none', 'sk-expired']) $(id).style.display = 'none';
   $('sk-locked').style.display = 'block';
-  for (const id of ['sk-link', 'sk-sol', 'sk-base']) $(id).value = '';
+  for (const id of ['sk-link', 'sk-share', 'sk-sol', 'sk-base']) $(id).value = '';
   $('sk-open').removeAttribute('href');
   $('sk-code').textContent = '— — —';
   for (const id of ['sk-switches', 'sk-tallies', 'sk-log', 'sk-options', 'sk-tickers', 'sk-segments', 'sk-answers', 'sk-pieces']) $(id).replaceChildren();
@@ -2199,6 +2204,7 @@ function skTake(data, { keepDraft = false } = {}) {
     return [label, input, skButton('Copy', 'skCopy', { arg: input.id })];
   }));
   $('sk-code').textContent = skPrettyCode(data.code) || '— — —';
+  $('sk-share').value = /^[A-Z0-9]{6}$/.test(String(data.code || '')) ? SK_SHARE_PAGE + '?c=' + data.code : '';
   skDrawLive();
   const wallets = () => { $('sk-sol').value = (data.wallets && data.wallets.solana) || ''; $('sk-base').value = (data.wallets && data.wallets.base) || ''; };
   if (sk.draft && sk.dirty) {

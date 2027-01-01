@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://tse-x-backend.onrender.com http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<title>Join the stream · TSE-X</title>
+<!--
+  TSE-X share page: the link a streamer puts in chat, in a bio, or shows as the QR on stream.
+
+      s.html?c=CODE        CODE = the streamer's 6-character viewer code
+
+  What it does: looks the code up (the public route GET /streamer/code/CODE), shows the streamer's
+  name and the code in large type, a "Copy code" button and an "Open in TSE-X" button.
+
+  What it never does:
+    - open the app, or anything else, by itself: only a tap on the button does
+    - show a price, a wallet address or a payment, or start one
+    - put a name on the page as HTML: every text goes in as plain text
+    - load anything from another site (no fonts, no scripts, no trackers)
+
+  SETTINGS: all in the one block at the top of the script ("THE SETTINGS"). Launch day = STORES.
+-->
+<style>
+:root{
+  --bg:#f3f5fb; --card:#ffffff; --ink:#0d1326; --muted:#55607a; --line:#d6dff5; --accent:#2451D1; --on-accent:#ffffff;
+  --soft:#eef2ff; --warn-bg:#fff7e0; --warn-line:#f1d27a; --warn-ink:#4a3a05; --code-bg:#ffffff; --code-ink:#000000;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1118; --card:#171b26; --ink:#eef1f8; --muted:#a3adc4; --line:#2a3145; --accent:#5b8cff; --on-accent:#08101f;
+    --soft:#1d2333; --warn-bg:#2a2410; --warn-line:#6b5a1c; --warn-ink:#f4e6b0; --code-bg:#ffffff; --code-ink:#000000;
+  }
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.45;display:flex;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));}
+main{width:100%;max-width:440px;}
+.brand{font-weight:800;letter-spacing:.08em;font-size:15px;margin:4px 2px 14px;}
+.brand span{color:var(--accent);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px;}
+.small{font-size:14px;color:var(--muted);}
+#lead{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+#name{font-size:28px;font-weight:800;line-height:1.15;margin:4px 0 0;overflow-wrap:anywhere;}
+#status{margin-top:6px;min-height:20px;}
+.codebox{margin-top:18px;padding:14px 12px 16px;border-radius:14px;background:var(--code-bg);border:1px solid #d6dff5;text-align:center;}
+.codebox .label{font-size:14px;font-weight:600;color:#3b4560;}
+#code{margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:clamp(40px,13.5vw,58px);line-height:1.1;letter-spacing:.08em;color:var(--code-ink);white-space:nowrap;-webkit-user-select:all;user-select:all;}
+.btn{display:block;width:100%;margin-top:12px;padding:15px 16px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-weight:700;font-size:18px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
+.btn:active{transform:translateY(1px);}
+.note{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);font-size:15px;}
+.note b{display:block;margin-bottom:2px;}
+#problem{font-size:19px;font-weight:700;margin:2px 0 6px;}
+.soon{margin:18px 4px 0;text-align:center;}
+.soon b{display:block;color:var(--ink);font-size:16px;}
+#stores{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
+#stores a{display:inline-block;padding:11px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;}
+[hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">TSE<span>-X</span></div>
+
+  <!-- a code that can be used -->
+  <section class="card" id="found" hidden>
+    <div id="lead">Join the stream</div>
+    <h1 id="name"></h1>
+    <div class="small" id="status" role="status" aria-live="polite"></div>
+    <div class="codebox">
+      <div class="label">Streamer code</div>
+      <div id="code" aria-label="Streamer code"></div>
+    </div>
+    <button class="btn primary" id="open" type="button" hidden>Open in TSE-X</button>
+    <button class="btn" id="copy" type="button">Copy code</button>
+    <div class="note" id="inapp" hidden></div>
+    <div class="note" id="stuck" role="status" aria-live="polite" hidden></div>
+  </section>
+
+  <!-- no code, a wrong one, or one no streamer has: a plain message, no button -->
+  <section class="card" id="bad" hidden>
+    <div id="problem"></div>
+    <div class="small" id="problemMore"></div>
+  </section>
+
+  <div class="soon small">
+    <b>Don't have TSE-X yet?</b>
+    <span id="soonText">The app is coming soon.</span>
+    <div id="stores" hidden></div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // ======================================= THE SETTINGS =======================================
+  // 1. THE WEB ADDRESS of this site is NOT written in this file: the page works wherever it is
+  //    served from. (The overlay, the registry and the app each hold it in one setting, because
+  //    they build the link to this page: see the report for the list.)
+  // 2. The backend that knows the codes.
+  var API = 'https://tse-x-backend.onrender.com';
+  // 3. The link that opens the Streamer Menu in the app. Tested on a real iPhone: this form opens
+  //    the menu; "tsex://streamer?code=" only opens the app's main page, so it is not used.
+  var APP_LINK = 'tsex://open/streamer?code=';
+  // 4. LAUNCH DAY: the store buttons. While `on` is false no store button is shown anywhere and
+  //    the page says "The app is coming soon." Fill in the links, set on to true: done.
+  var STORES = {
+    on: false,
+    appStore: '',      // e.g. 'https://apps.apple.com/app/id0000000000'
+    googlePlay: '',    // e.g. 'https://play.google.com/store/apps/details?id=...'
+  };
+  // 5. The letters and digits a code is made of (no lookalikes) and its length. The same as
+  //    streamerKit.js on the server and get_device_form_id.dart in the app.
+  var CODE_LETTERS = 'CDFGHJKMNPQRTVWXY34679', CODE_LENGTH = 6;
+  // 6. How long to wait for the server before saying it cannot be reached (the page keeps trying
+  //    quietly after that, because the server can take a while to wake up).
+  var SLOW_AFTER = 9000, GIVE_UP_AFTER = 70000;
+  // =============================================================================================
+
+  var $ = function (id) { return document.getElementById(id); };
+  var show = function (id, on) { $(id).hidden = !on; };
+  var q;
+  try { q = new URLSearchParams(location.search); } catch (e) { q = { get: function () { return null; }, getAll: function () { return []; } }; }
+
+  // For testing on this computer only: a page served from localhost may point at a local backend.
+  (function () {
+    var local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    var given = q.get('api');
+    if (!local || !given) return;
+    try { var u = new URL(given); if (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')) API = u.origin; } catch (e) { /* the real one stays */ }
+  })();
+
+  // What was given as a code: capitals, spaces and dashes dropped. Null when it cannot be a code.
+  function codeFrom(v) {
+    if (typeof v !== 'string' || v.length > 20) return null;
+    var c = v.toUpperCase().replace(/[\s-]/g, '');
+    if (c.length !== CODE_LENGTH) return null;
+    for (var i = 0; i < c.length; i++) if (CODE_LETTERS.indexOf(c.charAt(i)) < 0) return null;
+    return c;
+  }
+  var pretty = function (c) { return c.slice(0, 3) + ' ' + c.slice(3); };
+  // A name from the server: plain text, tidied and cut. It is only ever put on the page as text.
+  var clean = function (v) { return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); };
+
+  function storeButtons() {
+    if (!STORES.on) return;
+    var host = $('stores'), any = false;
+    [['appStore', 'App Store'], ['googlePlay', 'Google Play']].forEach(function (s) {
+      var href = STORES[s[0]];
+      if (typeof href !== 'string' || href.indexOf('https://') !== 0) return;
+      var a = document.createElement('a');
+      a.href = href; a.rel = 'noopener'; a.textContent = 'Get it on ' + s[1];
+      host.appendChild(a); any = true;
+    });
+    if (any) { $('soonText').textContent = 'Get the app:'; show('stores', true); }
+  }
+  storeButtons();
+
+  function bad(title, more) {
+    show('found', false);
+    $('problem').textContent = title;
+    $('problemMore').textContent = more;
+    show('bad', true);
+  }
+
+  var given = q.getAll('c');
+  var code = given.length === 1 ? codeFrom(given[0]) : null;
+  if (!code) {
+    if (given.length === 0 || given[0] === '') bad('This link has no streamer code.', 'Ask the streamer for their link, or type their code in the TSE-X app.');
+    else bad('That is not a streamer code.', 'A code has 6 letters and digits. Check the link, or ask the streamer for their code.');
+    return;
+  }
+
+  // ---- a well-formed code: it is shown at once; the name and the button follow the lookup ----
+  $('code').textContent = pretty(code);
+  $('name').textContent = 'Join the stream';
+  $('lead').hidden = true;
+  $('status').textContent = 'Looking up the streamer…';
+  show('found', true);
+
+  // TikTok, Instagram, X and Facebook open links in a browser of their own, which can block app links.
+  var ua = navigator.userAgent || '';
+  var inApp = /musical_ly|BytedanceWebview|TikTok|trill/i.test(ua) ? 'TikTok' : /Instagram/i.test(ua) ? 'Instagram' : /Twitter/i.test(ua) ? 'X' : /FBAN|FBAV|FB_IAB/i.test(ua) ? 'Facebook' : '';
+  var HELP = 'Open this page in Safari or Chrome (tap the ⋯ or share button and choose "Open in browser"), or open the TSE-X app and type the code above.';
+  function note(id, title, body) {
+    var n = $(id);
+    n.textContent = '';
+    var b = document.createElement('b'); b.textContent = title;
+    n.appendChild(b); n.appendChild(document.createTextNode(body));
+    n.hidden = false;
+  }
+  function buttonOn() {
+    if (!$('open').hidden) return;
+    show('open', true);
+    if (inApp) note('inapp', 'You are inside ' + inApp + '.', inApp + ' can stop this page from opening other apps. If the button does nothing: ' + HELP.charAt(0).toLowerCase() + HELP.slice(1));
+  }
+
+  // Only a tap opens the app. If the page is still in front a moment later, nothing opened.
+  $('open').addEventListener('click', function () {
+    var left = false;
+    var gone = function () { left = true; };
+    document.addEventListener('visibilitychange', function once() { if (document.hidden) gone(); document.removeEventListener('visibilitychange', once); });
+    window.addEventListener('pagehide', gone, { once: true });
+    window.addEventListener('blur', gone, { once: true });
+    show('stuck', false);
+    try { window.location.href = APP_LINK + code; } catch (e) { /* told below */ }
+    setTimeout(function () {
+      if (left || document.hidden) return;
+      note('stuck', 'Nothing opened?', HELP + ' If you do not have TSE-X yet, the app is coming soon.');
+    }, 1800);
+  });
+
+  $('copy').addEventListener('click', function () {
+    var button = $('copy');
+    var done = function (ok) { button.textContent = ok ? 'Copied' : 'Press and hold the code to copy it'; setTimeout(function () { button.textContent = 'Copy code'; }, 2200); };
+    var oldWay = function () {
+      try {
+        var t = document.createElement('textarea');
+        t.value = code; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-999px;top:0;opacity:0';
+        document.body.appendChild(t); t.select(); t.setSelectionRange(0, 99);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(t);
+        done(ok);
+      } catch (e) { done(false); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function () { done(true); }, oldWay);
+    else oldWay();
+  });
+
+  // ---- the lookup ----
+  var settled = false, started = Date.now();
+  function found(name) {
+    settled = true;
+    $('lead').hidden = false;
+    $('name').textContent = name || 'A TSE-X streamer';
+    $('status').textContent = 'Open the app to see what you can do on this stream.';
+    document.title = (name ? name + ' · ' : '') + 'TSE-X';
+    buttonOn();
+  }
+  function unknown() {
+    settled = true;
+    bad('No streamer has this code.', 'Check the link, or ask the streamer for their code.');
+  }
+  function down(tooMany) {
+    // The server cannot be asked: say so. The code is well-formed, so it and the button stay.
+    $('status').textContent = tooMany ? 'Too many tries from this connection, so we could not check this code just now. It may still work in the app.'
+      : 'We cannot reach TSE-X right now, so we could not check this code. It may still work in the app.';
+    buttonOn();
+  }
+  function ask() {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
+    fetch(API + '/streamer/code/' + code, { method: 'GET', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        clearTimeout(timer);
+        if (r.status === 404 || r.status === 400) { unknown(); return null; }
+        if (r.status === 429) { settled = true; down(true); return null; }
+        if (!r.ok) throw new Error('server');
+        return r.json().then(function (j) {
+          if (!j || j.success !== true) throw new Error('answer');
+          found(clean(j.deviceName));   // the name only: nothing else of the answer is used or shown
+        });
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        if (settled) return;
+        down(false);
+        if (Date.now() - started < GIVE_UP_AFTER) setTimeout(function () { if (!settled) ask(); }, 4000);
+      });
+  }
+  setTimeout(function () { if (!settled) down(false); }, SLOW_AFTER);
+  ask();
+})();
+</script>
+</body>
+</html>
