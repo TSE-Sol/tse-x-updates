@@ -81,6 +81,7 @@ input,select,textarea{width:100%;background:var(--bg3);border:1px solid var(--bo
 input:focus,select:focus,textarea:focus{border-color:var(--blue);}
 input::placeholder{color:var(--text-muted);}
 select option{background:var(--bg3);}
+select option:disabled{color:#8a8f9c;}
 .fg{margin-bottom:14px;}
 .fhint{font-size:11px;color:var(--text-muted);margin-top:4px;}
 .btn{font-family:'Barlow',sans-serif;font-size:14px;font-weight:600;padding:11px 20px;border-radius:8px;border:none;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:10px;letter-spacing:.02em;}
@@ -734,14 +735,14 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
             <div class="fg"><label>Device Type *</label>
               <select id="reg-deviceType">
                 <option value="">Select type...</option>
-                <option value="Coffee Machine">Coffee Machine</option>
+                <option value="Coffee Machine" disabled>Coffee Machine (coming soon)</option>
                 <option value="Bike Lock">Bike Lock</option>
-                <option value="Door Lock">Door Lock</option>
-                <option value="Vending Machine">Vending Machine</option>
-                <option value="EV Charger">EV Charger</option>
+                <option value="Door Lock" disabled>Door Lock (coming soon)</option>
+                <option value="Vending Machine" disabled>Vending Machine (coming soon)</option>
+                <option value="EV Charger" disabled>EV Charger (coming soon)</option>
                 <option value="Power Outlet">Power Outlet</option>
                 <option value="Charging Pad">Charging Pad</option>
-                <option value="Smart Light">Smart Light</option>
+                <option value="Smart Light" disabled>Smart Light (coming soon)</option>
                 <option value="IoT Device">Other IoT Device</option>
               </select>
             </div>
