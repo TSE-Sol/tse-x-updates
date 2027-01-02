@@ -4,6 +4,13 @@ All notable changes to the TSE-X mobile application.
 
 ---
 
+## [Device Registry 1.5.5] - 2027-01-01
+
+### Changed
+- Sign-in now requires an account created in the TSE-X app.
+
+---
+
 ## [Device Registry 1.3.8] - 2026-12-21
 
 ### Fixed

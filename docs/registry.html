@@ -577,6 +577,14 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
     <div class="auth-card">
       <div class="auth-alert auth-err" id="auth-err"></div>
       <div class="auth-alert auth-ok" id="auth-ok"></div>
+      <div id="auth-check" hidden style="text-align:center;padding:8px 0;">
+        <p id="auth-check-text" role="status" aria-live="polite" style="font-size:14px;color:var(--text-dim);line-height:1.6;margin-bottom:16px;">Checking your account...</p>
+        <div id="auth-check-actions" hidden>
+          <button class="btn btn-blue" data-action="retryAccountCheck">Try again</button>
+          <button class="btn btn-google" data-action="cancelAccountCheck" style="margin-top:10px;">Sign out</button>
+        </div>
+      </div>
+      <div id="auth-form">
       <div class="fg"><label>Email Address</label><input type="email" id="auth-email" placeholder="operator@example.com" autocomplete="email"></div>
       <div class="fg"><label>Password</label><input type="password" id="auth-pw" placeholder="••••••••" autocomplete="current-password"></div>
       <button class="forgot-btn" id="forgot-btn" data-action="forgotPassword">Forgot password?</button>
@@ -590,7 +598,8 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98l-.09.06c-.22.14-2.18 1.27-2.16 3.8.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
         Continue with Apple
       </button>
-      <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:16px;line-height:1.6;">You must have an active TSE-X account to access this portal.<br>Don't have an account? <strong style="color:var(--text-dim);">Download the TSE-X app</strong> to get started.</p>
+      <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:16px;line-height:1.6;">Accounts are created in the TSE-X app.</p>
+      </div>
     </div>
   </div>
 </div>
@@ -689,7 +698,7 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.5.4</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:4px 0;margin-bottom:4px;">Registry v1.5.5</div>
       <button class="hover-blue" data-action="toggleTheme" id="theme-toggle" style="display:flex;align-items:center;gap:8px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;">
         <span id="theme-icon">☀️</span>
         <span id="theme-label">Light Mode</span>
@@ -1839,7 +1848,7 @@ body.light-mode #rs-dialog .alert-info,body.light-mode #dd-dialog .alert-info{co
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, OAuthProvider, sendPasswordResetEmail, onAuthStateChanged, signOut, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, OAuthProvider, sendPasswordResetEmail, onAuthStateChanged, signOut, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider, getAdditionalUserInfo, deleteUser } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 // Everything on this page runs inside this one module: no globals, no inline event handlers.
@@ -1875,6 +1884,9 @@ const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const TIMED_DEVICE_TYPES = ['Bike Lock', 'Power Outlet', 'EV Charger', 'Charging Pad']; // each tier needs a duration
 const BAD_SOLANA = 'Invalid Solana wallet address (expected 32 to 44 base58 characters)';
 const BAD_BASE = 'Invalid Base wallet address (expected 0x followed by 40 hex characters)';
+const NO_ACCOUNT_MESSAGE = 'No TSE-X account found. Create your account in the TSE-X app first, then sign in here.';
+const FINISH_SETUP_MESSAGE = 'Finish setting up your account in the TSE-X app, including phone verification, then sign in here.';
+const CHECK_FAILED_MESSAGE = 'Could not check your account. Check your connection and try again.';
 const BLOCKED_MESSAGE = 'This account has been blocked and cannot use the Device Registry. If you think this is a mistake, contact TSE-X support.';
 
 // An error string, or null when the value is fine. Blank optional values are fine.
@@ -2833,6 +2845,10 @@ async function api(path, { method = 'GET', body, signedIn = true, signal } = {})
     handleBlocked();
     throw new ApiError(BLOCKED_MESSAGE, 403, 'account_blocked', data);
   }
+  if (data && data.code === 'phone_not_verified') {
+    handleNotVerified();
+    throw new ApiError(FINISH_SETUP_MESSAGE, 403, 'phone_not_verified', data);
+  }
   if (!res.ok || !data || data.success === false) {
     const message = (data && typeof data.error === 'string' && data.error) || `The server could not complete that (${res.status}).`;
     throw new ApiError(message, res.status, data && data.code, data);
@@ -2844,6 +2860,13 @@ function handleBlocked() {
   if (state.authMessage === BLOCKED_MESSAGE) return;
   state.authMessage = BLOCKED_MESSAGE;
   if (state.user) { try { localStorage.removeItem(cacheKey(state.user.uid)); } catch { /* storage unavailable */ } }
+  signOut(auth).catch(() => {});
+}
+
+// The server says this account has not finished its set-up in the app: sign out, and say what to do.
+function handleNotVerified() {
+  if (state.authMessage === FINISH_SETUP_MESSAGE) return;
+  state.authMessage = FINISH_SETUP_MESSAGE;
   signOut(auth).catch(() => {});
 }
 
@@ -2885,15 +2908,44 @@ async function authSubmit() {
   const pw = $('auth-pw').value;
   hideAuthAlerts();
   if (!email || !pw) return showAuthErr('Please enter your email and password.');
+  state.authMessage = '';
   const done = busy($('auth-btn'));
   try { await signInWithEmailAndPassword(auth, email, pw); }
   catch (e) { showAuthErr(authError(e, 'Authentication failed. Please try again.')); }
   finally { done(); }
 }
+// Google and Apple. The sign-in window can make a brand-new login when none exists; this page
+// never keeps one. While the window is open `popupPending` is set, and the account check below
+// waits for its outcome before it does anything, whichever of the two finishes first. It is
+// always cleared and always settled: window closed, window blocked, any error.
+let popupPending = null;            // { outcome: Promise<'new' | 'existing' | 'none'> }
+const refusedLogins = new Set();    // logins this page made by accident in this visit: never let in
 async function signInWith(provider) {
   hideAuthAlerts();
-  try { await signInWithPopup(auth, provider); }
-  catch (e) { showAuthErr(authError(e, 'Sign-in failed. Please try again.')); }
+  state.authMessage = '';
+  let settle;
+  const pending = { outcome: new Promise((ok) => { settle = ok; }) };
+  popupPending = pending;
+  let outcome = 'none';
+  try {
+    const result = await signInWithPopup(auth, provider);
+    const info = getAdditionalUserInfo(result);
+    if (info && info.isNewUser === true) {
+      // Made by this very sign-in, so it is ours to remove. Nothing else is ever deleted.
+      outcome = 'new';
+      refusedLogins.add(result.user.uid);
+      state.authMessage = NO_ACCOUNT_MESSAGE;
+      try { await deleteUser(result.user); } catch { /* signed out below all the same */ }
+      try { await signOut(auth); } catch { /* the account check turns it away */ }
+    } else {
+      outcome = 'existing';
+    }
+  } catch (e) {
+    showAuthErr(authError(e, 'Sign-in failed. Please try again.'));
+  } finally {
+    if (popupPending === pending) popupPending = null;
+    settle(outcome);
+  }
 }
 async function forgotPassword() {
   const email = val('auth-email');
@@ -2949,19 +3001,80 @@ function resetSession() {
   switchPanel('dashboard', { load: false });
 }
 
-onAuthStateChanged(auth, (u) => {
-  state.session++;
-  if (!u) {
-    resetSession();
-    $('auth-screen').style.display = 'flex';
-    $('app-screen').style.display = 'none';
-    if (state.authMessage) showAuthErr(state.authMessage);
-    else if (requestFromHash()) showAuthOk("Sign in to answer your agent's request.");
-    return;
+// ===== ACCOUNT CHECK =====
+// A signed-in login is not yet an account. After every sign-in, a restored one included, the
+// dashboard stays hidden and nothing is loaded until the account's profile exists and says its
+// phone is verified. That is done in the app, never here.
+function showSignIn() {
+  $('auth-check').hidden = true;
+  $('auth-form').hidden = false;
+  $('auth-screen').style.display = 'flex';
+  $('app-screen').style.display = 'none';
+}
+function showChecking() {
+  hideAuthAlerts();
+  $('auth-form').hidden = true;
+  $('auth-check').hidden = false;
+  $('auth-check-text').textContent = 'Checking your account...';
+  $('auth-check-actions').hidden = true;
+  $('auth-screen').style.display = 'flex';
+  $('app-screen').style.display = 'none';
+}
+let checkRetry = null;
+function showCheckFailed(retry) {
+  checkRetry = retry;
+  $('auth-check-text').textContent = CHECK_FAILED_MESSAGE;
+  $('auth-check-actions').hidden = false;
+}
+function retryAccountCheck() {
+  const retry = checkRetry;
+  checkRetry = null;
+  if (retry) retry();
+}
+function cancelAccountCheck() {
+  checkRetry = null;
+  signOut(auth).catch(() => { showSignIn(); });
+}
+// Sign out (never delete) and say why on the sign-in screen.
+function turnAway(message) {
+  state.authMessage = message;
+  signOut(auth).catch(() => {}).then(() => {
+    if (!auth.currentUser) return; // the sign-out has shown the sign-in screen with the message
+    showSignIn();
+    showAuthErr(message);
+  });
+}
+async function admit(u, session) {
+  if (state.user) resetSession(); // another account was on screen (a sign-in in another tab): none of it stays
+  checkRetry = null;
+  showChecking();
+  const pending = popupPending;
+  if (pending) {
+    const outcome = await pending.outcome;
+    if (session !== state.session) return;
+    if (outcome === 'new') return turnAway(NO_ACCOUNT_MESSAGE);
   }
+  if (refusedLogins.has(u.uid)) return turnAway(NO_ACCOUNT_MESSAGE);
+  let verified = false;
+  try {
+    const snap = await getDoc(doc(db, 'users', u.uid));
+    const data = snap.exists() ? (snap.data() || {}) : null;
+    verified = !!data && data.phoneVerified === true;
+  } catch (e) {
+    if (session !== state.session) return;
+    console.error('Account check error:', e && e.code);
+    return showCheckFailed(() => { if (session === state.session) admit(u, session); });
+  }
+  if (session !== state.session) return;
+  if (!verified) return turnAway(FINISH_SETUP_MESSAGE);
+  enter(u);
+}
+function enter(u) {
   state.authMessage = '';
   hideAuthAlerts();
   $('auth-pw').value = '';
+  $('auth-check').hidden = true; // the sign-in form is put back for next time
+  $('auth-form').hidden = false;
   $('auth-screen').style.display = 'none';
   $('app-screen').style.display = 'flex';
   const email = u.email || '';
@@ -2981,6 +3094,19 @@ onAuthStateChanged(auth, (u) => {
   pollRequests();
   // A push notification links here: #request/<agent>/<request> for one request, #agents for the panel.
   routeFromHash();
+}
+
+onAuthStateChanged(auth, (u) => {
+  state.session++;
+  if (!u) {
+    checkRetry = null;
+    resetSession();
+    showSignIn();
+    if (state.authMessage) showAuthErr(state.authMessage);
+    else if (requestFromHash()) showAuthOk("Sign in to answer your agent's request.");
+    return;
+  }
+  admit(u, state.session);
 });
 window.addEventListener('hashchange', routeFromHash);
 
@@ -6069,7 +6195,7 @@ async function saveProfile() {
 // agent cards data-agent-id.
 // Nothing on the page uses an inline handler.
 const ACTIONS = {
-  authSubmit, forgotPassword,
+  authSubmit, forgotPassword, retryAccountCheck, cancelAccountCheck,
   signInGoogle: () => signInWith(googleProvider),
   signInApple: () => signInWith(appleProvider),
   doSignOut, toggleTheme,
